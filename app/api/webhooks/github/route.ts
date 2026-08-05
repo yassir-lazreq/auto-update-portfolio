@@ -1,9 +1,9 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { site } from "@/config/site";
 import { rateLimitByIp } from "@/lib/rate-limit";
 import { invalidateRepo, invalidateRepoList } from "@/lib/sync";
+import { classifyWebhookEvent, verifySignature, type WebhookPayload } from "@/lib/webhook";
 
 /**
  * GitHub webhook endpoint — the real-time half of the sync engine.
@@ -19,22 +19,6 @@ import { invalidateRepo, invalidateRepoList } from "@/lib/sync";
  * any state is touched. Unrelated events (stars, issue comments, …) are
  * acknowledged and ignored.
  */
-function verifySignature(secret: string, body: string, signatureHeader: string | null): boolean {
-  if (!signatureHeader?.startsWith("sha256=")) return false;
-  const expected = createHmac("sha256", secret).update(body).digest("hex");
-  const provided = signatureHeader.slice("sha256=".length);
-  const a = Buffer.from(expected, "hex");
-  const b = Buffer.from(provided, "hex");
-  if (a.length !== b.length) return false;
-  return timingSafeEqual(a, b);
-}
-
-type WebhookPayload = {
-  action?: string;
-  ref_type?: string;
-  repository?: { name?: string; full_name?: string };
-};
-
 export async function POST(request: Request) {
   const limited = rateLimitByIp(request, "webhook");
   if (limited) return limited;
@@ -60,36 +44,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid JSON payload" }, { status: 400 });
   }
 
-  // Only act on repositories belonging to this portfolio's owner. This keeps
-  // a shared/org webhook from invalidating unrelated projects.
-  const fullName = payload.repository?.full_name ?? "";
-  const isOurs = !fullName || fullName.startsWith(`${site.githubUsername}/`);
-  const repo = payload.repository?.name;
+  const { invalidate, repo } = classifyWebhookEvent(event, payload, site.githubUsername);
 
-  if (event === "ping") {
-    return NextResponse.json({ ok: true, event: "ping" });
-  }
-
-  let invalidated = false;
-
-  // A push or release can only change one repo — invalidate just it.
-  if (isOurs && repo && (event === "push" || event === "release")) {
+  if (invalidate === "repo" && repo) {
     invalidateRepo(repo);
-    invalidated = true;
-  }
-
-  // Repository lifecycle events change the repo list itself.
-  if (
-    event === "repository" ||
-    event === "public" ||
-    ((event === "create" || event === "delete") && payload.ref_type === "repository")
-  ) {
+  } else if (invalidate === "list") {
     invalidateRepoList();
     if (repo) invalidateRepo(repo);
-    invalidated = true;
   }
 
-  if (invalidated) {
+  if (invalidate !== "none") {
     // Bust the runtime (unstable_cache) layer so the next request re-reads
     // the file cache, which we just trimmed.
     revalidateTag("github", "max");
@@ -98,7 +62,11 @@ export async function POST(request: Request) {
     revalidatePath("/stats");
   }
 
-  return NextResponse.json({ ok: true, event, invalidated });
+  return NextResponse.json({
+    ok: true,
+    event,
+    invalidated: invalidate !== "none",
+  });
 }
 
 export async function GET() {

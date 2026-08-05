@@ -1,5 +1,7 @@
+import { unstable_cache } from "next/cache";
 import { site } from "@/config/site";
 import { fileCacheGet, fileCacheSet } from "@/lib/file-cache";
+import { extractOgImage } from "@/lib/og-image";
 import type { Contributor, Release } from "@/lib/types";
 
 const API = "https://api.github.com";
@@ -396,8 +398,6 @@ export async function fetchLanguages(repo: string): Promise<Record<string, numbe
  * OpenGraph image of a repository homepage (used as cover)
  * ───────────────────────────────────────────────────────────── */
 
-import { unstable_cache } from "next/cache";
-
 const TAG = "github";
 
 export const getOgImage = unstable_cache(
@@ -417,13 +417,7 @@ export const getOgImage = unstable_cache(
       clearTimeout(timer);
       if (!res.ok) return null;
       const html = await res.text();
-      const ogImage =
-        html.match(
-          /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i
-        )?.[1] ??
-        html.match(
-          /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i
-        )?.[1];
+      const ogImage = extractOgImage(html);
       if (ogImage) fileCacheSet(cacheKey, ogImage, 7 * 24 * 3600 * 1000);
       return ogImage ?? null;
     } catch {
