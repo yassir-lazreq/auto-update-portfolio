@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        env:
+          # The Actions-provided token has read access to public repos —
+          # enough for the GraphQL data layer without consuming the 60/h
+          # unauthenticated budget. Override with a fine-grained PAT in
+          # repository secrets to also cover private-checkout needs.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN || github.token }}
+          NEXT_PUBLIC_SITE_URL: https://example.com
+        run: npm run build
