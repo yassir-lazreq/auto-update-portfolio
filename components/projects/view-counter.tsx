@@ -16,11 +16,15 @@ export function ViewCounter({ slug }: { slug: string }) {
       .catch(() => {});
   }, [slug]);
 
-  if (views === null) return null;
+  // The slot renders immediately (em-dash placeholder) so the counter's
+  // appearance doesn't shift the surrounding layout once views load.
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground" title="Page views">
+    <span
+      className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
+      title="Page views"
+    >
       <Eye className="size-3.5" />
-      {formatNumber(views)} views
+      {views === null ? "–" : formatNumber(views)} views
     </span>
   );
 }

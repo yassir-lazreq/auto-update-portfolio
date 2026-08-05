@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Geist, Geist_Mono } from "next/font/google";
+import { MotionConfig } from "framer-motion";
 import { Analytics } from "@vercel/analytics/react";
 import { site, siteUrl } from "@/config/site";
 import { getCachedVisibleProjects } from "@/lib/projects";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
-import { CommandPalette, type PaletteProject } from "@/components/command-palette";
+import { CommandPaletteLoader, type PaletteProject } from "@/components/command-palette-loader";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -89,10 +90,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           disableTransitionOnChange
           storageKey="portfolio-theme"
         >
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
-          <CommandPalette projects={paletteProjects} />
+          <MotionConfig reducedMotion="user">
+            <Navbar />
+            <main className="flex-1">{children}</main>
+            <Footer />
+            <CommandPaletteLoader projects={paletteProjects} />
+          </MotionConfig>
         </ThemeProvider>
         <JsonLd
           data={{

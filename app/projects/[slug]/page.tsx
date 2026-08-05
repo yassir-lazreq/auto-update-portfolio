@@ -179,6 +179,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               cover={cover ?? project.cover}
               languageColor={project.languageColor}
               topics={project.topics}
+              priority
               className="rounded-xl border border-border shadow-xl"
             />
 

@@ -61,12 +61,15 @@ export function ProjectCover({
   languageColor,
   topics,
   className,
+  priority = false,
 }: {
   name: string;
   cover?: string | null;
   languageColor: string | null;
   topics: string[];
   className?: string;
+  /** Preload the image — set on the project detail page, where the cover is the LCP. */
+  priority?: boolean;
 }) {
   return (
     <div className={cn("relative aspect-video w-full overflow-hidden", className)}>
@@ -75,6 +78,7 @@ export function ProjectCover({
           src={cover}
           alt={`${name} preview`}
           fill
+          priority={priority}
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           className="object-cover transition-transform duration-500 group-hover:scale-105"
           unoptimized={cover.startsWith("data:")}
