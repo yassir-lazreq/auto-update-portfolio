@@ -32,6 +32,10 @@ const schema = z.object({
   OPENAI_API_KEY: optionalString(10),
   KV_REST_API_URL: optionalUrl,
   KV_REST_API_TOKEN: optionalString(10),
+  SENTRY_DSN: optionalString(20),
+  SENTRY_ORG: optionalString(1),
+  SENTRY_PROJECT: optionalString(1),
+  SENTRY_AUTH_TOKEN: optionalString(20),
 });
 
 const RECOMMENDED_IN_PRODUCTION = [
