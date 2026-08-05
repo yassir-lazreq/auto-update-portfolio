@@ -28,9 +28,11 @@ shadcn-style UI · GitHub GraphQL/REST**.
   (search/filter/sort), `/projects/[slug]` (README viewer, charts, quality report,
   contributors, releases), `/stats` (profile, contribution graph, activity feed,
   language shares).
-- **SEO & performance**: static prerendering, sitemap, RSS feed, robots, manifest,
-  OpenGraph images per project, security headers (CSP planned), dark mode,
-  reduced-motion support.
+- **SEO & performance**: static prerendering (ISR), sitemap, RSS feed, robots,
+  manifest, OpenGraph images per project, full security headers with CSP, dark mode,
+  reduced-motion support, lazy-loaded command palette, prioritized hero images.
+- **Resilience**: branded 404, route-level and global error boundaries wired to
+  Sentry, `/api/health` liveness endpoint for uptime monitors.
 
 ## Getting started
 
@@ -59,6 +61,42 @@ GITHUB_TOKEN=github_pat_...
 With a token you also get commit counts and README detection (both feed the scoring
 engine) and the contribution calendar.
 
+## Testing
+
+```bash
+npm test          # run once (Vitest)
+npm run test:watch
+npm run test:coverage   # 90%+ statement coverage on lib/
+```
+
+Tests cover the webhook signature verification, rate limiting, repo scoring, env
+validation and the GitHub client. CI (`ci.yml`) runs typecheck, lint, tests and a
+production build on every push/PR.
+
+## Security
+
+- **Content-Security-Policy** is served on every response. Note the deliberate
+  `'unsafe-inline'` for scripts: Next.js nonces require dynamic rendering, which
+  would destroy the static-prerendering architecture (all pages are built at build
+  time, when no request nonce exists). The policy still blocks external script
+  origins, framing, object/plugin loading and mixed content.
+- **Rate limiting** (`lib/rate-limit.ts`): per-IP sliding windows on every API route
+  (`/api/admin` 20/min, `/api/contact` 5/min, views 10/min, revalidate 10/min,
+  webhook 60/min). Over-limit requests get `429` + `Retry-After`. The limiter runs
+  before authentication, so brute-force attempts are throttled blindly.
+- **Timing-safe auth** — admin password is compared with `crypto.timingSafeEqual`.
+- **Env validation** (`lib/env.ts`) — a zod schema validates all environment
+  variables at boot; invalid *set* values fail fast in production instead of
+  crashing at runtime with a confusing error.
+
+## Observability
+
+- **Sentry** is wired in (client/server/edge) but fully inactive unless
+  `SENTRY_DSN` is set — see `.env.example`. With a DSN you also get error
+  boundaries (`app/error.tsx`, `app/global-error.tsx`) reporting automatically.
+- **`GET /api/health`** returns `{ ok, ts, uptime }` for load balancers and uptime
+  monitors. Deliberately exempt from rate limiting.
+
 ## Scoring
 
 `config/scoring.ts` defines weights, the visibility threshold and ignore patterns.
@@ -79,10 +117,12 @@ are forks or archived (configurable), and — with a token — when they have ze
 ## Deployment (Vercel)
 
 1. Push the repo to GitHub and import it in Vercel.
-2. Set the environment variables from `.env.example` in the project settings
-   (`GITHUB_TOKEN`, `NEXT_PUBLIC_SITE_URL`, `ADMIN_PASSWORD`, `REVALIDATE_SECRET`,
-   `WEBHOOK_SECRET`, `GITHUB_REPO`, optional: `RESEND_API_KEY`, `OPENAI_API_KEY`,
-   KV credentials).
+2. Set the environment variables from `.env.example` in the project settings:
+   - Required: `NEXT_PUBLIC_SITE_URL`, `REVALIDATE_SECRET`, `WEBHOOK_SECRET`
+   - Strongly recommended: `GITHUB_TOKEN`
+   - Optional: `ADMIN_PASSWORD`, `GITHUB_REPO`, `GITHUB_BRANCH`, `RESEND_API_KEY`,
+     `OPENAI_API_KEY`, `KV_REST_API_URL`, `KV_REST_API_TOKEN`, `SENTRY_DSN`,
+     `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`
 3. Deploy. The included workflow (`.github/workflows/revalidate.yml`) calls
    `/api/revalidate` every 6 hours as a safety net.
 
@@ -120,4 +160,4 @@ lib/            github client (network), sync (caching), scoring, projects, ...
 - AI summaries (`lib/ai.ts`) use an OpenAI-compatible endpoint when
   `OPENAI_API_KEY` is set, and gracefully fall back to README excerpts.
 - View counters persist only when Vercel KV credentials are configured.
-- CI (`ci.yml`) runs typecheck, lint and a build on every push/PR.
+- CI (`ci.yml`) runs typecheck, lint, tests and a production build on every push/PR.
