@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { site } from "@/config/site";
+import { rateLimitByIp } from "@/lib/rate-limit";
 import { invalidateRepo, invalidateRepoList } from "@/lib/sync";
 
 /**
@@ -35,6 +36,9 @@ type WebhookPayload = {
 };
 
 export async function POST(request: Request) {
+  const limited = rateLimitByIp(request, "webhook");
+  if (limited) return limited;
+
   const secret = process.env.WEBHOOK_SECRET;
   if (!secret) {
     return NextResponse.json(

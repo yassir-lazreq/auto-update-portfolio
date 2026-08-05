@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { site } from "@/config/site";
+import "@/lib/env";
 import { fileCacheDelete, fileCacheGet, fileCacheSet } from "@/lib/file-cache";
 import {
   fetchCommitActivity,

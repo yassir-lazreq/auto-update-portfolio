@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
+import "@/lib/env";
+import { rateLimitByIp } from "@/lib/rate-limit";
 
 /**
  * On-demand revalidation endpoint.
@@ -7,6 +9,8 @@ import { revalidatePath, revalidateTag } from "next/cache";
  * Used by the GitHub Actions workflow (cron + on push) and GitHub webhooks.
  */
 export async function POST(request: Request) {
+  const limited = rateLimitByIp(request, "revalidate");
+  if (limited) return limited;
   const secret = request.headers.get("x-revalidate-secret");
   if (!process.env.REVALIDATE_SECRET || secret !== process.env.REVALIDATE_SECRET) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

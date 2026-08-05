@@ -1,7 +1,9 @@
+import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { site } from "@/config/site";
+import { rateLimitByIp } from "@/lib/rate-limit";
 import { getProjects, readOverrides, writeOverrides, OVERRIDES_PATH } from "@/lib/projects";
 import type { Overrides } from "@/lib/types";
 
@@ -18,6 +20,13 @@ const overridesSchema = z.object({
   threshold: z.number().int().min(0).max(200).nullable().default(null),
 });
 
+function safeEqual(a: string, b: string): boolean {
+  const left = Buffer.from(a, "utf-8");
+  const right = Buffer.from(b, "utf-8");
+  if (left.length !== right.length) return false;
+  return timingSafeEqual(left, right);
+}
+
 function isAuthorized(request: Request): boolean {
   const password = process.env.ADMIN_PASSWORD;
   if (!password) {
@@ -26,7 +35,7 @@ function isAuthorized(request: Request): boolean {
     return process.env.NODE_ENV !== "production";
   }
   const token = request.headers.get("x-admin-token");
-  return Boolean(token && token === password);
+  return Boolean(token && safeEqual(token, password));
 }
 
 function unauthorized() {
@@ -35,6 +44,8 @@ function unauthorized() {
 
 /** Full project list with scores and visibility reasons — powers the dashboard. */
 export async function GET(request: Request) {
+  const limited = rateLimitByIp(request, "admin");
+  if (limited) return limited;
   if (!isAuthorized(request)) return unauthorized();
   const [projects, overrides] = await Promise.all([getProjects(), Promise.resolve(readOverrides())]);
   return NextResponse.json({
@@ -62,6 +73,8 @@ export async function GET(request: Request) {
 
 /** Persist overrides to data/overrides.json and, when configured, commit to GitHub. */
 export async function POST(request: Request) {
+  const limited = rateLimitByIp(request, "admin");
+  if (limited) return limited;
   if (!isAuthorized(request)) return unauthorized();
   const parsed = overridesSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
