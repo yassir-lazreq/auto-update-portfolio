@@ -1,0 +1,137 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { motion, useScroll, useSpring, AnimatePresence } from "framer-motion";
+import { Menu, Search, X } from "lucide-react";
+import { site } from "@/config/site";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+export function Navbar() {
+  const pathname = usePathname();
+  const [open, setOpen] = React.useState(false);
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.3 });
+
+  const [scrolled, setScrolled] = React.useState(false);
+  React.useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  React.useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        document.dispatchEvent(new CustomEvent("open-palette"));
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href);
+
+  return (
+    <header className="fixed inset-x-0 top-0 z-40">
+      <motion.div
+        style={{ scaleX: progress }}
+        className="h-[2px] origin-left bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400"
+        aria-hidden
+      />
+      <nav
+        aria-label="Main navigation"
+        className={cn(
+          "mx-auto flex h-16 max-w-6xl items-center justify-between px-4 transition-all duration-300 sm:px-6",
+          scrolled ? "glass mt-2 max-w-5xl rounded-full border border-border/60 shadow-lg shadow-black/5" : "max-w-6xl"
+        )}
+      >
+        <Link href="/" className="group flex items-center gap-2.5" aria-label="Home">
+          <span className="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 font-mono text-xs font-bold text-white shadow-md shadow-indigo-500/30 transition-transform duration-300 group-hover:rotate-6 group-hover:scale-105">
+            {site.monogram}
+          </span>
+          <span className="hidden font-semibold tracking-tight sm:block">{site.name}</span>
+        </Link>
+
+        <div className="hidden items-center gap-1 md:flex">
+          {site.nav.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
+                isActive(item.href)
+                  ? "bg-accent text-accent-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <Button
+            variant="outline"
+            size="sm"
+            className="hidden gap-2 rounded-full text-muted-foreground sm:flex"
+            onClick={() => document.dispatchEvent(new CustomEvent("open-palette"))}
+          >
+            <Search className="size-3.5" />
+            <span className="text-xs">Search projects</span>
+            <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px]">
+              ⌘K
+            </kbd>
+          </Button>
+          <ThemeToggle />
+          <Button
+            variant="ghost"
+            size="icon"
+            className="md:hidden"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X className="size-5" /> : <Menu className="size-5" />}
+          </Button>
+        </div>
+      </nav>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18 }}
+            className="mx-4 mt-2 overflow-hidden rounded-2xl border border-border bg-popover/95 p-2 shadow-xl backdrop-blur-xl md:hidden"
+          >
+            {[...site.nav, { label: "Home", href: "/" }]
+              .sort((a) => (a.href === "/" ? -1 : 0))
+              .map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    "block rounded-lg px-4 py-2.5 text-sm font-medium transition-colors",
+                    isActive(item.href)
+                      ? "bg-accent text-accent-foreground"
+                      : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                  )}
+                >
+                  {item.label}
+                </Link>
+              ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}

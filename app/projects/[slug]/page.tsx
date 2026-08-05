@@ -1,0 +1,416 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import {
+  ArrowLeft,
+  BookOpen,
+  Calendar,
+  ExternalLink,
+  GitCommitHorizontal,
+  GitFork,
+  Globe,
+  Package,
+  Scale,
+  Star,
+  Users,
+} from "lucide-react";
+import { GithubIcon } from "@/components/icons";
+import { site, siteUrl } from "@/config/site";
+import { languageColor, type RawRepo } from "@/lib/github";
+import {
+  getCommitActivity,
+  getContributors,
+  getLanguages,
+  getLatestRelease,
+  getReadme,
+} from "@/lib/sync";
+import { analyzeRepository } from "@/lib/scoring";
+import { getCachedVisibleProjects, getProjectBySlug, resolveCover } from "@/lib/projects";
+import { getAiSummary } from "@/lib/ai";
+import { formatDate, formatNumber, stripMarkdown, timeAgo } from "@/lib/utils";
+import { MarkdownViewer } from "@/components/projects/markdown-viewer";
+import { CommitChart, LanguageBars } from "@/components/projects/charts";
+import { ViewCounter } from "@/components/projects/view-counter";
+import { ProjectCover } from "@/components/projects/project-cover";
+import { ProjectCard } from "@/components/projects/project-card";
+import { QualityCard } from "@/components/projects/quality-card";
+import { Reveal } from "@/components/motion";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  const projects = await getCachedVisibleProjects();
+  return projects.map((p) => ({ slug: p.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const project = await getProjectBySlug(slug);
+  if (!project) return { title: "Project not found" };
+  const description = stripMarkdown(project.description ?? "Open-source project by " + site.name, 160);
+  return {
+    title: project.name,
+    description,
+    openGraph: {
+      type: "article",
+      title: `${project.name} — ${site.name}`,
+      description,
+      url: `${siteUrl}/projects/${project.slug}`,
+      images: [{ url: `/projects/${project.slug}/opengraph-image`, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: project.name,
+      description,
+      images: [`/projects/${project.slug}/opengraph-image`],
+    },
+  };
+}
+
+function Stat({ icon: Icon, label, value }: { icon: typeof Star; label: string; value: string }) {
+  return (
+    <div className="flex items-center gap-2.5">
+      <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+      <div>
+        <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</p>
+        <p className="font-mono text-sm font-semibold tabular-nums">{value}</p>
+      </div>
+    </div>
+  );
+}
+
+export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const project = await getProjectBySlug(slug);
+  if (!project || !project.isVisible) notFound();
+
+  const readmePromise = getReadme(project.name);
+  const [readme, contributors, latestRelease, commitActivity, languages, cover, aiSummary, allProjects] =
+    await Promise.all([
+      readmePromise,
+      getContributors(project.name),
+      getLatestRelease(project.name),
+      getCommitActivity(project.name),
+      getLanguages(project.name),
+      resolveCover(project),
+      getAiSummary(project.name, await readmePromise),
+      getCachedVisibleProjects(),
+    ]);
+
+  const languageShares = Object.entries(languages)
+    .map(([name, bytes]) => ({ name, bytes }))
+    .sort((a, b) => b.bytes - a.bytes)
+    .map(({ name, bytes }) => {
+      const total = Object.values(languages).reduce((a, b) => a + b, 0) || 1;
+      return {
+        name,
+        percent: Math.round((bytes / total) * 1000) / 10,
+        color: languageColor(name),
+      };
+    });
+
+  const related = allProjects
+    .filter(
+      (p) =>
+        p.slug !== project.slug &&
+        (p.language === project.language || p.topics.some((t) => project.topics.includes(t)))
+    )
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
+
+  const demoUrl = project.override.demo ?? project.homepage;
+
+  const rawRepo: RawRepo = {
+    name: project.name,
+    description: project.description,
+    homepageUrl: project.homepage,
+    url: project.url,
+    isArchived: project.isArchived,
+    isFork: project.isFork,
+    isPrivate: false,
+    stars: project.stars,
+    forks: project.forks,
+    watchers: project.watchers,
+    openIssues: project.openIssues,
+    pushedAt: project.pushedAt,
+    createdAt: project.createdAt,
+    updatedAt: project.updatedAt,
+    license: project.license,
+    language: project.language,
+    languageColor: project.languageColor,
+    topics: project.topics,
+    commitCount: project.commitCount,
+    hasReadme: project.hasReadme,
+    releasesCount: project.releasesCount,
+    size: project.size,
+    defaultBranch: project.defaultBranch,
+  };
+  const quality = analyzeRepository(rawRepo, readme);
+
+  return (
+    <div className="relative py-24 sm:py-28">
+      <div
+        className="pointer-events-none absolute left-1/2 top-0 h-64 w-[44rem] max-w-full -translate-x-1/2 rounded-full bg-indigo-500/10 blur-[120px]"
+        aria-hidden
+      />
+      <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
+        <Reveal>
+          <Link
+            href="/projects"
+            className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ArrowLeft className="size-4" />
+            All projects
+          </Link>
+        </Reveal>
+
+        <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr]">
+          <Reveal className="space-y-6">
+            <ProjectCover
+              name={project.name}
+              cover={cover ?? project.cover}
+              languageColor={project.languageColor}
+              topics={project.topics}
+              className="rounded-xl border border-border shadow-xl"
+            />
+
+            <div className="flex flex-wrap items-center gap-2">
+              {project.topics.map((topic) => (
+                <Badge key={topic} variant="soft">
+                  {topic}
+                </Badge>
+              ))}
+              {project.language && (
+                <Badge variant="muted">
+                  <span
+                    className="size-1.5 rounded-full"
+                    style={{ background: project.languageColor ?? "var(--muted-foreground)" }}
+                    aria-hidden
+                  />
+                  {project.language}
+                </Badge>
+              )}
+              {project.license && (
+                <Badge variant="muted">
+                  <Scale className="size-3" />
+                  {project.license}
+                </Badge>
+              )}
+            </div>
+          </Reveal>
+
+          <div className="space-y-6">
+            <Reveal delay={0.05}>
+              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{project.name}</h1>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
+                {project.description ?? "No description provided."}
+              </p>
+
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Button asChild variant="gradient">
+                  <a href={project.url} target="_blank" rel="noopener noreferrer">
+                    <GithubIcon />
+                    View on GitHub
+                  </a>
+                </Button>
+                {demoUrl && (
+                  <Button asChild variant="outline">
+                    <a href={demoUrl} target="_blank" rel="noopener noreferrer">
+                      <ExternalLink />
+                      Live demo
+                    </a>
+                  </Button>
+                )}
+              </div>
+            </Reveal>
+
+            <Reveal delay={0.1}>
+              <Card className="grid grid-cols-2 gap-x-6 gap-y-5 p-6 sm:grid-cols-3">
+                <Stat icon={Star} label="Stars" value={formatNumber(project.stars)} />
+                <Stat icon={GitFork} label="Forks" value={formatNumber(project.forks)} />
+                <Stat icon={Users} label="Watchers" value={formatNumber(project.watchers)} />
+                <Stat
+                  icon={GitCommitHorizontal}
+                  label="Commits"
+                  value={formatNumber(project.commitCount)}
+                />
+                <Stat
+                  icon={Package}
+                  label="Releases"
+                  value={project.hasReleases ? String(project.releasesCount) : "—"}
+                />
+                <Stat
+                  icon={Calendar}
+                  label="Updated"
+                  value={timeAgo(project.pushedAt ?? project.updatedAt)}
+                />
+              </Card>
+            </Reveal>
+
+            <Reveal delay={0.15}>
+              <div className="flex items-center gap-4">
+                <ViewCounter slug={project.slug} />
+                <span className="text-xs text-muted-foreground">
+                  Created {formatDate(project.createdAt)}
+                </span>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+
+        {aiSummary && (
+          <Reveal className="mt-10">
+            <Card className="relative overflow-hidden border-primary/30 bg-gradient-to-br from-primary/10 via-transparent to-transparent p-6">
+              <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-primary">
+                <BookOpen className="size-3.5" />
+                Summary
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-foreground/90 sm:text-base">
+                {aiSummary}
+              </p>
+            </Card>
+          </Reveal>
+        )}
+
+        <div className="mt-10 grid gap-8 lg:grid-cols-[1.5fr_1fr]">
+          <Reveal className="min-w-0">
+            <Card className="p-6 sm:p-8">
+              <div className="mb-5 flex items-center justify-between">
+                <h2 className="text-lg font-semibold tracking-tight">README</h2>
+                <a
+                  href={`${project.url}/blob/${project.defaultBranch}/README.md`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-medium text-primary hover:underline"
+                >
+                  View on GitHub ↗
+                </a>
+              </div>
+              {readme ? (
+                <MarkdownViewer content={readme} />
+              ) : (
+                <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                  This repository doesn&apos;t have a README yet.
+                </p>
+              )}
+            </Card>
+          </Reveal>
+
+          <div className="space-y-6">
+            <Reveal delay={0.05}>
+              <Card className="p-6">
+                <h2 className="mb-4 text-sm font-semibold tracking-tight">Commit activity</h2>
+                <CommitChart weeks={commitActivity} repo={project.name} />
+              </Card>
+            </Reveal>
+
+            <Reveal delay={0.08}>
+              <QualityCard report={quality} />
+            </Reveal>
+
+            <Reveal delay={0.1}>
+              <Card className="p-6">
+                <h2 className="mb-4 text-sm font-semibold tracking-tight">Languages</h2>
+                <LanguageBars languages={languageShares} />
+              </Card>
+            </Reveal>
+
+            {latestRelease && (
+              <Reveal delay={0.15}>
+                <Card className="p-6">
+                  <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold tracking-tight">
+                    <Package className="size-4 text-primary" />
+                    Latest release
+                  </h2>
+                  <a
+                    href={latestRelease.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group"
+                  >
+                    <p className="font-mono text-sm font-semibold group-hover:text-primary">
+                      {latestRelease.name}
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {latestRelease.publishedAt ? formatDate(latestRelease.publishedAt) : "recently"}
+                    </p>
+                    {latestRelease.body && (
+                      <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
+                        {stripMarkdown(latestRelease.body, 180)}
+                      </p>
+                    )}
+                  </a>
+                </Card>
+              </Reveal>
+            )}
+
+            {contributors.length > 0 && (
+              <Reveal delay={0.2}>
+                <Card className="p-6">
+                  <h2 className="mb-4 text-sm font-semibold tracking-tight">
+                    Top contributors
+                  </h2>
+                  <ul className="space-y-3">
+                    {contributors.map((contributor) => (
+                      <li key={contributor.login}>
+                        <a
+                          href={contributor.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-3 rounded-md p-1 transition-colors hover:bg-accent"
+                        >
+                          <Image
+                            src={contributor.avatarUrl}
+                            alt={contributor.login}
+                            width={32}
+                            height={32}
+                            className="rounded-full"
+                          />
+                          <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                            {contributor.login}
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            {contributor.contributions} commits
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              </Reveal>
+            )}
+          </div>
+        </div>
+
+        {related.length > 0 && (
+          <section className="mt-16" aria-labelledby="related-heading">
+            <Reveal>
+              <h2
+                id="related-heading"
+                className="mb-8 flex items-center gap-2 text-lg font-semibold tracking-tight"
+              >
+                <Globe className="size-4 text-primary" aria-hidden />
+                Related projects
+              </h2>
+            </Reveal>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((p, i) => (
+                <Reveal key={p.name} delay={i * 0.06}>
+                  <ProjectCard project={p} className="h-full" />
+                </Reveal>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}

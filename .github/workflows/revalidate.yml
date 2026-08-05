@@ -1,0 +1,27 @@
+name: Revalidate portfolio
+
+on:
+  schedule:
+    # Refresh portfolio data every 6 hours
+    - cron: "17 */6 * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  revalidate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger on-demand revalidation
+        env:
+          URL: ${{ secrets.PORTFOLIO_URL }}
+          SECRET: ${{ secrets.REVALIDATE_SECRET }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$SECRET" ]; then
+            echo "::warning::PORTFOLIO_URL / REVALIDATE_SECRET not set — add them as repository secrets."
+            exit 0
+          fi
+          curl -fsS -X POST "$URL/api/revalidate" \
+            -H "x-revalidate-secret: $SECRET" \
+            -H "Content-Type: application/json" \
+            -d '{}' || exit 1

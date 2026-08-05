@@ -1,0 +1,83 @@
+"use client";
+
+import * as React from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { cn } from "@/lib/utils";
+
+const LINES: { prompt?: boolean; text: string; accent?: boolean; typing?: boolean }[] = [
+  { prompt: true, text: "whoami", typing: true },
+  { accent: true, text: "yassir-lazreq — full-stack software engineer" },
+  { prompt: true, text: "cat stack.json", typing: true },
+  { accent: true, text: "{ Next.js, TypeScript, Tailwind, Node, PostgreSQL, AWS }" },
+  { prompt: true, text: "npm run deploy", typing: true },
+  { accent: true, text: "✓ deployed to production — live from GitHub", typing: true },
+  { prompt: true, text: "git push", typing: true },
+  { accent: true, text: "→ portfolio updated automatically ✦", typing: true },
+];
+
+export function Terminal({ className }: { className?: string }) {
+  const [visibleLines, setVisibleLines] = React.useState(0);
+  const reduce = useReducedMotion();
+  const [prevReduce, setPrevReduce] = React.useState<boolean | null | undefined>(undefined);
+  if (reduce !== prevReduce) {
+    setPrevReduce(reduce);
+    if (reduce) setVisibleLines(LINES.length);
+  }
+
+  React.useEffect(() => {
+    if (reduce) return;
+    let mounted = true;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    LINES.forEach((line, i) => {
+      timers.push(
+        setTimeout(() => {
+          if (mounted) setVisibleLines(i + 1);
+        }, 900 + i * 850)
+      );
+    });
+    return () => {
+      mounted = false;
+      timers.forEach(clearTimeout);
+    };
+  }, [reduce]);
+
+  return (
+    <div
+      className={cn(
+        "overflow-hidden rounded-xl border border-border bg-[#0d0f14] text-left font-mono text-[13px] leading-relaxed shadow-2xl shadow-black/40",
+        className
+      )}
+      role="img"
+      aria-label="Terminal introduction: yassir-lazreq, full-stack software engineer"
+    >
+      <div className="flex items-center gap-1.5 border-b border-white/10 bg-white/[0.03] px-4 py-2.5">
+        <span className="size-2.5 rounded-full bg-[#ff5f57]" />
+        <span className="size-2.5 rounded-full bg-[#febc2e]" />
+        <span className="size-2.5 rounded-full bg-[#28c840]" />
+        <span className="ml-3 text-[11px] text-zinc-500">yassir@portfolio: ~</span>
+      </div>
+      <div className="min-h-[212px] px-4 py-3.5 text-zinc-300">
+        {LINES.slice(0, visibleLines).map((line, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.2 }}
+            className="flex flex-wrap items-baseline gap-2"
+          >
+            {line.prompt && (
+              <span className="select-none text-zinc-500">
+                <span className="text-emerald-400">➜</span>{" "}
+                <span className="text-sky-400">~</span>{" "}
+              </span>
+            )}
+            <span className={cn(line.accent && "text-zinc-100")}>{line.text}</span>
+            {i === visibleLines - 1 && (
+              <span className="ml-0.5 inline-block h-4 w-2 animate-blink bg-emerald-400 align-middle" />
+            )}
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,203 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import {
+  Building2,
+  CalendarDays,
+  Code2,
+  FolderGit2,
+  GitBranch,
+  GitCommitHorizontal,
+  Globe,
+  Heart,
+  MapPin,
+  Star,
+  Users,
+} from "lucide-react";
+import { site } from "@/config/site";
+import {
+  getContributions,
+  getLanguageShares,
+  getRecentActivity,
+  getUser,
+} from "@/lib/sync";
+import { getCachedVisibleProjects } from "@/lib/projects";
+import { formatDate, formatNumber, timeAgo } from "@/lib/utils";
+import { ContributionGraph } from "@/components/contribution-graph";
+import { LanguageBars } from "@/components/projects/charts";
+import { Reveal } from "@/components/motion";
+import { Card } from "@/components/ui/card";
+
+export const revalidate = 3600;
+
+export const metadata: Metadata = {
+  title: "GitHub Statistics",
+  description: `Live GitHub statistics for ${site.name}: contributions, stars, repositories, languages and recent activity.`,
+};
+
+const ACTIVITY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  PushEvent: GitCommitHorizontal,
+  CreateEvent: FolderGit2,
+  ReleaseEvent: Globe,
+  IssuesEvent: Star,
+  PullRequestEvent: Code2,
+  ForkEvent: GitBranch,
+  WatchEvent: Heart,
+};
+
+export default async function StatsPage() {
+  const [user, contributions, activity, visibleProjects] = await Promise.all([
+    getUser(),
+    getContributions(),
+    getRecentActivity(),
+    getCachedVisibleProjects(),
+  ]);
+  const languages = await getLanguageShares(visibleProjects.map((p) => p.name));
+
+  const totals = [
+    { icon: Star, label: "Stars earned", value: formatNumber(user.totalStars) },
+    { icon: GitBranch, label: "Forks", value: formatNumber(user.totalForks) },
+    { icon: FolderGit2, label: "Public repos", value: String(user.publicRepos) },
+    { icon: Users, label: "Followers", value: formatNumber(user.followers) },
+    { icon: GitCommitHorizontal, label: "Commits", value: formatNumber(user.totalCommits) },
+  ];
+
+  return (
+    <div className="relative py-24 sm:py-28">
+      <div
+        className="pointer-events-none absolute left-1/2 top-0 h-72 w-[44rem] max-w-full -translate-x-1/2 rounded-full bg-emerald-500/10 blur-[120px]"
+        aria-hidden
+      />
+      <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
+        <Reveal className="mb-10">
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">GitHub Statistics</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            Live data from my GitHub profile — refreshed automatically. No charts were harmed in
+            the making of this page.
+          </p>
+        </Reveal>
+
+        <Reveal>
+          <Card className="mb-8 flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
+            <Image
+              src={user.avatarUrl}
+              alt={`${user.name} avatar`}
+              width={96}
+              height={96}
+              className="size-24 shrink-0 rounded-2xl border border-border object-cover"
+            />
+            <div className="min-w-0 flex-1">
+              <h2 className="text-xl font-bold tracking-tight">{user.name}</h2>
+              <p className="text-sm text-muted-foreground">
+                @{user.login} · {user.bio ?? site.title}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-muted-foreground">
+                {user.location && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="size-3.5" />
+                    {user.location}
+                  </span>
+                )}
+                {user.company && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Building2 className="size-3.5" />
+                    {user.company}
+                  </span>
+                )}
+                {user.blog && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Globe className="size-3.5" />
+                    <a
+                      href={user.blog.startsWith("http") ? user.blog : `https://${user.blog}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary hover:underline"
+                    >
+                      {user.blog}
+                    </a>
+                  </span>
+                )}
+                <span className="inline-flex items-center gap-1.5">
+                  <CalendarDays className="size-3.5" />
+                  Joined {formatDate(user.createdAt)}
+                </span>
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-2 rounded-lg border border-border bg-background/50 px-4 py-3">
+              <Users className="size-4 text-primary" />
+              <div>
+                <p className="font-mono text-lg font-semibold tabular-nums leading-none">
+                  {formatNumber(user.followers)}
+                </p>
+                <p className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">
+                  Following: {formatNumber(user.following)}
+                </p>
+              </div>
+            </div>
+          </Card>
+        </Reveal>
+
+        <div className="mb-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          {totals.map((stat, i) => (
+            <Reveal key={stat.label} delay={i * 0.05}>
+              <Card className="group h-full p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/10">
+                <stat.icon className="size-4 text-primary transition-transform duration-300 group-hover:scale-110" />
+                <p className="mt-3 font-mono text-2xl font-semibold tabular-nums">{stat.value}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{stat.label}</p>
+              </Card>
+            </Reveal>
+          ))}
+        </div>
+
+        <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+          <Reveal>
+            <Card className="p-6 sm:p-8">
+              <h2 className="mb-6 text-lg font-semibold tracking-tight">Contribution activity</h2>
+              <ContributionGraph weeks={contributions} />
+            </Card>
+          </Reveal>
+
+          <Reveal delay={0.1}>
+            <Card className="h-full p-6 sm:p-8">
+              <h2 className="mb-6 text-lg font-semibold tracking-tight">Language distribution</h2>
+              <LanguageBars languages={languages} />
+            </Card>
+          </Reveal>
+        </div>
+
+        {activity.length > 0 && (
+          <Reveal className="mt-8">
+            <Card className="p-6 sm:p-8">
+              <h2 className="mb-6 text-lg font-semibold tracking-tight">Recent activity</h2>
+              <ul className="space-y-1">
+                {activity.map((event) => {
+                  const Icon = ACTIVITY_ICONS[event.type] ?? Code2;
+                  return (
+                    <li key={event.id}>
+                      <a
+                        href={event.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-accent"
+                      >
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-background/60">
+                          <Icon className="size-3.5 text-primary" />
+                        </span>
+                        <span className="min-w-0 flex-1 truncate text-sm">
+                          <span className="font-medium">{event.description}</span>{" "}
+                          <span className="font-mono text-xs text-primary">{event.repo}</span>
+                        </span>
+                        <span className="shrink-0 text-xs text-muted-foreground">
+                          {timeAgo(event.createdAt)}
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Card>
+          </Reveal>
+        )}
+      </div>
+    </div>
+  );
+}
