@@ -2,7 +2,7 @@ import { unstable_cache } from "next/cache";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { scoringConfig } from "@/config/scoring";
-import { site } from "@/config/site";
+import { getProjectOverrides, revalidateSeconds } from "@/lib/config";
 import { getOgImage, hasToken, type RawRepo } from "@/lib/github";
 import { getRawRepos } from "@/lib/sync";
 import { matchesIgnorePattern, scoreRepository } from "@/lib/scoring";
@@ -10,6 +10,24 @@ import type { Overrides, Project } from "@/lib/types";
 import { slugify } from "@/lib/utils";
 
 export const OVERRIDES_PATH = path.join(process.cwd(), "data", "overrides.json");
+
+/** Manual curation from `private/projects.json`, merged UNDER the admin overrides. */
+export function getMergedOverrides(): Overrides {
+  const admin = readOverrides();
+  const manual = getProjectOverrides();
+  return {
+    featured: [...manual.featured, ...admin.featured],
+    hidden: [...manual.hidden, ...admin.hidden],
+    pinned: [...manual.pinned, ...admin.pinned],
+    visible: [...manual.visible, ...admin.visible],
+    order: [...manual.order, ...admin.order],
+    covers: { ...manual.covers, ...admin.covers },
+    descriptions: { ...manual.descriptions, ...admin.descriptions },
+    demos: { ...manual.demos, ...admin.demos },
+    showForks: admin.showForks ?? manual.showForks,
+    threshold: admin.threshold ?? manual.threshold,
+  };
+}
 
 export function readOverrides(): Overrides {
   const fallback: Overrides = {
@@ -132,7 +150,7 @@ export function toProject(repo: RawRepo, overrides: Overrides): Project {
 }
 
 export async function getProjects(): Promise<Project[]> {
-  const [repos, overrides] = await Promise.all([getRawRepos(), Promise.resolve(readOverrides())]);
+  const [repos, overrides] = await Promise.all([getRawRepos(), Promise.resolve(getMergedOverrides())]);
   return repos.map((repo) => toProject(repo, overrides));
 }
 
@@ -144,7 +162,7 @@ export async function getVisibleProjects(): Promise<Project[]> {
 
 /** The projects displayed in the "Featured" section. */
 export async function getFeaturedProjects(): Promise<Project[]> {
-  const overrides = readOverrides();
+  const overrides = getMergedOverrides();
   const visible = await getVisibleProjects();
   const byName = new Map(visible.map((p) => [p.name, p]));
 
@@ -190,5 +208,5 @@ export async function resolveCover(project: Project): Promise<string | null> {
 export const getCachedVisibleProjects = unstable_cache(
   async () => getVisibleProjects(),
   ["visible-projects"],
-  { revalidate: site.revalidateSeconds, tags: ["github"] }
+  { revalidate: revalidateSeconds, tags: ["github"] }
 );

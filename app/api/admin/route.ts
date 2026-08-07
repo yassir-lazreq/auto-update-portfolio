@@ -1,9 +1,9 @@
-import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
-import { site } from "@/config/site";
+import { getContact } from "@/lib/config";
 import { rateLimitByIp } from "@/lib/rate-limit";
+import { safeEqual } from "@/lib/secure-compare";
 import { getProjects, readOverrides, writeOverrides, OVERRIDES_PATH } from "@/lib/projects";
 import type { Overrides } from "@/lib/types";
 
@@ -19,13 +19,6 @@ const overridesSchema = z.object({
   showForks: z.boolean().nullable().default(null),
   threshold: z.number().int().min(0).max(200).nullable().default(null),
 });
-
-function safeEqual(a: string, b: string): boolean {
-  const left = Buffer.from(a, "utf-8");
-  const right = Buffer.from(b, "utf-8");
-  if (left.length !== right.length) return false;
-  return timingSafeEqual(left, right);
-}
 
 function isAuthorized(request: Request): boolean {
   const password = process.env.ADMIN_PASSWORD;
@@ -127,6 +120,16 @@ async function commitToGitHub(
     if (existing.ok) {
       const json = (await existing.json()) as { sha: string };
       sha = json.sha;
+    } else if (existing.status !== 404) {
+      // A 404 just means the file does not exist yet (create path); any
+      // other failure is a real error (bad token, wrong repo, ...).
+      if (existing.status === 401 || existing.status === 403) {
+        return { committed: false, error: "GitHub rejected the token (401/403) — check GITHUB_TOKEN's repo access." };
+      }
+      return {
+        committed: false,
+        error: `Could not read data/overrides.json on ${branch} (GitHub ${existing.status}).`,
+      };
     }
     const res = await fetch(api, {
       method: "PUT",
@@ -136,12 +139,18 @@ async function commitToGitHub(
         content: Buffer.from(JSON.stringify(overrides, null, 2) + "\n").toString("base64"),
         sha,
         branch,
-        committer: { name: "Portfolio Admin", email: site.email },
+        committer: { name: "Portfolio Admin", email: getContact().email },
       }),
     });
+    if (res.status === 409) {
+      // The file changed since we read its SHA — the admin should retry.
+      return { committed: false, error: "Conflict — data/overrides.json changed since it was read; retry the save." };
+    }
     if (!res.ok) {
       const detail = await res.text();
-      return { committed: false, error: detail.slice(0, 200) };
+      // GitHub error bodies never echo the token; still truncate to keep
+      // the message compact and avoid echoing unrelated response internals.
+      return { committed: false, error: `GitHub update failed (${res.status}): ${detail.slice(0, 200)}` };
     }
     const json = (await res.json()) as { content?: { html_url?: string } };
     return { committed: true, url: json.content?.html_url };

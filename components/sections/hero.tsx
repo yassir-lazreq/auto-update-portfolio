@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowDown, FileText, Mail } from "lucide-react";
-import { site } from "@/config/site";
+import { getPublicSite } from "@/lib/config";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import type { GitHubUser } from "@/lib/types";
 import { formatNumber } from "@/lib/utils";
@@ -12,6 +12,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 export function Hero({ user }: { user: GitHubUser }) {
+  const site = getPublicSite();
+  const avatarSrc = site.avatar;
+  const linkedinHref = site.linkedin ?? `https://www.linkedin.com/in/${site.githubUsername}`;
   return (
     <section className="relative flex min-h-[100svh] items-center overflow-hidden pt-16" id="home">
       {/* Animated background */}
@@ -57,12 +60,14 @@ export function Hero({ user }: { user: GitHubUser }) {
 
           <Reveal delay={0.32}>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Button asChild variant="gradient" size="lg">
-                <Link href={site.resumeUrl} target="_blank" rel="noopener noreferrer">
-                  <FileText />
-                  Download résumé
-                </Link>
-              </Button>
+              {site.resumeUrl && (
+                <Button asChild variant="gradient" size="lg">
+                  <Link href={site.resumeUrl} target="_blank" rel="noopener noreferrer">
+                    <FileText />
+                    Download résumé
+                  </Link>
+                </Button>
+              )}
               <Button asChild size="lg" variant="outline">
                 <Link href={`https://github.com/${site.githubUsername}`} target="_blank" rel="noopener noreferrer">
                   <GithubIcon />
@@ -70,15 +75,17 @@ export function Hero({ user }: { user: GitHubUser }) {
                 </Link>
               </Button>
               <Button asChild size="icon" variant="outline" aria-label="LinkedIn">
-                <Link href={site.linkedin} target="_blank" rel="noopener noreferrer">
+                <Link href={linkedinHref} target="_blank" rel="noopener noreferrer">
                   <LinkedinIcon />
                 </Link>
               </Button>
-              <Button asChild size="icon" variant="outline" aria-label="Email">
-                <Link href={`mailto:${site.email}`}>
-                  <Mail />
-                </Link>
-              </Button>
+              {site.email && (
+                <Button asChild size="icon" variant="outline" aria-label="Email">
+                  <Link href={`mailto:${site.email}`}>
+                    <Mail />
+                  </Link>
+                </Button>
+              )}
             </div>
           </Reveal>
 
@@ -114,8 +121,8 @@ export function Hero({ user }: { user: GitHubUser }) {
             <div className="absolute -inset-8 -z-10 rounded-full bg-gradient-to-br from-indigo-500/30 via-violet-500/20 to-fuchsia-500/20 blur-3xl" />
             <div className="rounded-full bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 p-1.5 shadow-2xl shadow-violet-500/25">
               <Image
-                src={user.avatarUrl}
-                alt={`${user.name} profile picture`}
+                src={avatarSrc}
+                alt={`${site.name} profile picture`}
                 width={160}
                 height={160}
                 priority

@@ -1,3 +1,5 @@
+import type { OverridesConfig } from "@/lib/config/schemas";
+
 export type ScoreBreakdown = Record<string, number>;
 
 export type Project = {
@@ -110,15 +112,5 @@ export type ActivityEvent = {
   description: string;
 };
 
-export type Overrides = {
-  featured: string[];
-  hidden: string[];
-  pinned: string[];
-  visible: string[];
-  order: string[];
-  covers: Record<string, string>;
-  descriptions: Record<string, string>;
-  demos: Record<string, string>;
-  showForks: boolean | null;
-  threshold: number | null;
-};
+/** Manual overrides applied from data/overrides.json (inferred from Zod schema). */
+export type Overrides = OverridesConfig;

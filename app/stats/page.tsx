@@ -13,7 +13,7 @@ import {
   Star,
   Users,
 } from "lucide-react";
-import { site } from "@/config/site";
+import { getProfile } from "@/lib/config";
 import {
   getContributions,
   getLanguageShares,
@@ -30,8 +30,15 @@ import { Card } from "@/components/ui/card";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "GitHub Statistics",
-  description: `Live GitHub statistics for ${site.name}: contributions, stars, repositories, languages and recent activity.`,
+  title: "GitHub Stats",
+  description: `Live GitHub statistics for ${getProfile().name}: contributions, stars, repositories, languages and recent activity.`,
+  alternates: {
+    canonical: "/stats",
+  },
+  openGraph: {
+    type: "website",
+    url: "/stats",
+  },
 };
 
 const ACTIVITY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -88,7 +95,7 @@ export default async function StatsPage() {
             <div className="min-w-0 flex-1">
               <h2 className="text-xl font-bold tracking-tight">{user.name}</h2>
               <p className="text-sm text-muted-foreground">
-                @{user.login} · {user.bio ?? site.title}
+                @{user.login} · {user.bio ?? getProfile().title}
               </p>
               <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-muted-foreground">
                 {user.location && (

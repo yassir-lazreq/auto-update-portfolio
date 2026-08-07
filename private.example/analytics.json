@@ -1,0 +1,14 @@
+{
+  "vercel": {
+    "enabled": false
+  },
+  "plausible": {
+    "enabled": false
+  },
+  "umami": {
+    "enabled": false
+  },
+  "gtag": {
+    "enabled": false
+  }
+}

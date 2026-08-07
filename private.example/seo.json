@@ -1,0 +1,18 @@
+{
+  "keywords": [
+    "Jane Doe",
+    "Jane Doe developer",
+    "full-stack developer",
+    "software engineer",
+    "web developer",
+    "next.js",
+    "react",
+    "typescript",
+    "open source"
+  ],
+  "description": "Portfolio of Jane Doe — software engineer building fast, accessible web experiences.",
+  "locale": "en_US",
+  "alternateLocales": [],
+  "twitterHandle": "@janedoe",
+  "ogType": "website"
+}

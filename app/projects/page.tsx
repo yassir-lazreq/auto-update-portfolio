@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { site } from "@/config/site";
+import { getProfile, siteUrl } from "@/lib/config";
 import { getCachedVisibleProjects } from "@/lib/projects";
 import { ProjectsExplorer } from "@/components/projects/projects-explorer";
 import { Reveal } from "@/components/motion";
@@ -7,19 +7,39 @@ import { Reveal } from "@/components/motion";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "All Projects",
-  description: `Explore all of ${site.name}'s open-source projects — searchable, filterable and sorted by stars, activity or name.`,
+  title: "Projects",
+  description: `Explore all of ${getProfile().name}'s open-source projects — searchable, filterable and sorted by stars, activity or name.`,
+  alternates: {
+    canonical: "/projects",
+  },
   openGraph: {
-    title: `Projects · ${site.name}`,
-    description: `Explore all of ${site.name}'s open-source projects.`,
+    type: "website",
+    url: `${siteUrl}/projects`,
   },
 };
 
 export default async function ProjectsPage() {
   const projects = await getCachedVisibleProjects();
 
+  const itemListLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `Open-source projects by ${getProfile().name}`,
+    itemListElement: projects.map((p, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: p.name,
+      url: `${siteUrl}/projects/${p.slug}`,
+      description: p.description ?? undefined,
+    })),
+  };
+
   return (
     <div className="relative py-24 sm:py-28">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListLd).replace(/</g, "\\u003c") }}
+      />
       <div
         className="pointer-events-none absolute left-1/2 top-0 h-72 w-[42rem] max-w-full -translate-x-1/2 rounded-full bg-violet-500/10 blur-[120px]"
         aria-hidden

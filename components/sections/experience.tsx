@@ -1,10 +1,10 @@
-import { education } from "@/content/education";
-import { experience } from "@/content/experience";
+import { getEducation, getExperience } from "@/lib/config";
 import { Reveal } from "@/components/motion";
 import { SectionHeading } from "@/components/section-heading";
 import { Timeline } from "@/components/timeline";
 
 export function Experience() {
+  const experience = getExperience();
   return (
     <section id="experience" className="relative scroll-mt-24 py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -34,6 +34,7 @@ export function Experience() {
 }
 
 export function Education() {
+  const education = getEducation();
   return (
     <section id="education" className="relative scroll-mt-24 pb-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">

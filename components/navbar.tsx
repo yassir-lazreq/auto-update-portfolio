@@ -2,15 +2,17 @@
 
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion, useScroll, useSpring, AnimatePresence } from "framer-motion";
 import { Menu, Search, X } from "lucide-react";
-import { site } from "@/config/site";
+import { useSite } from "@/components/site-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
+  const { name, monogram, avatar, nav } = useSite();
   const pathname = usePathname();
   const [open, setOpen] = React.useState(false);
   const { scrollYProgress } = useScroll();
@@ -53,14 +55,24 @@ export function Navbar() {
         )}
       >
         <Link href="/" className="group flex items-center gap-2.5" aria-label="Home">
-          <span className="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 font-mono text-xs font-bold text-white shadow-md shadow-indigo-500/30 transition-transform duration-300 group-hover:rotate-6 group-hover:scale-105">
-            {site.monogram}
-          </span>
-          <span className="hidden font-semibold tracking-tight sm:block">{site.name}</span>
+          {avatar ? (
+            <Image
+              src={avatar}
+              alt={name}
+              width={32}
+              height={32}
+              className="size-8 rounded-full border border-border/60 object-cover shadow-md shadow-indigo-500/20 transition-transform duration-300 group-hover:scale-105"
+            />
+          ) : (
+            <span className="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 font-mono text-xs font-bold text-white shadow-md shadow-indigo-500/30 transition-transform duration-300 group-hover:rotate-6 group-hover:scale-105">
+              {monogram}
+            </span>
+          )}
+          <span className="hidden font-semibold tracking-tight sm:block">{name}</span>
         </Link>
 
         <div className="hidden items-center gap-1 md:flex">
-          {site.nav.map((item) => (
+          {nav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -112,7 +124,7 @@ export function Navbar() {
             transition={{ duration: 0.18 }}
             className="mx-4 mt-2 overflow-hidden rounded-2xl border border-border bg-popover/95 p-2 shadow-xl backdrop-blur-xl md:hidden"
           >
-            {[...site.nav, { label: "Home", href: "/" }]
+            {[...nav, { label: "Home", href: "/" }]
               .sort((a) => (a.href === "/" ? -1 : 0))
               .map((item) => (
                 <Link

@@ -1,0 +1,9 @@
+
+> portfolio-yassir@0.1.0 start
+> next start -p 3131
+
+▲ Next.js 16.3.0
+- Local:         http://localhost:3131
+- Network:       http://192.168.0.110:3131
+✓ Ready in 567ms
+✓ Running next.config.ts took 2.4s

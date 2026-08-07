@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { site } from "@/config/site";
+import { getContact } from "@/lib/config";
 import "@/lib/env";
 import { rateLimitByIp } from "@/lib/rate-limit";
 
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         from: `Portfolio <onboarding@resend.dev>`,
         reply_to: email,
-        to: [site.email],
+        to: [getContact().email],
         subject: `New contact from ${name}`,
         text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
       }),

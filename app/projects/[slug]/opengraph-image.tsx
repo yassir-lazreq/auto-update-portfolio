@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { site } from "@/config/site";
+import { getProfile } from "@/lib/config";
 import { getProjectBySlug } from "@/lib/projects";
 import { stripMarkdown } from "@/lib/utils";
 
@@ -14,6 +14,7 @@ export default async function ProjectOpenGraphImage({
 }) {
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
+  const profile = getProfile();
   const name = project?.name ?? slug;
   const description = project
     ? stripMarkdown(project.description ?? "Open-source project", 200)
@@ -70,7 +71,7 @@ export default async function ProjectOpenGraphImage({
               fontFamily: "monospace",
             }}
           >
-            {site.githubUsername} / projects
+            {profile.githubUsername} / projects
           </span>
         </div>
         <h1

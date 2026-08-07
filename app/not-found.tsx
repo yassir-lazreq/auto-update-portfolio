@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { site } from "@/config/site";
+import { getPublicSite } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "Page not found",
+  description: "This page does not exist or has been moved.",
+  robots: { index: false, follow: false },
 };
 
 export default function NotFound() {
+  const { name } = getPublicSite();
   return (
     <section className="relative flex min-h-[60vh] flex-col items-center justify-center px-6 py-24 text-center">
       <div className="bg-grid pointer-events-none absolute inset-0" aria-hidden="true" />
@@ -19,7 +22,7 @@ export default function NotFound() {
         </h1>
         <p className="mx-auto mt-6 max-w-md text-muted-foreground">
           The page you are looking for does not exist or has been moved. Let&apos;s get
-          you back to {site.name}&apos;s work.
+          you back to {name}&apos;s work.
         </p>
         <Link
           href="/"

@@ -1,0 +1,15 @@
+[
+  {
+    "degree": "Bachelor's Degree in Computer Science",
+    "school": "University of Lisbon",
+    "period": "2016 — 2020",
+    "location": "Lisbon, Portugal",
+    "description": "Graduated with a focus on software engineering and algorithms."
+  },
+  {
+    "degree": "Self-Directed Learning",
+    "school": "Always",
+    "period": "Ongoing",
+    "description": "Continuously studying systems design, cloud architecture and AI."
+  }
+]

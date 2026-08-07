@@ -3,7 +3,7 @@
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, Loader2, Send, Sparkles } from "lucide-react";
-import { site } from "@/config/site";
+import { useSite } from "@/components/site-provider";
 import { Reveal } from "@/components/motion";
 import { SectionHeading } from "@/components/section-heading";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 type Status = "idle" | "sending" | "success" | "error";
 
 export function Contact() {
+  const { email, githubUsername, location } = useSite();
   const [status, setStatus] = React.useState<Status>("idle");
   const [message, setMessage] = React.useState("");
 
@@ -43,7 +44,7 @@ export function Contact() {
       // Fall back to the visitor's mail client.
       const subject = encodeURIComponent(`Contact from ${payload.name || "your portfolio"}`);
       const body = encodeURIComponent(`${payload.message}\n\n— ${payload.name} (${payload.email})`);
-      window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
+      window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
       setStatus("success");
       setMessage("");
     }
@@ -80,11 +81,11 @@ export function Contact() {
                   <dt className="text-muted-foreground">Email</dt>
                   <dd>
                     <a
-                      href={`mailto:${site.email}`}
+                      href={`mailto:${email}`}
                       className="font-medium hover:text-primary"
                       rel="noopener noreferrer"
                     >
-                      {site.email}
+                      {email}
                     </a>
                   </dd>
                 </div>
@@ -92,18 +93,18 @@ export function Contact() {
                   <dt className="text-muted-foreground">GitHub</dt>
                   <dd>
                     <a
-                      href={`https://github.com/${site.githubUsername}`}
+                      href={`https://github.com/${githubUsername}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="font-medium hover:text-primary"
                     >
-                      @{site.githubUsername}
+                      @{githubUsername}
                     </a>
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
                   <dt className="text-muted-foreground">Location</dt>
-                  <dd className="font-medium">{site.location}</dd>
+                  <dd className="font-medium">{location}</dd>
                 </div>
               </dl>
             </Card>

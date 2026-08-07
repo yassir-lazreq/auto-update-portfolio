@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import { site } from "@/config/site";
+import { getProfile, revalidateSeconds } from "@/lib/config";
 import "@/lib/env";
 import { fileCacheDelete, fileCacheGet, fileCacheSet } from "@/lib/file-cache";
 import {
@@ -25,7 +25,8 @@ import type {
   Release,
 } from "@/lib/types";
 
-const REVALIDATE = site.revalidateSeconds;
+const REVALIDATE = revalidateSeconds;
+const { githubUsername, name } = getProfile();
 const TAG = "github";
 
 const LIST_TTL_MS = 60 * 60 * 1000; // repo list: 1h
@@ -48,11 +49,11 @@ export type RepoSnapshot = {
 };
 
 function listKey() {
-  return `repos-${site.githubUsername}`;
+  return `repos-${githubUsername}`;
 }
 
 function listMetaKey() {
-  return `repos-meta-${site.githubUsername}`;
+  return `repos-meta-${githubUsername}`;
 }
 
 function snapshotKey(repo: string) {
@@ -170,7 +171,7 @@ export function invalidateRepo(name: string) {
 export function invalidateRepoList() {
   fileCacheDelete(listKey());
   fileCacheDelete(listMetaKey());
-  fileCacheDelete(`user-${site.githubUsername}`);
+  fileCacheDelete(`user-${githubUsername}`);
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -184,22 +185,22 @@ export const getRawRepos = unstable_cache(
       return repos;
     } catch (error) {
       console.warn(
-        `[github] failed to fetch repositories for ${site.githubUsername}:`,
+        `[github] failed to fetch repositories for ${githubUsername}:`,
         error instanceof Error ? error.message : error
       );
       return [];
     }
   },
-  ["repos", site.githubUsername],
+  ["repos", githubUsername],
   { revalidate: REVALIDATE, tags: [TAG] }
 );
 
 export const getUser = unstable_cache(
   async (): Promise<GitHubUser> => {
     const fallback: GitHubUser = {
-      login: site.githubUsername,
-      name: site.name,
-      avatarUrl: `https://github.com/${site.githubUsername}.png`,
+      login: githubUsername,
+      name: name,
+      avatarUrl: `https://github.com/${githubUsername}.png`,
       bio: null,
       location: null,
       company: null,
@@ -212,10 +213,10 @@ export const getUser = unstable_cache(
       totalForks: 0,
       totalCommits: 0,
       createdAt: new Date().toISOString(),
-      url: `https://github.com/${site.githubUsername}`,
+      url: `https://github.com/${githubUsername}`,
     };
     try {
-      const key = `user-${site.githubUsername}`;
+      const key = `user-${githubUsername}`;
       const cached = fileCacheGet<GitHubUser>(key);
       if (cached) return cached;
       const [profile, repos] = await Promise.all([
@@ -233,7 +234,7 @@ export const getUser = unstable_cache(
           following: number;
           created_at: string;
           html_url: string;
-        }>(`/users/${site.githubUsername}`),
+        }>(`/users/${githubUsername}`),
         getRawRepos(),
       ]);
 
@@ -260,13 +261,13 @@ export const getUser = unstable_cache(
       return user;
     } catch (error) {
       console.warn(
-        `[github] failed to fetch user profile for ${site.githubUsername}:`,
+        `[github] failed to fetch user profile for ${githubUsername}:`,
         error instanceof Error ? error.message : error
       );
       return fallback;
     }
   },
-  ["user", site.githubUsername],
+  ["user", githubUsername],
   { revalidate: REVALIDATE, tags: [TAG] }
 );
 
@@ -319,7 +320,7 @@ export const getContributions = unstable_cache(
           };
         };
       }>(CONTRIBUTIONS_QUERY, {
-        login: site.githubUsername,
+        login: githubUsername,
         from: from.toISOString(),
         to: to.toISOString(),
       });
@@ -332,13 +333,13 @@ export const getContributions = unstable_cache(
       );
     } catch (error) {
       console.warn(
-        `[github] failed to fetch contributions for ${site.githubUsername}:`,
+        `[github] failed to fetch contributions for ${githubUsername}:`,
         error instanceof Error ? error.message : error
       );
       return [];
     }
   },
-  ["contributions", site.githubUsername],
+  ["contributions", githubUsername],
   { revalidate: 86400, tags: [TAG] }
 );
 
@@ -355,7 +356,7 @@ export const getRecentActivity = unstable_cache(
           repo: { name: string; url: string };
           payload: { ref_type?: string; action?: string; ref?: string; size?: number };
         }[]
-      >(`/users/${site.githubUsername}/events/public?per_page=40`);
+      >(`/users/${githubUsername}/events/public?per_page=40`);
       const meaningful = events.filter((e) =>
         [
           "PushEvent",
@@ -381,7 +382,7 @@ export const getRecentActivity = unstable_cache(
       return [];
     }
   },
-  ["activity", site.githubUsername],
+  ["activity", githubUsername],
   { revalidate: REVALIDATE, tags: [TAG] }
 );
 

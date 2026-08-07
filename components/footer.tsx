@@ -2,22 +2,26 @@
 
 import Link from "next/link";
 import { ArrowUp, Mail, RefreshCcw } from "lucide-react";
-import { site } from "@/config/site";
+import type { LucideIcon } from "lucide-react";
+import { useSite } from "@/components/site-provider";
 import { GithubIcon, LinkedinIcon, XIcon } from "@/components/icons";
 
-const socials = [
-  { label: "GitHub", href: `https://github.com/${site.githubUsername}`, icon: GithubIcon },
-  { label: "LinkedIn", href: site.linkedin, icon: LinkedinIcon },
-  { label: "Email", href: `mailto:${site.email}`, icon: Mail },
-  { label: "Twitter / X", href: site.twitter, icon: XIcon },
-];
+type SocialLink = { label: string; href: string; icon: LucideIcon };
 
 export function Footer() {
+  const { name, email, githubUsername, linkedin, twitter, nav } = useSite();
+  const socials: SocialLink[] = [
+    { label: "GitHub", href: `https://github.com/${githubUsername}`, icon: GithubIcon },
+    { label: "LinkedIn", href: linkedin ?? "", icon: LinkedinIcon },
+    { label: "Email", href: `mailto:${email}`, icon: Mail },
+    { label: "Twitter / X", href: twitter ?? "", icon: XIcon },
+  ].filter((social): social is SocialLink => social.href.length > 0);
+
   return (
     <footer className="relative border-t border-border py-12">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-8 px-4 sm:px-6">
         <nav aria-label="Footer navigation" className="flex items-center gap-6">
-          {site.nav.map((item) => (
+          {nav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -45,13 +49,13 @@ export function Footer() {
 
         <div className="flex w-full flex-col items-center gap-4 border-t border-border pt-6 sm:flex-row sm:justify-between">
           <p className="text-center text-xs text-muted-foreground">
-            © {new Date().getFullYear()} {site.name}. All rights reserved.
+            © {new Date().getFullYear()} {name}. All rights reserved.
           </p>
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <RefreshCcw className="size-3" />
             Synced live from{" "}
             <a
-              href={`https://github.com/${site.githubUsername}`}
+              href={`https://github.com/${githubUsername}`}
               target="_blank"
               rel="noopener noreferrer"
               className="font-medium text-foreground hover:text-primary"

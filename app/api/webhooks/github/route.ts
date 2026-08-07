@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { site } from "@/config/site";
+import { getProfile } from "@/lib/config";
 import { rateLimitByIp } from "@/lib/rate-limit";
 import { invalidateRepo, invalidateRepoList } from "@/lib/sync";
 import { classifyWebhookEvent, verifySignature, type WebhookPayload } from "@/lib/webhook";
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid JSON payload" }, { status: 400 });
   }
 
-  const { invalidate, repo } = classifyWebhookEvent(event, payload, site.githubUsername);
+  const { invalidate, repo } = classifyWebhookEvent(event, payload, getProfile().githubUsername);
 
   if (invalidate === "repo" && repo) {
     invalidateRepo(repo);

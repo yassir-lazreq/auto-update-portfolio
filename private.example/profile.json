@@ -1,0 +1,17 @@
+{
+  "name": "Jane Doe",
+  "monogram": "JD",
+  "title": "Full-Stack Developer",
+  "headline": "I build fast, accessible and delightful web experiences.",
+  "shortBio": "Full-stack developer crafting production-grade products with modern web technology.",
+  "bio": [
+    "I'm a full-stack developer who loves turning complex problems into simple, elegant software. My work spans modern web applications, developer tooling, and cloud infrastructure — always obsessed with performance, design detail and developer experience.",
+    "When I'm not shipping code, I explore new technologies, contribute to open source, and write about what I learn."
+  ],
+  "location": "Lisbon, Portugal",
+  "country": "Portugal",
+  "city": "Lisbon",
+  "timezone": "Europe/Lisbon",
+  "availability": "Open to new opportunities",
+  "githubUsername": "jane-doe"
+}

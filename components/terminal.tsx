@@ -3,32 +3,39 @@
 import * as React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useSite } from "@/components/site-provider";
 
-const LINES: { prompt?: boolean; text: string; accent?: boolean; typing?: boolean }[] = [
-  { prompt: true, text: "whoami", typing: true },
-  { accent: true, text: "yassir-lazreq — full-stack software engineer" },
-  { prompt: true, text: "cat stack.json", typing: true },
-  { accent: true, text: "{ Next.js, TypeScript, Tailwind, Node, PostgreSQL, AWS }" },
-  { prompt: true, text: "npm run deploy", typing: true },
-  { accent: true, text: "✓ deployed to production — live from GitHub", typing: true },
-  { prompt: true, text: "git push", typing: true },
-  { accent: true, text: "→ portfolio updated automatically ✦", typing: true },
-];
+type Line = { prompt?: boolean; text: string; accent?: boolean; typing?: boolean };
+
+function terminalLines(username: string, title: string): Line[] {
+  return [
+    { prompt: true, text: "whoami", typing: true },
+    { accent: true, text: `${username} — ${title}` },
+    { prompt: true, text: "cat stack.json", typing: true },
+    { accent: true, text: "{ Next.js, TypeScript, Tailwind, Node, PostgreSQL, AWS }" },
+    { prompt: true, text: "npm run deploy", typing: true },
+    { accent: true, text: "✓ deployed to production — live from GitHub", typing: true },
+    { prompt: true, text: "git push", typing: true },
+    { accent: true, text: "→ portfolio updated automatically ✦", typing: true },
+  ];
+}
 
 export function Terminal({ className }: { className?: string }) {
+  const site = useSite();
   const [visibleLines, setVisibleLines] = React.useState(0);
   const reduce = useReducedMotion();
+  const lines = React.useMemo(() => terminalLines(site.githubUsername, site.title), [site.githubUsername, site.title]);
   const [prevReduce, setPrevReduce] = React.useState<boolean | null | undefined>(undefined);
   if (reduce !== prevReduce) {
     setPrevReduce(reduce);
-    if (reduce) setVisibleLines(LINES.length);
+    if (reduce) setVisibleLines(lines.length);
   }
 
   React.useEffect(() => {
     if (reduce) return;
     let mounted = true;
     const timers: ReturnType<typeof setTimeout>[] = [];
-    LINES.forEach((line, i) => {
+    lines.forEach((_, i) => {
       timers.push(
         setTimeout(() => {
           if (mounted) setVisibleLines(i + 1);
@@ -39,7 +46,7 @@ export function Terminal({ className }: { className?: string }) {
       mounted = false;
       timers.forEach(clearTimeout);
     };
-  }, [reduce]);
+  }, [reduce, lines]);
 
   return (
     <div
@@ -48,16 +55,16 @@ export function Terminal({ className }: { className?: string }) {
         className
       )}
       role="img"
-      aria-label="Terminal introduction: yassir-lazreq, full-stack software engineer"
+      aria-label={`Terminal introduction: ${site.githubUsername}, ${site.title}`}
     >
       <div className="flex items-center gap-1.5 border-b border-white/10 bg-white/[0.03] px-4 py-2.5">
         <span className="size-2.5 rounded-full bg-[#ff5f57]" />
         <span className="size-2.5 rounded-full bg-[#febc2e]" />
         <span className="size-2.5 rounded-full bg-[#28c840]" />
-        <span className="ml-3 text-[11px] text-zinc-500">yassir@portfolio: ~</span>
+        <span className="ml-3 text-[11px] text-zinc-500">{site.githubUsername}@portfolio: ~</span>
       </div>
       <div className="min-h-[212px] px-4 py-3.5 text-zinc-300">
-        {LINES.slice(0, visibleLines).map((line, i) => (
+        {lines.slice(0, visibleLines).map((line, i) => (
           <motion.div
             key={i}
             initial={{ opacity: 0 }}

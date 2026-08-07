@@ -61,6 +61,55 @@ GITHUB_TOKEN=github_pat_...
 With a token you also get commit counts and README detection (both feed the scoring
 engine) and the contribution calendar.
 
+## Personal content (private/)
+
+All personal content lives outside the source tree, in a **git-ignored `private/`**
+folder. The committed `private.example/` folder is the template — the loader falls
+back to it automatically, so anyone can clone and run the project immediately.
+
+```bash
+npm run private:init   # copies private.example/ -> private/ (never overwrites)
+```
+
+Then edit the JSON files in `private/`:
+
+```
+private/
+├── profile.json     name, title, bio, location, country, timezone, monogram
+├── social.json      GitHub, LinkedIn, Twitter/X, Instagram, YouTube, ... any key
+├── contact.json     email (contact-form recipient), phone, website
+├── experience.json  roles -> Experience section
+├── education.json   degrees -> Education section
+├── projects.json    optional manual curation (merged UNDER admin overrides)
+├── seo.json         keywords, description, locale, twitter handle, OG overrides
+├── analytics.json   Vercel/Plausible/Umami/gtag provider flags
+├── bio.md           optional Markdown bio (replaces profile.bio)
+├── resume.pdf       optional — served at /api/resume; button hidden when absent
+└── images/          avatar, covers, socials — auto-detected as /api/assets/<stem>
+```
+
+Every file is validated with Zod (`lib/config/schemas.ts`) and loaded through the
+central `lib/config/` loader. Server components use `getProfile()`,
+`getSocials()`, `getContact()`, ..., `getResume()`; client components receive only
+the minimal `getPublicSite()` payload via `SiteProvider`. Nothing else touches
+`private/` directly.
+
+- Invalid files never crash the app: the file is skipped, the next candidate
+  (`private.example/` or a default) is used, and the problem is surfaced in the
+  development validation report (`[config]` lines at boot).
+- `profile.json` and `contact.json` are critical — with no valid candidate the
+  site refuses to start with a readable error instead of a cryptic stack trace.
+- **Secrets never belong in `private/`.** Keep GitHub/OpenAI/Resend/admin tokens
+  in `.env` only.
+- Only the resume and the detected `images/` are exposed over HTTP (strict
+  allow-list, no traversal). Everything else in `private/` is never served.
+- `PRIVATE_CONFIG_DIR=/path` redirects the loader (absolute or project-relative),
+  e.g. `PRIVATE_CONFIG_DIR=private.example` previews the template. When unset,
+  `private/` wins if present, else `private.example/`.
+- Dev hot reload: files are re-read per request, so edits apply on reload. At
+  build time pages are statically prerendered with whatever config exists on the
+  build machine.
+
 ## Testing
 
 ```bash
@@ -126,6 +175,12 @@ are forks or archived (configurable), and — with a token — when they have ze
 3. Deploy. The included workflow (`.github/workflows/revalidate.yml`) calls
    `/api/revalidate` every 6 hours as a safety net.
 
+Because `private/` is git-ignored, a build that runs on CI or on a bare clone
+uses the `private.example/` template (demo data) by default. To ship your real
+profile, build where `private/` exists — e.g. locally
+(`npm run build && npm start`) or a private deployment with
+`PRIVATE_CONFIG_DIR` pointing at your real data.
+
 ### Setting up the webhook (real-time sync)
 
 1. Generate a long random secret and set it as `WEBHOOK_SECRET` (also in Vercel).
@@ -145,11 +200,34 @@ site updates in seconds without touching the GitHub API on rebuilds.
 ```
 app/            routes, API routes, metadata files (sitemap, feed, OG images)
 components/     UI primitives, layout, sections, project components
-config/         site + scoring configuration
-content/        static content (skills, experience, education)
+config/         scoring weights, thresholds, ignore patterns
+content/        static content (skills icon-component data only)
 data/           overrides.json (admin) and .cache (GitHub response cache)
-lib/            github client (network), sync (caching), scoring, projects, ...
+lib/config/     private data loader: Zod validation + fallback + helpers
+private/        personal data — git-ignored, never committed
+private.example/  committed template the loader falls back to
 ```
+
+## Migration notes (personal data)
+
+Files that previously held personal data and were migrated to `private/`:
+
+- `config/site.ts` → **deleted**; its values now come from `lib/config`
+  (`profile.json`, `social.json`, `contact.json`, `seo.json`, `analytics.json`).
+- `content/experience.ts` → `private/experience.json` (deleted).
+- `content/education.ts` → `private/education.json` (deleted).
+- `.env.example` personal block (`EMAIL`, `LINKEDIN`, `TWITTER`,
+  `GITHUB_USERNAME`, `RESUME_URL`) → removed; replace with `PRIVATE_CONFIG_DIR`
+  if you need to point elsewhere.
+- `lib/projects.ts` now merges `private/projects.json` (manual curation) under
+  the admin `data/overrides.json`.
+- Components moved from `@/config/site` / `@/content/experience` to
+  `getProfile()`, `getPublicSite()` (`useSite()` on the client), etc.
+
+Remaining intentionally-public content: `content/skills.ts` (icon/tech data, not
+PII), `config/scoring.ts`, and the GitHub repo names shown in the Projects
+section (fetched from the live GitHub API). Test fixtures still use the owner's
+username/domain (`webhook.test.ts`, `env.test.ts`) — logic-only, not shipped.
 
 ## Notes
 

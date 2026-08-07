@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { site } from "@/config/site";
+import { useSite } from "@/components/site-provider";
 
 export type PaletteProject = {
   name: string;
@@ -46,6 +46,7 @@ export function CommandPalette({ projects }: { projects: PaletteProject[] }) {
   const [active, setActive] = React.useState(0);
   const router = useRouter();
   const { setTheme, resolvedTheme } = useTheme();
+  const { githubUsername, email } = useSite();
   const inputRef = React.useRef<HTMLInputElement>(null);
 
   const openPalette = React.useCallback(() => {
@@ -96,14 +97,14 @@ export function CommandPalette({ projects }: { projects: PaletteProject[] }) {
       { kind: "link", label: "GitHub statistics", href: "/stats", icon: <Star className="size-4" /> },
       {
         kind: "link",
-        label: `Open GitHub — ${site.githubUsername}`,
-        href: `https://github.com/${site.githubUsername}`,
+        label: `Open GitHub — ${githubUsername}`,
+        href: `https://github.com/${githubUsername}`,
         icon: <GithubIcon className="size-4" />,
       },
       {
         kind: "action",
         label: "Copy email address",
-        run: () => navigator.clipboard.writeText(site.email),
+        run: () => navigator.clipboard.writeText(email),
         icon: <Mail className="size-4" />,
       },
       {
@@ -115,7 +116,7 @@ export function CommandPalette({ projects }: { projects: PaletteProject[] }) {
     ];
 
     return [...projectsList, ...links];
-  }, [q, projects, resolvedTheme, setTheme]);
+  }, [q, projects, resolvedTheme, setTheme, email, githubUsername]);
 
   const safeActive = Math.min(active, Math.max(items.length - 1, 0));
 

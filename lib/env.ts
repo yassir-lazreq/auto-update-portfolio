@@ -22,6 +22,7 @@ const optionalUrl = z.url().optional();
 
 const schema = z.object({
   NEXT_PUBLIC_SITE_URL: optionalUrl,
+  PRIVATE_CONFIG_DIR: z.string().min(1).optional(),
   GITHUB_TOKEN: optionalString(20),
   GITHUB_REPO: z.string().min(3).optional(),
   GITHUB_BRANCH: optionalString(1),

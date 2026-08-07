@@ -16,7 +16,7 @@ import {
   Users,
 } from "lucide-react";
 import { GithubIcon } from "@/components/icons";
-import { site, siteUrl } from "@/config/site";
+import { getProfile, siteUrl } from "@/lib/config";
 import { languageColor, type RawRepo } from "@/lib/github";
 import {
   getCommitActivity,
@@ -55,16 +55,23 @@ export async function generateMetadata({
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
   if (!project) return { title: "Project not found" };
-  const description = stripMarkdown(project.description ?? "Open-source project by " + site.name, 160);
+  const siteName = getProfile().name;
+  const description = stripMarkdown(project.description ?? "Open-source project by " + siteName, 160);
+  const pageUrl = `${siteUrl}/projects/${project.slug}`;
   return {
     title: project.name,
     description,
+    keywords: project.topics.slice(0, 10),
+    alternates: {
+      canonical: `/projects/${project.slug}`,
+    },
     openGraph: {
       type: "article",
-      title: `${project.name} — ${site.name}`,
       description,
-      url: `${siteUrl}/projects/${project.slug}`,
-      images: [{ url: `/projects/${project.slug}/opengraph-image`, width: 1200, height: 630 }],
+      url: pageUrl,
+      images: [
+        { url: `/projects/${project.slug}/opengraph-image`, width: 1200, height: 630, alt: `${project.name} — ${siteName}` },
+      ],
     },
     twitter: {
       card: "summary_large_image",
@@ -154,9 +161,41 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     defaultBranch: project.defaultBranch,
   };
   const quality = analyzeRepository(rawRepo, readme);
+  const primaryLanguage = languageShares[0]?.name ?? project.language ?? undefined;
+  const pageUrl = `${siteUrl}/projects/${project.slug}`;
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+      { "@type": "ListItem", position: 2, name: "Projects", item: `${siteUrl}/projects` },
+      { "@type": "ListItem", position: 3, name: project.name, item: pageUrl },
+    ],
+  };
+  const projectLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    name: project.name,
+    description: stripMarkdown(project.description ?? "", 300) || `Open-source project by ${getProfile().name}`,
+    url: pageUrl,
+    codeRepository: project.url,
+    programmingLanguage: primaryLanguage,
+    keywords: project.topics.slice(0, 10),
+    image: cover ?? undefined,
+    dateCreated: project.createdAt,
+    dateModified: project.updatedAt,
+  };
 
   return (
     <div className="relative py-24 sm:py-28">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, "\\u003c") }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(projectLd).replace(/</g, "\\u003c") }}
+      />
       <div
         className="pointer-events-none absolute left-1/2 top-0 h-64 w-[44rem] max-w-full -translate-x-1/2 rounded-full bg-indigo-500/10 blur-[120px]"
         aria-hidden

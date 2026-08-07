@@ -1,21 +1,23 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Briefcase, Code2, GitBranch, Mail, MapPin, Rocket, Star } from "lucide-react";
-import { site } from "@/config/site";
+import { getProfile, getPublicSite } from "@/lib/config";
 import type { GitHubUser } from "@/lib/types";
 import { formatNumber } from "@/lib/utils";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { SectionHeading } from "@/components/section-heading";
 import { Card } from "@/components/ui/card";
 
-const facts = [
-  { icon: MapPin, label: "Based in", value: site.location },
-  { icon: Briefcase, label: "Current role", value: site.title },
-  { icon: Mail, label: "Email", value: site.email, href: `mailto:${site.email}` },
-  { icon: Rocket, label: "Focus", value: "Web apps · Developer tools" },
-];
-
 export function About({ user }: { user: GitHubUser }) {
+  const site = getPublicSite();
+  const profile = getProfile();
+  const avatarSrc = site.avatar;
+  const facts = [
+    { icon: MapPin, label: "Based in", value: site.location },
+    { icon: Briefcase, label: "Current role", value: site.title },
+    { icon: Mail, label: "Email", value: site.email, href: `mailto:${site.email}` },
+    { icon: Rocket, label: "Focus", value: "Web apps · Developer tools" },
+  ];
   const stats = [
     { label: "GitHub stars", value: formatNumber(user.totalStars), icon: Star },
     { label: "Followers", value: formatNumber(user.followers), icon: Code2 },
@@ -36,7 +38,7 @@ export function About({ user }: { user: GitHubUser }) {
           <Reveal>
             <Card className="h-full p-6 sm:p-8">
               <div className="space-y-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
-                {site.bio.map((paragraph, i) => (
+                {profile.bio.map((paragraph, i) => (
                   <p key={i} className="first:mt-0">
                     {paragraph}
                   </p>
@@ -76,8 +78,8 @@ export function About({ user }: { user: GitHubUser }) {
                 <div className="relative shrink-0">
                   <div className="absolute -inset-1 rounded-full bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 opacity-70 blur-sm" />
                   <Image
-                    src={user.avatarUrl}
-                    alt={`${user.name} avatar`}
+                    src={avatarSrc}
+                    alt={`${site.name} avatar`}
                     width={72}
                     height={72}
                     className="relative size-[72px] rounded-full border-2 border-background object-cover"

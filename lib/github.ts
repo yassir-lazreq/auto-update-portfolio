@@ -1,5 +1,7 @@
 import { unstable_cache } from "next/cache";
-import { site } from "@/config/site";
+import { getProfile } from "@/lib/config";
+
+const githubUsername = getProfile().githubUsername;
 import { fileCacheGet, fileCacheSet } from "@/lib/file-cache";
 import { extractOgImage } from "@/lib/og-image";
 import type { Contributor, Release } from "@/lib/types";
@@ -15,7 +17,7 @@ function baseHeaders(): Record<string, string> {
   return {
     Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
-    "User-Agent": `${site.githubUsername}-portfolio`,
+    "User-Agent": `${githubUsername}-portfolio`,
     ...(process.env.GITHUB_TOKEN
       ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }
       : {}),
@@ -223,7 +225,7 @@ export async function fetchReposGraphQL(): Promise<RawRepo[]> {
       };
     };
     const data: ReposPage = await graphql<ReposPage>(REPOS_QUERY, {
-      login: site.githubUsername,
+      login: githubUsername,
       cursor,
     });
     const { repositories } = data.user;
@@ -294,7 +296,7 @@ export async function fetchReposREST(
     const headers: Record<string, string> = {};
     if (etag && page === 1) headers["If-None-Match"] = etag;
     const res = await githubFetchRaw(
-      `/users/${site.githubUsername}/repos?affiliation=owner&sort=updated&per_page=100&page=${page}`,
+      `/users/${githubUsername}/repos?affiliation=owner&sort=updated&per_page=100&page=${page}`,
       { headers }
     );
     if (page === 1 && res.status === 304) {
@@ -341,7 +343,7 @@ export async function fetchReposREST(
  * ───────────────────────────────────────────────────────────── */
 
 export async function fetchReadme(repo: string): Promise<string | null> {
-  const res = await fetch(`${API}/repos/${site.githubUsername}/${repo}/readme`, {
+  const res = await fetch(`${API}/repos/${githubUsername}/${repo}/readme`, {
     headers: {
       Accept: "application/vnd.github.raw+json",
       ...baseHeaders(),
@@ -355,7 +357,7 @@ export async function fetchReadme(repo: string): Promise<string | null> {
 export async function fetchContributors(repo: string): Promise<Contributor[]> {
   const list = await githubFetch<
     { login: string; avatar_url: string; contributions: number; html_url: string }[]
-  >(`/repos/${site.githubUsername}/${repo}/contributors?per_page=10`);
+  >(`/repos/${githubUsername}/${repo}/contributors?per_page=10`);
   return list.map((c) => ({
     login: c.login,
     avatarUrl: c.avatar_url,
@@ -371,7 +373,7 @@ export async function fetchLatestRelease(repo: string): Promise<Release | null> 
     published_at: string;
     html_url: string;
     body: string | null;
-  }>(`/repos/${site.githubUsername}/${repo}/releases/latest`);
+  }>(`/repos/${githubUsername}/${repo}/releases/latest`);
   return {
     name: r.name || r.tag_name,
     tagName: r.tag_name,
@@ -383,14 +385,14 @@ export async function fetchLatestRelease(repo: string): Promise<Release | null> 
 
 export async function fetchCommitActivity(repo: string): Promise<number[]> {
   const data = await githubFetch<{ total: number; week: number }[]>(
-    `/repos/${site.githubUsername}/${repo}/stats/commit_activity`
+    `/repos/${githubUsername}/${repo}/stats/commit_activity`
   );
   return data.map((w) => w.total);
 }
 
 export async function fetchLanguages(repo: string): Promise<Record<string, number>> {
   return await githubFetch<Record<string, number>>(
-    `/repos/${site.githubUsername}/${repo}/languages`
+    `/repos/${githubUsername}/${repo}/languages`
   );
 }
 
