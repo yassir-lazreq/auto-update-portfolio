@@ -10,6 +10,7 @@ import { SiteProvider } from "@/components/site-provider";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { CommandPaletteLoader, type PaletteProject } from "@/components/command-palette-loader";
+import { AssistantLauncher } from "@/components/assistant/assistant-launcher";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -91,7 +92,7 @@ function JsonLd({ data }: { data: object }) {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [projects, site] = await Promise.all([
-    getCachedVisibleProjects(),
+    getCachedVisibleProjects().catch(() => []),
     Promise.resolve(getPublicSite()),
   ]);
   const profile = getProfile();
@@ -139,6 +140,17 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               </main>
               <Footer />
               <CommandPaletteLoader projects={paletteProjects} />
+              <AssistantLauncher
+                site={{
+                  name: site.name,
+                  title: site.title,
+                  githubUrl: `https://github.com/${site.githubUsername}`,
+                  email: site.email,
+                  linkedin: site.linkedin,
+                  resumeUrl: site.resumeUrl,
+                }}
+                projects={paletteProjects}
+              />
             </MotionConfig>
           </ThemeProvider>
         </SiteProvider>

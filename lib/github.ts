@@ -344,14 +344,25 @@ export async function fetchReposREST(
 
 export async function fetchReadme(repo: string): Promise<string | null> {
   const res = await fetch(`${API}/repos/${githubUsername}/${repo}/readme`, {
-    headers: {
-      Accept: "application/vnd.github.raw+json",
-      ...baseHeaders(),
-    },
+    headers: { ...baseHeaders(), Accept: "application/vnd.github.raw+json" },
     cache: "no-store",
   });
   if (!res.ok) return null;
-  return await res.text();
+  const body = await res.text();
+  // GitHub's Contents API normally returns the file object (raw JSON with a
+  // base64 `content` field). Decode it — never pass API metadata downstream.
+  try {
+    const parsed = JSON.parse(body) as Record<string, unknown>;
+    if (parsed && typeof parsed === "object") {
+      if (typeof parsed.content === "string") {
+        return Buffer.from(parsed.content, "base64").toString("utf-8");
+      }
+      if (typeof parsed.name === "string") return null; // metadata, no content
+    }
+  } catch {
+    // not JSON — a plain Markdown body, pass through
+  }
+  return body;
 }
 
 export async function fetchContributors(repo: string): Promise<Contributor[]> {

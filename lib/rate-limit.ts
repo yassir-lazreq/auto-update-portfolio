@@ -16,6 +16,7 @@ export const ROUTE_LIMITS: Record<string, Window> = {
   views: { limit: 10, windowMs: 60_000 },
   revalidate: { limit: 10, windowMs: 60_000 },
   webhook: { limit: 60, windowMs: 60_000 },
+  ai: { limit: 12, windowMs: 60_000 },
 };
 
 const buckets = new Map<string, number[]>();

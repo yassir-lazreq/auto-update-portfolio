@@ -181,6 +181,26 @@ profile, build where `private/` exists — e.g. locally
 (`npm run build && npm start`) or a private deployment with
 `PRIVATE_CONFIG_DIR` pointing at your real data.
 
+### Deploying to Vercel without the CLI
+
+If `vercel login`/`vercel link` fail during the team-selection prompt (a known
+bug with "Northstar" accounts), deploy through the REST API instead — this
+uploads the working directory (including the git-ignored `private/`) and runs
+the build with real data. Note: this account type requires a team scope for
+API calls, so the script reuses your existing team or creates a free Hobby
+one on the first run (no cost).
+
+1. Create a token at <https://vercel.com/account/tokens>.
+2. Set it for the command: `$env:VERCEL_TOKEN = "<token>"` (session-only).
+3. Set your production env vars in the dashboard (project settings) or via
+   `npm run deploy -- --env KEY=VALUE` (stored encrypted).
+4. Preview what will be uploaded: `npm run deploy -- --dry-run`
+5. Ship: `npm run deploy`
+
+The project is created automatically on the first run (`portfolio-yassir`).
+Never connect Git integration to the same project — a git-triggered build
+would run on a bare clone and ship the demo data.
+
 ### Setting up the webhook (real-time sync)
 
 1. Generate a long random secret and set it as `WEBHOOK_SECRET` (also in Vercel).

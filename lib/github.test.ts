@@ -244,6 +244,42 @@ describe("per-repo detail fetchers", () => {
     expect(await fetchReadme("repo")).toBeNull();
   });
 
+  it("fetchReadme requests the raw media type", async () => {
+    const fetchMock = vi.fn();
+    fetchMock.mockResolvedValue(new Response("# Readme", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await fetchReadme("repo")).toBe("# Readme");
+    const init = fetchMock.mock.calls[0][1] as RequestInit | undefined;
+    const headers = (init?.headers ?? {}) as Record<string, string>;
+    expect(headers.Accept).toBe("application/vnd.github.raw+json");
+  });
+
+  it("fetchReadme decodes the Contents API file object instead of leaking metadata", async () => {
+    const readmeMd = "# Auto Update Portfolio\n\nA description of the project...";
+    const fileObject = {
+      name: "README.md",
+      path: "README.md",
+      sha: "abc123",
+      url: "https://api.github.com/repos/u/r/contents/README.md",
+      html_url: "https://github.com/u/r/blob/main/README.md",
+      content: Buffer.from(readmeMd).toString("base64"),
+      encoding: "base64",
+      type: "file",
+    };
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(fileObject), { status: 200 })));
+    expect(await fetchReadme("repo")).toBe(readmeMd);
+  });
+
+  it("fetchReadme returns null for metadata without content", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(JSON.stringify({ name: "README.md", path: "README.md" }), { status: 200 })
+      )
+    );
+    expect(await fetchReadme("repo")).toBeNull();
+  });
+
   it("fetchContributors maps the fields", async () => {
     vi.stubGlobal(
       "fetch",

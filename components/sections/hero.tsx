@@ -92,9 +92,9 @@ export function Hero({ user }: { user: GitHubUser }) {
           <Reveal delay={0.4}>
             <dl className="mt-12 flex max-w-md items-center justify-between gap-4 border-t border-border pt-6">
               <div>
-                <dt className="text-xs uppercase tracking-wider text-muted-foreground">Stars</dt>
+                <dt className="text-xs uppercase tracking-wider text-muted-foreground">Commits</dt>
                 <dd className="mt-1 font-mono text-2xl font-semibold tabular-nums">
-                  {formatNumber(user.totalStars)}
+                  {formatNumber(user.totalCommits)}
                 </dd>
               </div>
               <div className="h-10 w-px bg-border" />
