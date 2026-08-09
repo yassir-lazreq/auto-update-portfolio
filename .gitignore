@@ -46,3 +46,5 @@ data/.cache/
 # personal configuration (never commit real identity data)
 /private/
 
+# post CLI generated output
+linkedin-post/
