@@ -1,5 +1,9 @@
 # Portfolio — Yassir Lazreq
 
+## Overview
+
+GitHub sync with ETag caching, HMAC-verified webhooks, an A–F repository scoring engine, an admin dashboard for pinning/overrides, and project pages with README rendering.
+
 A self-updating developer portfolio that reads live data from your GitHub profile.
 Every repository is scored automatically, so your projects section curates itself —
 no manual upkeep required.
