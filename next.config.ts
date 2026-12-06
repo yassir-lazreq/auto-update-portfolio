@@ -37,6 +37,13 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Server functions read `private/*.json` from disk at request time (profile,
+  // experience, AI knowledge). Next's tracer cannot follow those dynamic fs
+  // reads, so bundle both config dirs into every function — otherwise Vercel
+  // falls back to `private.example/` at runtime.
+  outputFileTracingIncludes: {
+    "/*": ["./private/**/*", "./private.example/**/*"],
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "avatars.githubusercontent.com" },

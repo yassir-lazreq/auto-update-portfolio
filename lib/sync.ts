@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { getProfile, revalidateSeconds } from "@/lib/config";
 import "@/lib/env";
-import { fileCacheDelete, fileCacheGet, fileCacheSet } from "@/lib/file-cache";
+import { fileCacheDelete, fileCacheGet, fileCacheGetStale, fileCacheSet } from "@/lib/file-cache";
 import {
   fetchCommitActivity,
   fetchContributors,
@@ -68,6 +68,9 @@ export async function getRepoList(): Promise<{ repos: RawRepo[]; cached: boolean
   const key = listKey();
   const metaKey = listMetaKey();
   const cached = fileCacheGet<RawRepo[]>(key);
+  // Stale copy (ignores TTL): served when a refresh fails so a transient
+  // GitHub outage never blanks the site.
+  const stale = cached ?? fileCacheGetStale<RawRepo[]>(key);
   const meta = fileCacheGet<{ etag: string | null }>(metaKey);
 
   // Fresh cache hit without a stored etag (legacy entry) — trust the TTL.
@@ -76,9 +79,14 @@ export async function getRepoList(): Promise<{ repos: RawRepo[]; cached: boolean
   if (hasToken()) {
     // GraphQL has no conditional requests — the 1h file TTL is the guard.
     if (cached) return { repos: cached, cached: true };
-    const repos = await fetchReposGraphQL();
-    if (repos.length > 0) fileCacheSet(key, repos, LIST_TTL_MS);
-    return { repos, cached: false };
+    try {
+      const repos = await fetchReposGraphQL();
+      if (repos.length > 0) fileCacheSet(key, repos, LIST_TTL_MS);
+      return { repos, cached: false };
+    } catch (error) {
+      if (stale) return { repos: stale, cached: true };
+      throw error;
+    }
   }
 
   try {
@@ -93,10 +101,10 @@ export async function getRepoList(): Promise<{ repos: RawRepo[]; cached: boolean
       if (etag) fileCacheSet(metaKey, { etag }, LIST_TTL_MS);
       return { repos, cached: false };
     }
-    return cached ? { repos: cached, cached: true } : { repos: [], cached: false };
+    return stale ? { repos: stale, cached: true } : { repos: [], cached: false };
   } catch {
     // API unreachable / rate limited — fall back to whatever we have.
-    return cached ? { repos: cached, cached: true } : { repos: [], cached: false };
+    return stale ? { repos: stale, cached: true } : { repos: [], cached: false };
   }
 }
 
@@ -282,7 +290,7 @@ query Contributions($login: String!, $from: DateTime!, $to: DateTime!) {
           contributionDays {
             date
             contributionCount
-            level
+            contributionLevel
           }
         }
       }
@@ -313,7 +321,7 @@ export const getContributions = unstable_cache(
                 contributionDays: {
                   date: string;
                   contributionCount: number;
-                  level: string;
+                  contributionLevel: string;
                 }[];
               }[];
             };
@@ -328,7 +336,7 @@ export const getContributions = unstable_cache(
         w.contributionDays.map((d) => ({
           date: d.date,
           count: d.contributionCount,
-          level: LEVELS[d.level] ?? 0,
+          level: LEVELS[d.contributionLevel] ?? 0,
         }))
       );
     } catch (error) {

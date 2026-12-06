@@ -71,6 +71,18 @@ describe("prompt builders", () => {
     expect(recruiter).not.toBe(explore);
   });
 
+  it("answers evaluative/comparative questions with evidence, not the fallback", () => {
+    for (const mode of ["explore", "recruiter"] as const) {
+      const system = buildSystemPrompt(mode, "C");
+      // The prompt must explicitly exempt "why him / best candidate" questions
+      // from the NOT_DEMONSTRATED fallback; otherwise the assistant refuses.
+      expect(system).toMatch(/evaluative/i);
+      expect(system).toMatch(/never answer them with the\s+fallback line/);
+    }
+    const recruiter = buildSystemPrompt("recruiter", "C");
+    expect(recruiter).toContain("cannot rank him against unnamed");
+  });
+
   it("builds the job-analysis system prompt with the required structure", () => {
     const system = buildJobSystemPrompt("C");
     expect(system).toContain("compatibility analysis");

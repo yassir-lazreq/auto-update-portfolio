@@ -9,11 +9,12 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-type SortKey = "stars" | "updated" | "name";
+type SortKey = "newest" | "stars" | "updated" | "name";
 
 const PAGE_SIZE = 12;
 
 const SORT_OPTIONS: { key: SortKey; label: string }[] = [
+  { key: "newest", label: "Newest first" },
   { key: "stars", label: "Most stars" },
   { key: "updated", label: "Recently updated" },
   { key: "name", label: "Name (A–Z)" },
@@ -22,6 +23,10 @@ const SORT_OPTIONS: { key: SortKey; label: string }[] = [
 function sortProjects(projects: Project[], sort: SortKey): Project[] {
   const list = [...projects];
   switch (sort) {
+    case "newest":
+      return list.sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
     case "stars":
       return list.sort((a, b) => b.stars - a.stars || b.score - a.score);
     case "updated":
@@ -38,7 +43,7 @@ function sortProjects(projects: Project[], sort: SortKey): Project[] {
 export function ProjectsExplorer({ projects }: { projects: Project[] }) {
   const [query, setQuery] = React.useState("");
   const [language, setLanguage] = React.useState<string | null>(null);
-  const [sort, setSort] = React.useState<SortKey>("stars");
+  const [sort, setSort] = React.useState<SortKey>("newest");
   const [visibleCount, setVisibleCount] = React.useState(PAGE_SIZE);
 
   const languages = React.useMemo(() => {

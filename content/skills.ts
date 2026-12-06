@@ -1,58 +1,50 @@
 import {
+  SiTensorflow,
+  SiKeras,
+  SiPytorch,
+  SiScikitlearn,
+  SiOpencv,
+  SiHuggingface,
+  SiMlflow,
+  SiPandas,
+  SiNumpy,
+  SiJupyter,
+  SiStreamlit,
+  SiApacheairflow,
+  SiPython,
+  SiGo,
+  SiC,
+  SiOpenjdk,
+  SiJavascript,
+  SiTypescript,
+  SiPhp,
   SiNextdotjs,
   SiReact,
-  SiTypescript,
-  SiJavascript,
   SiTailwindcss,
-  SiVite,
-  SiRedux,
-  SiFramer,
-} from "react-icons/si";
-import {
-  SiNodedotjs,
-  SiExpress,
-  SiNestjs,
+  SiLaravel,
+  SiLivewire,
   SiFastapi,
-  SiGraphql,
-  SiPrisma,
-} from "react-icons/si";
-import {
-  SiPostgresql,
-  SiMysql,
+  SiSpringboot,
   SiMongodb,
-  SiRedis,
-  SiSqlite,
-} from "react-icons/si";
-import {
-  SiGooglecloud,
-  SiFirebase,
-  SiSupabase,
-  SiVercel,
-  SiRailway,
-} from "react-icons/si";
-import {
+  SiMysql,
   SiDocker,
-  SiKubernetes,
-  SiGithubactions,
-  SiTerraform,
-  SiNginx,
-} from "react-icons/si";
-import {
-  SiTensorflow,
-  SiPytorch,
-  SiLangchain,
-  SiHuggingface,
-} from "react-icons/si";
-import { SiPython, SiGo, SiRust, SiCplusplus, SiPhp, SiGnubash } from "react-icons/si";
-import {
   SiGit,
+  SiGithub,
   SiLinux,
-  SiPostman,
   SiFigma,
-  SiNotion,
-  SiVim,
 } from "react-icons/si";
-import { Cloud, BrainCircuit } from "lucide-react";
+import {
+  Database,
+  Workflow,
+  Brush,
+  ChartLine,
+  ChartScatter,
+  ScanEye,
+  MessageSquareText,
+  Waypoints,
+  FileArchive,
+  Webhook,
+} from "lucide-react";
 import type { IconType } from "react-icons";
 import type { LucideIcon } from "lucide-react";
 
@@ -63,68 +55,31 @@ export type SkillCategory = {
 
 export const skillCategories: SkillCategory[] = [
   {
-    title: "Frontend",
+    title: "AI & Deep Learning",
     skills: [
-      { name: "Next.js", icon: SiNextdotjs },
-      { name: "React", icon: SiReact, color: "#61DAFB" },
-      { name: "TypeScript", icon: SiTypescript, color: "#3178C6" },
-      { name: "JavaScript", icon: SiJavascript, color: "#F7DF1E" },
-      { name: "Tailwind CSS", icon: SiTailwindcss, color: "#38BDF8" },
-      { name: "Vite", icon: SiVite, color: "#FFC018" },
-      { name: "Redux", icon: SiRedux, color: "#764ABC" },
-      { name: "Framer Motion", icon: SiFramer, color: "#E21EFF" },
-    ],
-  },
-  {
-    title: "Backend",
-    skills: [
-      { name: "Node.js", icon: SiNodedotjs, color: "#5FA04E" },
-      { name: "Express", icon: SiExpress },
-      { name: "NestJS", icon: SiNestjs, color: "#E0234E" },
-      { name: "FastAPI", icon: SiFastapi, color: "#009688" },
-      { name: "GraphQL", icon: SiGraphql, color: "#E10098" },
-      { name: "Prisma", icon: SiPrisma, color: "#2D3748" },
-    ],
-  },
-  {
-    title: "Database",
-    skills: [
-      { name: "PostgreSQL", icon: SiPostgresql, color: "#4169E1" },
-      { name: "MySQL", icon: SiMysql, color: "#4479A1" },
-      { name: "MongoDB", icon: SiMongodb, color: "#47A248" },
-      { name: "Redis", icon: SiRedis, color: "#FF4438" },
-      { name: "SQLite", icon: SiSqlite, color: "#0F80CC" },
-    ],
-  },
-  {
-    title: "Cloud",
-    skills: [
-      { name: "AWS", icon: Cloud, color: "#FF9900" },
-      { name: "Google Cloud", icon: SiGooglecloud, color: "#4285F4" },
-      { name: "Firebase", icon: SiFirebase, color: "#DD2C00" },
-      { name: "Supabase", icon: SiSupabase, color: "#3ECF8E" },
-      { name: "Vercel", icon: SiVercel },
-      { name: "Railway", icon: SiRailway },
-    ],
-  },
-  {
-    title: "DevOps",
-    skills: [
-      { name: "Docker", icon: SiDocker, color: "#2496ED" },
-      { name: "Kubernetes", icon: SiKubernetes, color: "#326CE5" },
-      { name: "GitHub Actions", icon: SiGithubactions, color: "#2088FF" },
-      { name: "Terraform", icon: SiTerraform, color: "#844FBA" },
-      { name: "Nginx", icon: SiNginx, color: "#009639" },
-    ],
-  },
-  {
-    title: "AI",
-    skills: [
-      { name: "OpenAI", icon: BrainCircuit, color: "#10A37F" },
       { name: "TensorFlow", icon: SiTensorflow, color: "#FF6F00" },
+      { name: "Keras", icon: SiKeras, color: "#D00000" },
       { name: "PyTorch", icon: SiPytorch, color: "#EE4C2C" },
-      { name: "LangChain", icon: SiLangchain, color: "#1C3C3C" },
+      { name: "scikit-learn", icon: SiScikitlearn, color: "#F7931E" },
+      { name: "OpenCV", icon: SiOpencv, color: "#5C3EE8" },
       { name: "Hugging Face", icon: SiHuggingface, color: "#FFD21E" },
+      { name: "MLflow", icon: SiMlflow, color: "#0194E2" },
+      { name: "Computer Vision", icon: ScanEye, color: "#22D3EE" },
+      { name: "NLP", icon: MessageSquareText, color: "#A78BFA" },
+    ],
+  },
+  {
+    title: "Data & Visualization",
+    skills: [
+      { name: "pandas", icon: SiPandas, color: "#150458" },
+      { name: "NumPy", icon: SiNumpy, color: "#013243" },
+      { name: "Matplotlib", icon: ChartLine, color: "#11557C" },
+      { name: "Seaborn", icon: ChartScatter, color: "#4C72B0" },
+      { name: "Jupyter", icon: SiJupyter, color: "#F37626" },
+      { name: "Streamlit", icon: SiStreamlit, color: "#FF4B4B" },
+      { name: "Apache Airflow", icon: SiApacheairflow, color: "#017CEE" },
+      { name: "ETL / Pipelines", icon: Waypoints, color: "#F59E0B" },
+      { name: "Parquet", icon: FileArchive, color: "#3B82F6" },
     ],
   },
   {
@@ -132,21 +87,49 @@ export const skillCategories: SkillCategory[] = [
     skills: [
       { name: "Python", icon: SiPython, color: "#3776AB" },
       { name: "Go", icon: SiGo, color: "#00ADD8" },
-      { name: "Rust", icon: SiRust, color: "#000000" },
-      { name: "C++", icon: SiCplusplus, color: "#00599C" },
+      { name: "C", icon: SiC, color: "#A8B9CC" },
+      { name: "Java", icon: SiOpenjdk, color: "#ED8B00" },
+      { name: "JavaScript", icon: SiJavascript, color: "#F7DF1E" },
+      { name: "TypeScript", icon: SiTypescript, color: "#3178C6" },
       { name: "PHP", icon: SiPhp, color: "#777BB4" },
-      { name: "Bash", icon: SiGnubash, color: "#4EAA25" },
+      { name: "SQL", icon: Database, color: "#4479A1" },
     ],
   },
   {
-    title: "Tools",
+    title: "Web & Frameworks",
     skills: [
+      { name: "Next.js", icon: SiNextdotjs },
+      { name: "React", icon: SiReact, color: "#61DAFB" },
+      { name: "Tailwind CSS", icon: SiTailwindcss, color: "#38BDF8" },
+      { name: "Laravel", icon: SiLaravel, color: "#FF2D20" },
+      { name: "Livewire", icon: SiLivewire, color: "#FB70A9" },
+    ],
+  },
+  {
+    title: "Backend & Databases",
+    skills: [
+      { name: "FastAPI", icon: SiFastapi, color: "#009688" },
+      { name: "Spring Boot", icon: SiSpringboot, color: "#6DB33F" },
+      { name: "REST APIs", icon: Webhook, color: "#10B981" },
+      { name: "MongoDB", icon: SiMongodb, color: "#47A248" },
+      { name: "MySQL", icon: SiMysql, color: "#4479A1" },
+    ],
+  },
+  {
+    title: "DevOps & Tools",
+    skills: [
+      { name: "Docker", icon: SiDocker, color: "#2496ED" },
       { name: "Git", icon: SiGit, color: "#F05032" },
+      { name: "GitHub", icon: SiGithub },
       { name: "Linux", icon: SiLinux, color: "#FCC624" },
-      { name: "Postman", icon: SiPostman, color: "#FF6C37" },
+    ],
+  },
+  {
+    title: "Design",
+    skills: [
       { name: "Figma", icon: SiFigma, color: "#F24E1E" },
-      { name: "Vim", icon: SiVim, color: "#019733" },
-      { name: "Notion", icon: SiNotion, color: "#FFFFFF" },
+      { name: "UML", icon: Workflow, color: "#A78BFA" },
+      { name: "Photoshop", icon: Brush, color: "#31A8FF" },
     ],
   },
 ];

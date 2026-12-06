@@ -177,7 +177,7 @@ export async function getFeaturedProjects(): Promise<Project[]> {
   }
   const rest = visible
     .filter((p) => !ordered.includes(p))
-    .sort((a, b) => b.score - a.score || b.stars - a.stars);
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   const featured = [...ordered, ...rest];
 
   const manual = ordered;

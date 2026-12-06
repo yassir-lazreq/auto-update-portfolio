@@ -29,6 +29,21 @@ export function fileCacheGet<T>(key: string): T | null {
   }
 }
 
+/**
+ * Read a cache entry even if its TTL has expired. Used as a stale-while-error
+ * fallback so a transient upstream failure never blanks the site.
+ */
+export function fileCacheGetStale<T>(key: string): T | null {
+  try {
+    const file = path.join(DIR, `${key}.json`);
+    if (!existsSync(file)) return null;
+    const raw = JSON.parse(readFileSync(file, "utf-8")) as CacheEntry<T>;
+    return raw.v;
+  } catch {
+    return null;
+  }
+}
+
 export function fileCacheSet<T>(key: string, value: T, ttlMs = DEFAULT_TTL_MS): void {
   try {
     mkdirSync(DIR, { recursive: true });

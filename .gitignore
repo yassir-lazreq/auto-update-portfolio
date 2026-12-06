@@ -48,3 +48,6 @@ data/.cache/
 
 # post CLI generated output
 linkedin-post/
+
+# personal documents (CVs, etc. — never commit)
+/docs/yassir lazreq cv AI 2.pdf

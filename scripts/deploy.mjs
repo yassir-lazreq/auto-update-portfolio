@@ -28,7 +28,11 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const API = "https://api.vercel.com";
 
-/** Files/folders that must not be uploaded. private/ is deliberately NOT here. */
+/**
+ * Files/folders that must not be uploaded. private/ is deliberately NOT here
+ * (the build needs the real profile data). docs/ is excluded because it holds
+ * personal documents such as the CV — keep it that way.
+ */
 const IGNORE = [
   ".git",
   ".hg",
@@ -39,6 +43,7 @@ const IGNORE = [
   ".cache",
   "node_modules",
   "data/.cache",
+  "docs",
   ".env.local",
   ".env.*.local",
   "npm-debug.log",
@@ -142,6 +147,21 @@ async function resolveTeamId(token) {
   }
 }
 
+/**
+ * Vercel's env endpoint only exists once the project does. On a first deploy the
+ * project does not exist yet, so every `--env` upsert would 404 and the build
+ * would ship without GITHUB_TOKEN / AI keys. Create it up front.
+ */
+async function ensureProject(token, name, teamId) {
+  try {
+    await api(token, `/v9/projects/${encodeURIComponent(name)}`, {}, teamId);
+  } catch (err) {
+    if (!/ 404 /.test(err.message)) throw err;
+    await api(token, "/v10/projects", { method: "POST", body: { name, framework: "nextjs" } }, teamId);
+    console.log(`Created project ${name}`);
+  }
+}
+
 function printUsage() {
   console.log(`
 deploy.mjs — deploy the portfolio to Vercel via the REST API (no CLI).
@@ -203,6 +223,7 @@ async function main() {
   const user = await api(token, "/v2/user");
   console.log(`Authenticated as @${user.user?.username ?? "unknown"}`);
   const teamId = await resolveTeamId(token);
+  await ensureProject(token, args.project, teamId);
 
   // Upsert requested env vars (production target).
   for (const { key, value } of args.env) {
