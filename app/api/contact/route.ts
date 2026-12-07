@@ -19,8 +19,9 @@ export async function POST(request: Request) {
   }
   const { name, email, message } = parsed.data;
 
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
+  const apiKey = process.env.MAILGUN_API_KEY;
+  const domain = process.env.MAILGUN_DOMAIN;
+  if (!apiKey || !domain) {
     return NextResponse.json(
       { error: "Email service not configured — the client falls back to mailto." },
       { status: 501 }
@@ -28,24 +29,29 @@ export async function POST(request: Request) {
   }
 
   try {
-    const res = await fetch("https://api.resend.com/emails", {
+    const res = await fetch(`https://api.mailgun.net/v3/${domain}/messages`, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
+        Authorization: `Basic ${Buffer.from(`api:${apiKey}`).toString("base64")}`,
+        "Content-Type": "application/x-www-form-urlencoded",
       },
-      body: JSON.stringify({
-        from: `Portfolio <onboarding@resend.dev>`,
+      body: new URLSearchParams({
+        from: `Portfolio <sender@${domain}>`,
         reply_to: email,
-        to: [getContact().email],
+        to: getContact().email,
         subject: `New contact from ${name}`,
         text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
-      }),
+      }).toString(),
       cache: "no-store",
     });
-    if (!res.ok) throw new Error(`Resend ${res.status}`);
+    if (!res.ok) {
+      const detail = await res.text().catch(() => "");
+      console.error("Mailgun error", res.status, detail);
+      return NextResponse.json({ error: "Failed to send email" }, { status: 502 });
+    }
     return NextResponse.json({ ok: true });
-  } catch {
+  } catch (error) {
+    console.error("Mailgun fetch failed", error);
     return NextResponse.json({ error: "Failed to send email" }, { status: 502 });
   }
 }
