@@ -197,7 +197,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         dangerouslySetInnerHTML={{ __html: JSON.stringify(projectLd).replace(/</g, "\\u003c") }}
       />
       <div
-        className="pointer-events-none absolute left-1/2 top-0 h-64 w-[44rem] max-w-full -translate-x-1/2 rounded-full bg-indigo-500/10 blur-[120px]"
+        className="pointer-events-none absolute left-1/2 top-0 h-64 w-[44rem] max-w-full -translate-x-1/2 rounded-full bg-primary/10 blur-[150px]"
         aria-hidden
       />
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">

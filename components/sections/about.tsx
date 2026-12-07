@@ -76,7 +76,7 @@ export function About({ user }: { user: GitHubUser }) {
             <Reveal delay={0.1}>
               <Card className="flex items-center gap-4 p-6">
                 <div className="relative shrink-0">
-                  <div className="absolute -inset-1 rounded-full bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 opacity-70 blur-sm" />
+                  <div className="absolute -inset-1 rounded-full bg-gradient-to-br from-primary via-primary to-highlight opacity-80 blur-[2px]" />
                   <Image
                     src={avatarSrc}
                     alt={`${site.name} avatar`}

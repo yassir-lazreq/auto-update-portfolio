@@ -53,7 +53,7 @@ export function Contact() {
   return (
     <section id="contact" className="relative scroll-mt-24 py-24">
       <div
-        className="pointer-events-none absolute bottom-0 right-0 size-[28rem] rounded-full bg-cyan-400/10 blur-[140px]"
+        className="pointer-events-none absolute bottom-0 right-0 size-[28rem] rounded-full bg-primary/10 blur-[150px]"
         aria-hidden
       />
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
@@ -67,7 +67,7 @@ export function Contact() {
           <Reveal>
             <Card className="h-full p-6">
               <div className="flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white shadow-lg shadow-violet-500/25">
+                <span className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-lg shadow-primary/15">
                   <Sparkles className="size-5" />
                 </span>
                 <div>
@@ -164,7 +164,7 @@ export function Contact() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
                       className={cn(
-                        "flex items-center gap-2 text-sm text-emerald-500"
+                        "flex items-center gap-2 text-sm text-primary"
                       )}
                       role="status"
                     >

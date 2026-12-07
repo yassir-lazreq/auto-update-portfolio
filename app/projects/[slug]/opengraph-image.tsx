@@ -19,7 +19,7 @@ export default async function ProjectOpenGraphImage({
   const description = project
     ? stripMarkdown(project.description ?? "Open-source project", 200)
     : "Open-source project";
-  const color = project?.languageColor ?? "#6366f1";
+  const color = project?.languageColor ?? "#8ba896";
 
   return new ImageResponse(
     (
@@ -31,7 +31,7 @@ export default async function ProjectOpenGraphImage({
           flexDirection: "column",
           justifyContent: "center",
           padding: "80px 96px",
-          background: "#0d0f14",
+          background: "#0d0e11",
           position: "relative",
         }}
       >

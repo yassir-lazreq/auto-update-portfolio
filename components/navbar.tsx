@@ -44,7 +44,7 @@ export function Navbar() {
     <header className="fixed inset-x-0 top-0 z-40">
       <motion.div
         style={{ scaleX: progress }}
-        className="h-[2px] origin-left bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400"
+        className="h-[2px] origin-left bg-gradient-to-r from-primary via-highlight to-primary"
         aria-hidden
       />
       <nav
@@ -61,10 +61,10 @@ export function Navbar() {
               alt={name}
               width={32}
               height={32}
-              className="size-8 rounded-full border border-border/60 object-cover shadow-md shadow-indigo-500/20 transition-transform duration-300 group-hover:scale-105"
+              className="size-8 rounded-full border border-border/60 object-cover shadow-md shadow-primary/20 transition-transform duration-300 group-hover:scale-105"
             />
           ) : (
-            <span className="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 font-mono text-xs font-bold text-white shadow-md shadow-indigo-500/30 transition-transform duration-300 group-hover:rotate-6 group-hover:scale-105">
+            <span className="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-highlight font-mono text-xs font-bold text-primary-foreground shadow-md shadow-primary/25 transition-transform duration-300 group-hover:rotate-6 group-hover:scale-105">
               {monogram}
             </span>
           )}

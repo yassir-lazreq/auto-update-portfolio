@@ -4,11 +4,11 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 
 const GRADE_STYLES: Record<QualityGrade, string> = {
-  A: "border-emerald-500/30 bg-emerald-500/10 text-emerald-500",
-  B: "border-sky-500/30 bg-sky-500/10 text-sky-500",
-  C: "border-amber-500/30 bg-amber-500/10 text-amber-500",
-  D: "border-orange-500/30 bg-orange-500/10 text-orange-500",
-  F: "border-red-500/30 bg-red-500/10 text-red-500",
+  A: "border-primary/40 bg-primary/10 text-primary",
+  B: "border-highlight/40 bg-highlight/10 text-highlight",
+  C: "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400",
+  D: "border-orange-500/40 bg-orange-500/10 text-orange-600 dark:text-orange-400",
+  F: "border-destructive/40 bg-destructive/10 text-destructive",
 };
 
 export function QualityCard({ report }: { report: QualityReport }) {

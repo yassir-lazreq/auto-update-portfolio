@@ -15,8 +15,10 @@ async function avatarDataUrl(username: string): Promise<string | null> {
       next: { revalidate: 3600 },
     });
     if (!res.ok) return null;
+    const type = res.headers.get("content-type") ?? "image/png";
+    if (!type.startsWith("image/")) return null;
     const bytes = await res.arrayBuffer();
-    return `data:image/png;base64,${Buffer.from(bytes).toString("base64")}`;
+    return `data:${type};base64,${Buffer.from(bytes).toString("base64")}`;
   } catch {
     return null;
   }
@@ -34,7 +36,7 @@ export default async function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "center",
           padding: "80px 96px",
-          background: "#0d0f14",
+          background: "#0d0e11",
           position: "relative",
         }}
       >
@@ -46,7 +48,7 @@ export default async function OpenGraphImage() {
             width: 500,
             height: 500,
             borderRadius: 9999,
-            background: "rgba(99,102,241,0.35)",
+            background: "rgba(139,168,150,0.30)",
             filter: "blur(120px)",
           }}
         />
@@ -58,7 +60,7 @@ export default async function OpenGraphImage() {
             width: 500,
             height: 500,
             borderRadius: 9999,
-            background: "rgba(217,70,239,0.3)",
+            background: "rgba(200,182,166,0.24)",
             filter: "blur(120px)",
           }}
         />
@@ -88,10 +90,10 @@ export default async function OpenGraphImage() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                color: "#fff",
+                color: "#eae8e3",
                 fontWeight: 800,
                 fontSize: 28,
-                background: "linear-gradient(135deg,#6366f1,#a855f7,#d946ef)",
+                background: "linear-gradient(135deg,#8ba896,#c8b6a6)",
                 fontFamily: "monospace",
               }}
             >
@@ -99,15 +101,15 @@ export default async function OpenGraphImage() {
             </div>
           )}
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <span style={{ fontSize: 36, color: "#fff", fontWeight: 700 }}>{profile.name}</span>
-            <span style={{ fontSize: 22, color: "#a1a1aa" }}>@{profile.githubUsername}</span>
+            <span style={{ fontSize: 36, color: "#eae8e3", fontWeight: 700 }}>{profile.name}</span>
+            <span style={{ fontSize: 22, color: "#989a9f" }}>@{profile.githubUsername}</span>
           </div>
         </div>
         <h1
           style={{
             fontSize: 72,
             lineHeight: 1.1,
-            color: "#fff",
+            color: "#eae8e3",
             fontWeight: 800,
             letterSpacing: -2,
             margin: 0,
@@ -116,7 +118,7 @@ export default async function OpenGraphImage() {
         >
           {profile.title}
         </h1>
-        <p style={{ fontSize: 26, color: "#a1a1aa", margin: "24px 0 0", maxWidth: 760 }}>
+        <p style={{ fontSize: 26, color: "#989a9f", margin: "24px 0 0", maxWidth: 760 }}>
           {profile.shortBio}
         </p>
       </div>

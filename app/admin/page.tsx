@@ -242,7 +242,7 @@ export default function AdminPage() {
             </Card>
             <Card className="flex items-center justify-between p-4">
               <span className="text-sm text-muted-foreground">Visible</span>
-              <span className="font-mono text-lg font-semibold tabular-nums text-emerald-500">
+              <span className="font-mono text-lg font-semibold tabular-nums text-primary">
                 {projects.filter((p) => p.isVisible).length}
               </span>
             </Card>
@@ -298,7 +298,7 @@ export default function AdminPage() {
                         {project.isFeatured && <Badge variant="soft">featured</Badge>}
                         {!project.isVisible && <Badge variant="muted">hidden</Badge>}
                         {project.isVisible && (
-                          <Badge className="bg-emerald-500/10 text-emerald-500">visible</Badge>
+                          <Badge className="bg-primary/10 text-primary">visible</Badge>
                         )}
                       </div>
                       <p className="mt-1 flex items-center gap-3 text-xs text-muted-foreground">

@@ -71,7 +71,7 @@ export default async function StatsPage() {
   return (
     <div className="relative py-24 sm:py-28">
       <div
-        className="pointer-events-none absolute left-1/2 top-0 h-72 w-[44rem] max-w-full -translate-x-1/2 rounded-full bg-emerald-500/10 blur-[120px]"
+        className="pointer-events-none absolute left-1/2 top-0 h-72 w-[44rem] max-w-full -translate-x-1/2 rounded-full bg-primary/10 blur-[150px]"
         aria-hidden
       />
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">

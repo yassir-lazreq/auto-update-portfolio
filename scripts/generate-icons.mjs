@@ -50,17 +50,17 @@ const RIGHT_FACE = [
   [46, 40],
 ];
 
-// ── Palette (mirrors the portfolio's +--glow-1/2/3 hues and dark surface) ──
+// ── Palette (mirrors the portfolio's sage / sand accents and canvas) ───────
 
-const BG = [14, 18, 32]; // #0e1220
-const CYAN = [34, 211, 238]; // #22d3ee
-const VIOLET = [139, 92, 246]; // #8b5cf6
-const FUCHSIA = [217, 70, 239]; // #d946ef
+const BG = [13, 14, 17]; // #0d0e11
+const SAND = [200, 182, 166]; // #c8b6a6
+const SAGE = [139, 168, 150]; // #8ba896
+const SAGE_DEEP = [95, 127, 108]; // #5f7f6c
 
 const FACES = [
-  { poly: LEFT_FACE, color: VIOLET },
-  { poly: RIGHT_FACE, color: FUCHSIA },
-  { poly: TOP_FACE, color: CYAN },
+  { poly: LEFT_FACE, color: SAGE },
+  { poly: RIGHT_FACE, color: SAGE_DEEP },
+  { poly: TOP_FACE, color: SAND },
 ];
 
 // ── SVG mark (also written to app/icon.svg) ────────────────────────────────
@@ -68,12 +68,12 @@ const FACES = [
 const points = (pts) => pts.map(([x, y]) => `${x},${y}`).join(" ");
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}">
-  <rect width="${SIZE}" height="${SIZE}" rx="${BADGE_RADIUS}" fill="#0e1220"/>
-  <rect x="0.75" y="0.75" width="${SIZE - 1.5}" height="${SIZE - 1.5}" rx="${BADGE_RADIUS - 0.75}" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1.5"/>
-  <g stroke="#0e1220" stroke-width="1.6" stroke-linejoin="round">
-    <polygon points="${points(TOP_FACE)}" fill="#22d3ee"/>
-    <polygon points="${points(LEFT_FACE)}" fill="#8b5cf6"/>
-    <polygon points="${points(RIGHT_FACE)}" fill="#d946ef"/>
+  <rect width="${SIZE}" height="${SIZE}" rx="${BADGE_RADIUS}" fill="#0d0e11"/>
+  <rect x="0.75" y="0.75" width="${SIZE - 1.5}" height="${SIZE - 1.5}" rx="${BADGE_RADIUS - 0.75}" fill="none" stroke="#eae8e3" stroke-opacity="0.08" stroke-width="1.5"/>
+  <g stroke="#0d0e11" stroke-width="1.6" stroke-linejoin="round">
+    <polygon points="${points(TOP_FACE)}" fill="#c8b6a6"/>
+    <polygon points="${points(LEFT_FACE)}" fill="#8ba896"/>
+    <polygon points="${points(RIGHT_FACE)}" fill="#5f7f6c"/>
   </g>
 </svg>
 `;

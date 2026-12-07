@@ -11,12 +11,12 @@ function GeneratedCover({
   color: string | null;
   topics: string[];
 }) {
-  const base = color ?? "#6366f1";
+  const base = color ?? "#8ba896";
   return (
     <div
       className="relative flex h-full w-full flex-col justify-between overflow-hidden p-5"
       style={{
-        background: `radial-gradient(120% 120% at 15% 0%, ${base}33 0%, transparent 55%), radial-gradient(120% 120% at 100% 100%, #0ea5e922 0%, transparent 50%), linear-gradient(135deg, #0d0f14 0%, #131419 100%)`,
+        background: `radial-gradient(120% 120% at 15% 0%, ${base}26 0%, transparent 55%), radial-gradient(120% 120% at 100% 100%, #c8b6a61f 0%, transparent 50%), linear-gradient(135deg, #0d0e11 0%, #16181d 100%)`,
       }}
     >
       <div

@@ -9,7 +9,7 @@ export function FeaturedProjects({ projects }: { projects: Project[] }) {
   return (
     <section id="projects" className="relative scroll-mt-24 py-24">
       <div
-        className="pointer-events-none absolute right-0 top-1/4 size-[26rem] rounded-full bg-indigo-500/10 blur-[140px]"
+        className="pointer-events-none absolute right-0 top-1/4 size-[26rem] rounded-full bg-highlight/10 blur-[150px]"
         aria-hidden
       />
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">

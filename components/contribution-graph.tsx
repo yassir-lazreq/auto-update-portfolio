@@ -2,11 +2,11 @@ import { cn } from "@/lib/utils";
 import type { ContributionWeek } from "@/lib/types";
 
 const LEVEL_CLASSES = [
-  "bg-emerald-500/[0.08]",
-  "bg-emerald-500/25",
-  "bg-emerald-500/45",
-  "bg-emerald-500/70",
-  "bg-emerald-500",
+  "bg-primary/[0.08]",
+  "bg-primary/25",
+  "bg-primary/45",
+  "bg-primary/70",
+  "bg-primary",
 ] as const;
 
 export function ContributionGraph({ weeks, className }: { weeks: ContributionWeek[]; className?: string }) {

@@ -4,54 +4,59 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(0.985 0.002 247);
-  --foreground: oklch(0.208 0.019 269);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.208 0.019 269);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.208 0.019 269);
-  --primary: oklch(0.546 0.235 275.1);
-  --primary-foreground: oklch(0.985 0.002 247);
-  --secondary: oklch(0.955 0.004 270);
-  --secondary-foreground: oklch(0.28 0.03 269);
-  --muted: oklch(0.955 0.004 270);
-  --muted-foreground: oklch(0.556 0.02 266);
-  --accent: oklch(0.955 0.004 270);
-  --accent-foreground: oklch(0.28 0.03 269);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0.002 247);
-  --border: oklch(0.91 0.006 260);
-  --input: oklch(0.91 0.006 260);
-  --ring: oklch(0.546 0.235 275.1);
+  /* Warm cream light theme — "paper & ink" mirror of the dark palette */
+  --background: oklch(0.9585 0.0098 87.47);
+  --foreground: oklch(0.2228 0.0079 274.57);
+  --card: oklch(0.9823 0.0069 88.64);
+  --card-foreground: oklch(0.2228 0.0079 274.57);
+  --popover: oklch(0.9823 0.0069 88.64);
+  --popover-foreground: oklch(0.2228 0.0079 274.57);
+  --primary: oklch(0.493 0.0541 160.58);
+  --primary-foreground: oklch(0.9823 0.0069 88.64);
+  --secondary: oklch(0.9407 0.0128 86.83);
+  --secondary-foreground: oklch(0.2228 0.0079 274.57);
+  --muted: oklch(0.9167 0.0157 86.43);
+  --muted-foreground: oklch(0.5192 0.0124 101.01);
+  --accent: oklch(0.9167 0.0157 86.43);
+  --accent-foreground: oklch(0.2228 0.0079 274.57);
+  --destructive: oklch(0.5 0.17 27.5);
+  --destructive-foreground: oklch(0.9823 0.0069 88.64);
+  --border: oklch(0.877 0.02 87.52);
+  --input: oklch(0.877 0.02 87.52);
+  --ring: oklch(0.493 0.0541 160.58);
+  /* Warm Sand — secondary accent for tags, rules and highlights */
+  --highlight: oklch(0.515 0.05 62);
   --radius: 0.75rem;
-  --glow-1: oklch(0.61 0.22 277);
-  --glow-2: oklch(0.68 0.2 320);
-  --glow-3: oklch(0.72 0.17 195);
+  --glow-1: oklch(0.493 0.0541 160.58);
+  --glow-2: oklch(0.6 0.05 64);
+  --glow-3: oklch(0.5192 0.0124 101.01);
 }
 
 .dark {
-  --background: oklch(0.13 0.012 268);
-  --foreground: oklch(0.965 0.004 264);
-  --card: oklch(0.165 0.014 269);
-  --card-foreground: oklch(0.965 0.004 264);
-  --popover: oklch(0.15 0.013 269);
-  --popover-foreground: oklch(0.965 0.004 264);
-  --primary: oklch(0.673 0.182 276.9);
-  --primary-foreground: oklch(0.13 0.012 268);
-  --secondary: oklch(0.23 0.017 270);
-  --secondary-foreground: oklch(0.965 0.004 264);
-  --muted: oklch(0.23 0.017 270);
-  --muted-foreground: oklch(0.7 0.02 266);
-  --accent: oklch(0.24 0.02 275);
-  --accent-foreground: oklch(0.965 0.004 264);
-  --destructive: oklch(0.6 0.23 25);
-  --destructive-foreground: oklch(0.985 0.002 247);
-  --border: oklch(1 0 0 / 9%);
-  --input: oklch(1 0 0 / 13%);
-  --ring: oklch(0.673 0.182 276.9);
-  --glow-1: oklch(0.61 0.22 277);
-  --glow-2: oklch(0.68 0.2 320);
-  --glow-3: oklch(0.72 0.17 195);
+  /* Obsidian Charcoal · Slate Onyx · Sage Lichen · Warm Sand */
+  --background: oklch(0.164 0.0065 271);
+  --foreground: oklch(0.9312 0.007 88.64);
+  --card: oklch(0.2091 0.0104 268.19);
+  --card-foreground: oklch(0.9312 0.007 88.64);
+  --popover: oklch(0.2519 0.014 267.01);
+  --popover-foreground: oklch(0.9312 0.007 88.64);
+  --primary: oklch(0.7044 0.0413 157.91);
+  --primary-foreground: oklch(0.164 0.0065 271);
+  --secondary: oklch(0.2519 0.014 267.01);
+  --secondary-foreground: oklch(0.9312 0.007 88.64);
+  --muted: oklch(0.2519 0.014 267.01);
+  --muted-foreground: oklch(0.6861 0.0076 268.52);
+  --accent: oklch(0.2519 0.014 267.01);
+  --accent-foreground: oklch(0.9312 0.007 88.64);
+  --destructive: oklch(0.62 0.16 27);
+  --destructive-foreground: oklch(0.9312 0.007 88.64);
+  --border: oklch(0.3095 0.0188 268.07);
+  --input: oklch(0.3095 0.0188 268.07);
+  --ring: oklch(0.7044 0.0413 157.91);
+  --highlight: oklch(0.7871 0.0303 64.03);
+  --glow-1: oklch(0.7044 0.0413 157.91);
+  --glow-2: oklch(0.7871 0.0303 64.03);
+  --glow-3: oklch(0.78 0.035 155);
 }
 
 @theme inline {
@@ -74,6 +79,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-highlight: var(--highlight);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
   --radius-sm: calc(var(--radius) - 4px);

@@ -51,7 +51,7 @@ export function Terminal({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-xl border border-border bg-[#0d0f14] text-left font-mono text-[13px] leading-relaxed shadow-2xl shadow-black/40",
+        "overflow-hidden rounded-xl border border-border bg-[#0d0e11] text-left font-mono text-[13px] leading-relaxed shadow-2xl shadow-black/40",
         className
       )}
       role="img"
@@ -61,9 +61,9 @@ export function Terminal({ className }: { className?: string }) {
         <span className="size-2.5 rounded-full bg-[#ff5f57]" />
         <span className="size-2.5 rounded-full bg-[#febc2e]" />
         <span className="size-2.5 rounded-full bg-[#28c840]" />
-        <span className="ml-3 text-[11px] text-zinc-500">{site.githubUsername}@portfolio: ~</span>
+        <span className="ml-3 text-[11px] text-[#8b8d93]">{site.githubUsername}@portfolio: ~</span>
       </div>
-      <div className="min-h-[212px] px-4 py-3.5 text-zinc-300">
+      <div className="min-h-[212px] px-4 py-3.5 text-[#c9c7c0]">
         {lines.slice(0, visibleLines).map((line, i) => (
           <motion.div
             key={i}
@@ -73,14 +73,14 @@ export function Terminal({ className }: { className?: string }) {
             className="flex flex-wrap items-baseline gap-2"
           >
             {line.prompt && (
-              <span className="select-none text-zinc-500">
-                <span className="text-emerald-400">➜</span>{" "}
-                <span className="text-sky-400">~</span>{" "}
+              <span className="select-none text-[#8b8d93]">
+                <span className="text-[#8ba896]">➜</span>{" "}
+                <span className="text-[#c8b6a6]">~</span>{" "}
               </span>
             )}
-            <span className={cn(line.accent && "text-zinc-100")}>{line.text}</span>
+            <span className={cn(line.accent && "text-[#eae8e3]")}>{line.text}</span>
             {i === visibleLines - 1 && (
-              <span className="ml-0.5 inline-block h-4 w-2 animate-blink bg-emerald-400 align-middle" />
+              <span className="ml-0.5 inline-block h-4 w-2 animate-blink bg-[#8ba896] align-middle" />
             )}
           </motion.div>
         ))}
