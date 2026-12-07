@@ -168,7 +168,7 @@ deploy.mjs — deploy the portfolio to Vercel via the REST API (no CLI).
 
 Usage:
   node scripts/deploy.mjs [--dry-run] [--project <name>] [--target production|preview]
-                          [--env KEY=VALUE] ...
+                          [--alias <domain>] [--env KEY=VALUE] ...
 
 Requires: VERCEL_TOKEN  (create at https://vercel.com/account/tokens, scope: create deployments -> skip, full is fine too)
 
@@ -176,18 +176,27 @@ Options:
   --dry-run        list files that would be uploaded and exit
   --project <name> project name (default: 'portfolio-yassir')
   --target <name>  deployment target (default: production)
+  --alias <domain> readable domain to point at this build (default:
+                   'portfolio-yassir-seven.vercel.app'; pass an empty string to skip)
   --env K=V        upsert an environment variable (repeatable; encrypted)
 `);
 }
 
 function parseArgs(argv) {
-  const args = { dryRun: false, project: "portfolio-yassir", target: "production", env: [] };
+  const args = {
+    dryRun: false,
+    project: "portfolio-yassir",
+    target: "production",
+    alias: "portfolio-yassir-seven.vercel.app",
+    env: [],
+  };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--dry-run") args.dryRun = true;
     else if (a === "--help" || a === "-h") { printUsage(); process.exit(0); }
     else if (a === "--project") args.project = argv[++i];
     else if (a === "--target") args.target = argv[++i];
+    else if (a === "--alias") args.alias = argv[++i];
     else if (a === "--env") {
       const pair = argv[++i];
       const idx = pair.indexOf("=");
@@ -225,7 +234,9 @@ async function main() {
   const teamId = await resolveTeamId(token);
   await ensureProject(token, args.project, teamId);
 
-  // Upsert requested env vars (production target).
+  // Upsert requested env vars (production target). Vercel has no true upsert
+  // here: if the name already exists we locate it, delete it (v8 endpoint) and
+  // recreate it so `--env` always ends up with the requested value.
   for (const { key, value } of args.env) {
     if (!/^[A-Z][A-Z0-9_]*$/.test(key)) {
       console.warn(`Skipping --env ${key}: name must be UPPER_SNAKE_CASE`);
@@ -235,6 +246,23 @@ async function main() {
     try {
       await api(token, `/v9/projects/${args.project}/env`, { method: "POST", body }, teamId);
       console.log(`env ${key} set.`);
+      continue;
+    } catch (err) {
+      if (!/ENV_ALREADY_EXISTS|same Name and Environment/.test(err.message)) {
+        console.warn(`env ${key} failed: ${err.message}`);
+        continue;
+      }
+    }
+    try {
+      const list = await api(token, `/v9/projects/${args.project}/env?decrypt=false`, {}, teamId);
+      const existing = (list?.envs ?? []).filter(
+        (e) => e.key === key && (e.target ?? []).includes("production")
+      );
+      for (const e of existing) {
+        await api(token, `/v8/projects/${args.project}/env/${e.id}`, { method: "DELETE" }, teamId);
+      }
+      await api(token, `/v9/projects/${args.project}/env`, { method: "POST", body }, teamId);
+      console.log(`env ${key} updated.`);
     } catch (err) {
       console.warn(`env ${key} failed: ${err.message}`);
     }
@@ -282,6 +310,24 @@ async function main() {
     await new Promise((r) => setTimeout(r, 5000));
   }
   console.log(status === "READY" ? "✓ READY — https://" + deployment.url : `Status: ${status}`);
+
+  // Point the stable readable domain at this build so the URL never changes.
+  // Without this step Vercel keeps handing back a random <project>-<hash> URL.
+  if (status === "READY" && args.alias) {
+    try {
+      const alias = await api(
+        token,
+        `/v2/deployments/${deployment.id}/aliases`,
+        { method: "POST", body: { alias: args.alias } },
+        teamId
+      );
+      console.log(`✓ ${alias.alias ?? args.alias} → this deployment`);
+      console.log(`  Live: https://${args.alias}`);
+    } catch (err) {
+      console.warn(`Alias ${args.alias} failed: ${err.message}`);
+      console.warn(`  The build is live at https://${deployment.url} but the readable URL was not updated.`);
+    }
+  }
 }
 
 main().catch((err) => {
