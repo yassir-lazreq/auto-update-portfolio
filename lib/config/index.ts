@@ -91,7 +91,9 @@ export function usingExample(): boolean {
 
 function readText(file: string): string | null {
   if (!existsSync(file)) return null;
-  return readFileSync(file, "utf-8");
+  // Strip a UTF-8 BOM: JSON.parse rejects it, which would otherwise make a
+  // perfectly good private file silently fall back to the example template.
+  return readFileSync(file, "utf-8").replace(/^\uFEFF/, "");
 }
 
 type Outcome = { ok: true; value: unknown } | { ok: false; detail: string };
