@@ -4,6 +4,7 @@ import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 import { AssistantChat } from "@/components/assistant/assistant-chat";
 import type { AskMode, AssistantProject, AssistantSite } from "@/components/assistant/assistant-data";
 
@@ -23,6 +24,7 @@ export default function AssistantDialog({
   onClose: () => void;
 }) {
   const router = useRouter();
+  const { t } = useI18n();
   const [mode, setMode] = React.useState<AskMode>("explore");
 
   return (
@@ -36,14 +38,14 @@ export default function AssistantDialog({
           <div className="flex items-start justify-between gap-4 border-b border-border px-4 py-4 sm:px-5">
             <div>
               <DialogPrimitive.Title className="flex items-center gap-2 text-base font-semibold tracking-tight">
-                Ask Yassir
+                {t("assistant.name")}
               </DialogPrimitive.Title>
               <DialogPrimitive.Description className="mt-0.5 text-xs text-muted-foreground">
-                Answers from this portfolio — skills, projects, experience.
+                {t("assistant.dialogDescription")}
               </DialogPrimitive.Description>
             </div>
             <DialogPrimitive.Close
-              aria-label="Close assistant"
+              aria-label={t("assistant.closePanel")}
               className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="size-4" />

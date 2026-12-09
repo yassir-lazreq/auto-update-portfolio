@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import "./globals.css";
+import "../globals.css";
 import { Geist, Geist_Mono } from "next/font/google";
 import { MotionConfig } from "framer-motion";
 import { Analytics } from "@vercel/analytics/react";
 import { siteUrl, getSEO, getSocials, getProfile, getPublicSite, getTwitterHandle } from "@/lib/config";
 import { getCachedVisibleProjects } from "@/lib/projects";
+import { LOCALES, LOCALE_TAGS, normalizeLocale, type Locale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionary";
+import { I18nProvider } from "@/lib/i18n";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SiteProvider } from "@/components/site-provider";
 import { Navbar } from "@/components/navbar";
@@ -29,8 +32,17 @@ export const viewport: Viewport = {
   ],
 };
 
-export async function generateMetadata(): Promise<Metadata> {
-  const profile = getProfile();
+export function generateStaticParams() {
+  return LOCALES.map((lang) => ({ lang }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const locale = normalizeLocale((await params).lang);
+  const profile = getProfile(locale);
   const seo = getSEO();
   const githubUrl = `https://github.com/${profile.githubUsername}`;
   const origin = seo.canonicalUrl ?? siteUrl;
@@ -38,10 +50,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = seo.title ?? `${profile.name} — ${profile.title}`;
   const ogImage = seo.ogImage ? `/api/assets/${encodeURIComponent(seo.ogImage)}` : "/opengraph-image";
   const twitterHandle = getTwitterHandle();
-  const languages =
-    seo.alternateLocales.length > 0
-      ? Object.fromEntries(seo.alternateLocales.map((locale) => [locale, `${origin}/`]))
-      : undefined;
+  const alternate = LOCALES.find((code) => code !== locale) ?? locale;
   return {
     metadataBase: new URL(origin),
     title: {
@@ -56,8 +65,8 @@ export async function generateMetadata(): Promise<Metadata> {
     robots: { index: !seo.noindex, follow: !seo.noindex },
     openGraph: {
       type: seo.ogType,
-      locale: seo.locale,
-      ...(seo.alternateLocales.length > 0 && { alternateLocale: seo.alternateLocales }),
+      locale: LOCALE_TAGS[locale],
+      alternateLocale: [LOCALE_TAGS[alternate]],
       url: `${origin}/`,
       siteName: profile.name,
       title,
@@ -74,7 +83,6 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     alternates: {
       canonical: "/",
-      ...(languages && { languages }),
       types: { "application/rss+xml": "/feed.xml" },
     },
     manifest: "/manifest.webmanifest",
@@ -90,16 +98,23 @@ function JsonLd({ data }: { data: object }) {
   );
 }
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ lang: string }>;
+}) {
+  const locale: Locale = normalizeLocale((await params).lang);
+  const dictionary = getDictionary(locale);
   const [projects, site] = await Promise.all([
     getCachedVisibleProjects().catch(() => []),
-    Promise.resolve(getPublicSite()),
+    Promise.resolve(getPublicSite(locale)),
   ]);
-  const profile = getProfile();
+  const profile = getProfile(locale);
   const socials = getSocials();
   const seo = getSEO();
   const githubUrl = `https://github.com/${profile.githubUsername}`;
-  const pageLang = (seo.locale.split(/[_-]/)[0] || "en").toLowerCase();
   const paletteProjects: PaletteProject[] = projects
     .map((p) => ({
       name: p.name,
@@ -114,7 +129,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 
   return (
     <html
-      lang={pageLang}
+      lang={locale}
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
@@ -123,37 +138,39 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-base focus:font-medium focus:text-primary-foreground focus:shadow-sm"
         >
-          Skip to content
+          {dictionary["nav.skip"]}
         </a>
-        <SiteProvider site={site}>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="dark"
-            enableSystem={false}
-            disableTransitionOnChange
-            storageKey="portfolio-theme"
-          >
-            <MotionConfig reducedMotion="user">
-              <Navbar />
-              <main id="main" className="flex-1">
-                {children}
-              </main>
-              <Footer />
-              <CommandPaletteLoader projects={paletteProjects} />
-              <AssistantLauncher
-                site={{
-                  name: site.name,
-                  title: site.title,
-                  githubUrl: `https://github.com/${site.githubUsername}`,
-                  email: site.email,
-                  linkedin: site.linkedin,
-                  resumeUrl: site.resumeUrl,
-                }}
-                projects={paletteProjects}
-              />
-            </MotionConfig>
-          </ThemeProvider>
-        </SiteProvider>
+        <I18nProvider locale={locale}>
+          <SiteProvider site={site}>
+            <ThemeProvider
+              attribute="class"
+              defaultTheme="dark"
+              enableSystem={false}
+              disableTransitionOnChange
+              storageKey="portfolio-theme"
+            >
+              <MotionConfig reducedMotion="user">
+                <Navbar />
+                <main id="main" className="flex-1">
+                  {children}
+                </main>
+                <Footer />
+                <CommandPaletteLoader projects={paletteProjects} />
+                <AssistantLauncher
+                  site={{
+                    name: site.name,
+                    title: site.title,
+                    githubUrl: `https://github.com/${site.githubUsername}`,
+                    email: site.email,
+                    linkedin: site.linkedin,
+                    resumeUrl: site.resumeUrl,
+                  }}
+                  projects={paletteProjects}
+                />
+              </MotionConfig>
+            </ThemeProvider>
+          </SiteProvider>
+        </I18nProvider>
         <JsonLd
           data={{
             "@context": "https://schema.org",
@@ -179,7 +196,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 url: siteUrl,
                 name: profile.name,
                 description: profile.shortBio,
-                inLanguage: pageLang,
+                inLanguage: locale,
                 publisher: { "@id": `${siteUrl}/#person` },
               },
               {

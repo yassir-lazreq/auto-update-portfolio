@@ -51,6 +51,25 @@ export const profileSchema = z
     githubUsername: z.string().min(1).regex(/^[a-zA-Z0-9-]+$/),
     /** Optional; currently informational only. */
     birthday: z.string().optional(),
+    /**
+     * Per-locale overrides for the narrative fields. The base fields stay in
+     * the default language; visitors switching language get these values.
+     */
+    translations: z
+      .object({
+        en: z
+          .object({
+            title: z.string().min(1).optional(),
+            headline: z.string().min(1).optional(),
+            shortBio: z.string().min(1).optional(),
+            bio: z.array(z.string().min(1)).optional(),
+            availability: z.string().optional(),
+          })
+          .strict()
+          .optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 export type ProfileConfig = z.infer<typeof profileSchema>;
@@ -191,6 +210,18 @@ export const experienceEntrySchema = z
     current: z.boolean().default(false),
     description: z.string().min(1),
     stack: z.array(z.string()).default([]),
+    translations: z
+      .object({
+        en: z
+          .object({
+            role: z.string().min(1).optional(),
+            description: z.string().min(1).optional(),
+          })
+          .strict()
+          .optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 export type ExperienceEntry = z.infer<typeof experienceEntrySchema>;
@@ -205,6 +236,18 @@ export const educationEntrySchema = z
     location: z.string().optional(),
     description: z.string().min(1),
     current: z.boolean().default(false),
+    translations: z
+      .object({
+        en: z
+          .object({
+            degree: z.string().min(1).optional(),
+            description: z.string().min(1).optional(),
+          })
+          .strict()
+          .optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 export type EducationEntry = z.infer<typeof educationEntrySchema>;

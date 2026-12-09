@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowUpRight, Bookmark, ExternalLink, Forklift, Star } from "lucide-react";
 import type { Project } from "@/lib/types";
+import { useI18n } from "@/lib/i18n";
 import { formatNumber, timeAgo } from "@/lib/utils";
 import { ProjectCover } from "@/components/projects/project-cover";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +15,7 @@ export function ProjectCard({
   project: Project;
   className?: string;
 }) {
+  const { t } = useI18n();
   const demoUrl = project.override.demo ?? project.homepage;
 
   return (
@@ -21,7 +25,7 @@ export function ProjectCard({
       <Link
         href={`/projects/${project.slug}`}
         className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        aria-label={`Open ${project.name} project page`}
+        aria-label={t("card.openProject", { name: project.name })}
       >
         <ProjectCover
           name={project.name}
@@ -41,14 +45,14 @@ export function ProjectCard({
             </h3>
           </Link>
           {project.override.featured && (
-            <span title="Featured">
+            <span title={t("card.featured")}>
               <Bookmark className="size-4 shrink-0 fill-primary text-primary" />
             </span>
           )}
         </div>
 
         <p className="line-clamp-2 min-h-[2.5rem] text-sm leading-relaxed text-muted-foreground">
-          {project.description ?? "No description provided."}
+          {project.description ?? t("card.noDescription")}
         </p>
 
         {project.topics.length > 0 && (
@@ -78,16 +82,16 @@ export function ProjectCard({
                 {project.language}
               </span>
             )}
-            <span className="inline-flex items-center gap-1" title="Stars">
+            <span className="inline-flex items-center gap-1" title={t("card.stars")}>
               <Star className="size-3.5" />
               <span className="tabular-nums">{formatNumber(project.stars)}</span>
             </span>
-            <span className="inline-flex items-center gap-1" title="Forks">
+            <span className="inline-flex items-center gap-1" title={t("card.forks")}>
               <Forklift className="size-3.5" />
               <span className="tabular-nums">{formatNumber(project.forks)}</span>
             </span>
           </div>
-          <span className="hidden sm:inline" title="Last update">
+          <span className="hidden sm:inline" title={t("card.lastUpdate")}>
             {timeAgo(project.pushedAt)}
           </span>
         </div>
@@ -97,16 +101,16 @@ export function ProjectCard({
             href={`/projects/${project.slug}`}
             className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-md border border-border text-xs font-medium transition-all hover:border-primary/50 hover:bg-primary/10 hover:text-primary"
           >
-            Details
+            {t("card.details")}
           </Link>
           <a
             href={project.url}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-md border border-border text-xs font-medium transition-all hover:border-primary/50 hover:bg-primary/10 hover:text-primary"
-            aria-label={`Open ${project.name} on GitHub`}
+            aria-label={t("card.openGithub", { name: project.name })}
           >
-            GitHub
+            {t("card.github")}
           </a>
           {demoUrl && (
             <a
@@ -114,10 +118,10 @@ export function ProjectCard({
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-md bg-primary/10 text-xs font-medium text-primary transition-all hover:bg-primary hover:text-primary-foreground"
-              aria-label={`Open ${project.name} live demo`}
+              aria-label={t("card.openDemo", { name: project.name })}
             >
               <ExternalLink className="size-3" />
-              Demo
+              {t("card.demo")}
             </a>
           )}
         </div>

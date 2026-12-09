@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import type { z } from "zod";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
 import {
   analyticsSchema,
   contactSchema,
@@ -220,10 +221,28 @@ function applyBioMarkdown(profile: ProfileConfig): ProfileConfig {
   return { ...profile, bio };
 }
 
+/**
+ * Apply the English overrides (when present) to a profile. The default locale
+ * is the language of the base fields, so only `en` needs a translation block.
+ */
+function localizeProfile(profile: ProfileConfig, locale: Locale): ProfileConfig {
+  if (locale !== "en") return profile;
+  const tr = profile.translations?.en;
+  if (!tr) return profile;
+  return {
+    ...profile,
+    ...(tr.title ? { title: tr.title } : {}),
+    ...(tr.headline ? { headline: tr.headline } : {}),
+    ...(tr.shortBio ? { shortBio: tr.shortBio } : {}),
+    ...(tr.bio ? { bio: tr.bio } : {}),
+    ...(tr.availability ? { availability: tr.availability } : {}),
+  };
+}
+
 /** `private/profile.json` (with the optional `bio.md` markdown override). */
-export function getProfile(): ProfileConfig {
-  const base = loadJson("profile.json", profileSchema, DEFAULT_PROFILE);
-  return applyBioMarkdown(base);
+export function getProfile(locale: Locale = DEFAULT_LOCALE): ProfileConfig {
+  const base = applyBioMarkdown(loadJson("profile.json", profileSchema, DEFAULT_PROFILE));
+  return localizeProfile(base, locale);
 }
 
 /** `private/social.json` — known platforms plus any extra keys you add. */
@@ -266,13 +285,33 @@ export function getAnalytics(): AnalyticsConfig {
 }
 
 /** `private/experience.json`. */
-export function getExperience(): ExperienceEntry[] {
-  return loadJson("experience.json", experienceSchema, []);
+export function getExperience(locale: Locale = DEFAULT_LOCALE): ExperienceEntry[] {
+  const entries = loadJson("experience.json", experienceSchema, []);
+  if (locale !== "en") return entries;
+  return entries.map((entry) => {
+    const tr = entry.translations?.en;
+    if (!tr) return entry;
+    return {
+      ...entry,
+      ...(tr.role ? { role: tr.role } : {}),
+      ...(tr.description ? { description: tr.description } : {}),
+    };
+  });
 }
 
 /** `private/education.json`. */
-export function getEducation(): EducationEntry[] {
-  return loadJson("education.json", educationSchema, []);
+export function getEducation(locale: Locale = DEFAULT_LOCALE): EducationEntry[] {
+  const entries = loadJson("education.json", educationSchema, []);
+  if (locale !== "en") return entries;
+  return entries.map((entry) => {
+    const tr = entry.translations?.en;
+    if (!tr) return entry;
+    return {
+      ...entry,
+      ...(tr.degree ? { degree: tr.degree } : {}),
+      ...(tr.description ? { description: tr.description } : {}),
+    };
+  });
 }
 
 /** `private/projects.json` — manual curation, merged below the admin overrides. */
@@ -356,9 +395,9 @@ function initialsOf(name: string): string {
  * The serializable site payload consumed by client components (SiteProvider).
  * Server components should prefer the granular helpers above.
  */
-export function getPublicSite(): PublicSite {
+export function getPublicSite(locale: Locale = DEFAULT_LOCALE): PublicSite {
   logConfigReport();
-  const profile = getProfile();
+  const profile = getProfile(locale);
   const socials = getSocials();
   const contact = getContact();
   const resume = getResume();

@@ -1,30 +1,36 @@
 import type { Metadata } from "next";
 import { getProfile, siteUrl } from "@/lib/config";
 import { getCachedVisibleProjects } from "@/lib/projects";
+import { getTranslator } from "@/lib/i18n/server";
 import { ProjectsExplorer } from "@/components/projects/projects-explorer";
 import { Reveal } from "@/components/motion";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Projects",
-  description: `Explore all of ${getProfile().name}'s open-source projects — searchable, filterable and sorted by stars, activity or name.`,
-  alternates: {
-    canonical: "/projects",
-  },
-  openGraph: {
-    type: "website",
-    url: `${siteUrl}/projects`,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await getTranslator();
+  return {
+    title: t("projects.metaTitle"),
+    description: t("projects.metaDescription", { name: getProfile(locale).name }),
+    alternates: {
+      canonical: "/projects",
+    },
+    openGraph: {
+      type: "website",
+      url: `${siteUrl}/projects`,
+    },
+  };
+}
 
 export default async function ProjectsPage() {
+  const { locale, t } = await getTranslator();
   const projects = await getCachedVisibleProjects();
+  const name = getProfile(locale).name;
 
   const itemListLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: `Open-source projects by ${getProfile().name}`,
+    name: t("projects.allProjectsBy", { name }),
     itemListElement: projects.map((p, i) => ({
       "@type": "ListItem",
       position: i + 1,
@@ -46,10 +52,9 @@ export default async function ProjectsPage() {
       />
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
         <Reveal className="mb-12">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">All Projects</h1>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("projects.title")}</h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Every useful repository from my GitHub, selected automatically by the scoring engine.
-            Search, filter by language, and sort the way you like.
+            {t("projects.pageDescription")}
           </p>
         </Reveal>
 

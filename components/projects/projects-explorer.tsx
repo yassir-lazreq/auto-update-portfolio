@@ -4,6 +4,8 @@ import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowDownWideNarrow, FolderSearch, Search, X } from "lucide-react";
 import type { Project } from "@/lib/types";
+import { useI18n } from "@/lib/i18n";
+import type { DictKey } from "@/lib/i18n/types";
 import { ProjectCard } from "@/components/projects/project-card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -13,11 +15,11 @@ type SortKey = "newest" | "stars" | "updated" | "name";
 
 const PAGE_SIZE = 12;
 
-const SORT_OPTIONS: { key: SortKey; label: string }[] = [
-  { key: "newest", label: "Newest first" },
-  { key: "stars", label: "Most stars" },
-  { key: "updated", label: "Recently updated" },
-  { key: "name", label: "Name (A–Z)" },
+const SORT_OPTIONS: { key: SortKey; labelKey: DictKey }[] = [
+  { key: "newest", labelKey: "projects.sortNewest" },
+  { key: "stars", labelKey: "projects.sortStars" },
+  { key: "updated", labelKey: "projects.sortUpdated" },
+  { key: "name", labelKey: "projects.sortName" },
 ];
 
 function sortProjects(projects: Project[], sort: SortKey): Project[] {
@@ -41,6 +43,7 @@ function sortProjects(projects: Project[], sort: SortKey): Project[] {
 }
 
 export function ProjectsExplorer({ projects }: { projects: Project[] }) {
+  const { t } = useI18n();
   const [query, setQuery] = React.useState("");
   const [language, setLanguage] = React.useState<string | null>(null);
   const [sort, setSort] = React.useState<SortKey>("newest");
@@ -82,9 +85,9 @@ export function ProjectsExplorer({ projects }: { projects: Project[] }) {
                 setQuery(e.target.value);
                 setVisibleCount(PAGE_SIZE);
               }}
-              placeholder="Search by name, description or topic…"
+              placeholder={t("projects.searchPlaceholder")}
               className="pl-9"
-              aria-label="Search projects"
+              aria-label={t("projects.searchAria")}
             />
           </div>
           <div className="flex items-center gap-2">
@@ -92,7 +95,7 @@ export function ProjectsExplorer({ projects }: { projects: Project[] }) {
             <div
               className="flex rounded-md border border-border p-0.5"
               role="group"
-              aria-label="Sort projects"
+              aria-label={t("projects.sortAria")}
             >
               {SORT_OPTIONS.map((option) => (
                 <button
@@ -107,14 +110,14 @@ export function ProjectsExplorer({ projects }: { projects: Project[] }) {
                       : "text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  {option.label}
+                  {t(option.labelKey)}
                 </button>
               ))}
             </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by language">
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("projects.filterAria")}>
           <button
             type="button"
             onClick={() => setLanguage(null)}
@@ -126,7 +129,7 @@ export function ProjectsExplorer({ projects }: { projects: Project[] }) {
                 : "border-border text-muted-foreground hover:text-foreground"
             )}
           >
-            All
+            {t("projects.all")}
           </button>
           {languages.map((lang) => (
             <button
@@ -147,9 +150,11 @@ export function ProjectsExplorer({ projects }: { projects: Project[] }) {
         </div>
 
         <p className="text-xs text-muted-foreground" aria-live="polite">
-          {filtered.length} project{filtered.length === 1 ? "" : "s"}
-          {language ? ` in ${language}` : ""}
-          {query ? ` matching “${query}”` : ""}
+          {t(filtered.length === 1 ? "projects.countOne" : "projects.countMany", {
+            count: filtered.length,
+          })}
+          {language ? t("projects.countLanguage", { language }) : ""}
+          {query ? t("projects.countQuery", { query }) : ""}
         </p>
       </div>
 
@@ -157,14 +162,14 @@ export function ProjectsExplorer({ projects }: { projects: Project[] }) {
         <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border py-20 text-center">
           <FolderSearch className="size-10 text-muted-foreground/50" />
           <div>
-            <p className="font-medium">No projects found</p>
+            <p className="font-medium">{t("projects.emptyTitle")}</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              Try a different search, or a new repository on GitHub — it appears here automatically.
+              {t("projects.emptyBody")}
             </p>
           </div>
           <Button variant="outline" size="sm" onClick={reset}>
             <X />
-            Clear filters
+            {t("projects.clear")}
           </Button>
         </div>
       ) : (
@@ -193,7 +198,7 @@ export function ProjectsExplorer({ projects }: { projects: Project[] }) {
                 size="lg"
                 onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
               >
-                Load more ({filtered.length - visibleCount} remaining)
+                {t("projects.loadMore", { count: filtered.length - visibleCount })}
               </Button>
             </div>
           )}

@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n";
 import { useSite } from "@/components/site-provider";
 
 export type PaletteProject = {
@@ -46,6 +47,7 @@ export function CommandPalette({ projects }: { projects: PaletteProject[] }) {
   const [active, setActive] = React.useState(0);
   const router = useRouter();
   const { setTheme, resolvedTheme } = useTheme();
+  const { t } = useI18n();
   const { githubUsername, email } = useSite();
   const inputRef = React.useRef<HTMLInputElement>(null);
 
@@ -89,34 +91,44 @@ export function CommandPalette({ projects }: { projects: PaletteProject[] }) {
     const links: Item[] = [
       {
         kind: "link",
-        label: "Home",
+        label: t("nav.home"),
         href: "/",
         icon: <Home className="size-4" />,
       },
-      { kind: "link", label: "All projects", href: "/projects", icon: <Layers className="size-4" /> },
-      { kind: "link", label: "GitHub statistics", href: "/stats", icon: <Star className="size-4" /> },
       {
         kind: "link",
-        label: `Open GitHub — ${githubUsername}`,
+        label: t("palette.allProjects"),
+        href: "/projects",
+        icon: <Layers className="size-4" />,
+      },
+      {
+        kind: "link",
+        label: t("palette.stats"),
+        href: "/stats",
+        icon: <Star className="size-4" />,
+      },
+      {
+        kind: "link",
+        label: t("palette.openGithub", { username: githubUsername }),
         href: `https://github.com/${githubUsername}`,
         icon: <GithubIcon className="size-4" />,
       },
       {
         kind: "action",
-        label: "Copy email address",
+        label: t("palette.copyEmail"),
         run: () => navigator.clipboard.writeText(email),
         icon: <Mail className="size-4" />,
       },
       {
         kind: "action",
-        label: resolvedTheme === "dark" ? "Switch to light mode" : "Switch to dark mode",
+        label: resolvedTheme === "dark" ? t("palette.themeLight") : t("palette.themeDark"),
         run: () => setTheme(resolvedTheme === "dark" ? "light" : "dark"),
         icon: resolvedTheme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />,
       },
     ];
 
     return [...projectsList, ...links];
-  }, [q, projects, resolvedTheme, setTheme, email, githubUsername]);
+  }, [q, projects, resolvedTheme, setTheme, email, githubUsername, t]);
 
   const safeActive = Math.min(active, Math.max(items.length - 1, 0));
 
@@ -136,8 +148,8 @@ export function CommandPalette({ projects }: { projects: PaletteProject[] }) {
     <Dialog open={open} onOpenChange={(v) => (v ? openPalette() : setOpen(false))}>
       <DialogContent className="top-[18%] max-w-xl translate-y-0 gap-0 overflow-hidden p-0 sm:rounded-2xl">
         <DialogHeader className="sr-only">
-          <DialogTitle>Command palette</DialogTitle>
-          <DialogDescription>Search projects and quick actions</DialogDescription>
+          <DialogTitle>{t("palette.title")}</DialogTitle>
+          <DialogDescription>{t("palette.description")}</DialogDescription>
         </DialogHeader>
         <div className="flex items-center gap-2.5 border-b border-border px-4">
           <Search className="size-4 shrink-0 text-muted-foreground" />
@@ -159,9 +171,9 @@ export function CommandPalette({ projects }: { projects: PaletteProject[] }) {
                 runItem(items[safeActive]);
               }
             }}
-            placeholder="Search projects, actions…"
+            placeholder={t("palette.searchPlaceholder")}
             className="h-12 border-0 bg-transparent shadow-none focus-visible:outline-none focus-visible:ring-0"
-            aria-label="Search"
+            aria-label={t("palette.searchAria")}
           />
           <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:block">
             ESC
@@ -170,10 +182,10 @@ export function CommandPalette({ projects }: { projects: PaletteProject[] }) {
         <div className="max-h-[380px] overflow-y-auto p-2">
           {items.length === 0 && (
             <p className="px-3 py-8 text-center text-sm text-muted-foreground">
-              No results for “{query}”
+              {t("palette.noResults", { query })}
             </p>
           )}
-          <ul role="listbox" aria-label="Results">
+          <ul role="listbox" aria-label={t("palette.results")}>
             {items.map((item, i) => (
               <li key={`${item.kind}-${item.kind === "project" ? item.project.name : item.kind === "link" ? item.href : item.label}`}>
                 <button
@@ -198,7 +210,7 @@ export function CommandPalette({ projects }: { projects: PaletteProject[] }) {
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium">{item.project.name}</span>
                         <span className="block truncate text-xs text-muted-foreground">
-                          {item.project.description ?? "No description"}
+                          {item.project.description ?? t("palette.noDescription")}
                         </span>
                       </span>
                       <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
@@ -220,14 +232,16 @@ export function CommandPalette({ projects }: { projects: PaletteProject[] }) {
           {items.length > 0 && (
             <div className="flex items-center gap-3 border-t border-border px-3 py-2 text-[11px] text-muted-foreground">
               <span className="inline-flex items-center gap-1">
-                <kbd className="rounded border border-border bg-muted px-1 font-mono">↑↓</kbd> navigate
+                <kbd className="rounded border border-border bg-muted px-1 font-mono">↑↓</kbd>{" "}
+                {t("palette.navigate")}
               </span>
               <span className="inline-flex items-center gap-1">
-                <kbd className="rounded border border-border bg-muted px-1 font-mono">↵</kbd> open
+                <kbd className="rounded border border-border bg-muted px-1 font-mono">↵</kbd>{" "}
+                {t("palette.open")}
               </span>
               {!q && (
                 <span className="ml-auto inline-flex items-center gap-1">
-                  <Copy className="size-3" /> {projects.length} projects synced
+                  <Copy className="size-3" /> {t("palette.synced", { count: projects.length })}
                 </span>
               )}
             </div>

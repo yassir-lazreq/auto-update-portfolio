@@ -4,6 +4,7 @@ import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, Loader2, Send, Sparkles } from "lucide-react";
 import { useSite } from "@/components/site-provider";
+import { useI18n } from "@/lib/i18n";
 import { Reveal } from "@/components/motion";
 import { SectionHeading } from "@/components/section-heading";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ type Status = "idle" | "sending" | "success" | "error";
 
 export function Contact() {
   const { email, githubUsername, location } = useSite();
+  const { t } = useI18n();
   const [status, setStatus] = React.useState<Status>("idle");
   const [message, setMessage] = React.useState("");
 
@@ -42,7 +44,9 @@ export function Contact() {
       form.reset();
     } catch {
       // Fall back to the visitor's mail client.
-      const subject = encodeURIComponent(`Contact from ${payload.name || "your portfolio"}`);
+      const subject = encodeURIComponent(
+        t("contact.mailSubject", { name: payload.name || "your portfolio" })
+      );
       const body = encodeURIComponent(`${payload.message}\n\n— ${payload.name} (${payload.email})`);
       window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
       setStatus("success");
@@ -58,9 +62,9 @@ export function Contact() {
       />
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading
-          eyebrow="Contact"
-          title="Let's build something together"
-          description="Have a project in mind, a role to fill, or just want to say hi? My inbox is always open."
+          eyebrow={t("contact.eyebrow")}
+          title={t("contact.title")}
+          description={t("contact.description")}
         />
 
         <div className="mx-auto grid max-w-4xl gap-6 lg:grid-cols-[1fr_1.2fr]">
@@ -71,14 +75,14 @@ export function Contact() {
                   <Sparkles className="size-5" />
                 </span>
                 <div>
-                  <p className="font-semibold">Currently available</p>
-                  <p className="text-sm text-muted-foreground">I usually reply within 24 hours</p>
+                  <p className="font-semibold">{t("contact.available")}</p>
+                  <p className="text-sm text-muted-foreground">{t("contact.replyTime")}</p>
                 </div>
               </div>
 
               <dl className="mt-6 space-y-4 text-sm">
                 <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
-                  <dt className="text-muted-foreground">Email</dt>
+                  <dt className="text-muted-foreground">{t("contact.email")}</dt>
                   <dd>
                     <a
                       href={`mailto:${email}`}
@@ -90,7 +94,7 @@ export function Contact() {
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
-                  <dt className="text-muted-foreground">GitHub</dt>
+                  <dt className="text-muted-foreground">{t("contact.github")}</dt>
                   <dd>
                     <a
                       href={`https://github.com/${githubUsername}`}
@@ -103,7 +107,7 @@ export function Contact() {
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
-                  <dt className="text-muted-foreground">Location</dt>
+                  <dt className="text-muted-foreground">{t("contact.location")}</dt>
                   <dd className="font-medium">{location}</dd>
                 </div>
               </dl>
@@ -115,11 +119,11 @@ export function Contact() {
               <form onSubmit={onSubmit} className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="name">Name</Label>
-                    <Input id="name" name="name" placeholder="Ada Lovelace" required />
+                    <Label htmlFor="name">{t("contact.name")}</Label>
+                    <Input id="name" name="name" placeholder={t("contact.namePlaceholder")} required />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
+                    <Label htmlFor="email">{t("contact.email")}</Label>
                     <Input
                       id="email"
                       name="email"
@@ -130,11 +134,11 @@ export function Contact() {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="message">Message</Label>
+                  <Label htmlFor="message">{t("contact.message")}</Label>
                   <Textarea
                     id="message"
                     name="message"
-                    placeholder="Tell me about your project…"
+                    placeholder={t("contact.messagePlaceholder")}
                     className="min-h-[140px]"
                     required
                   />
@@ -148,12 +152,12 @@ export function Contact() {
                   {status === "sending" ? (
                     <>
                       <Loader2 className="animate-spin" />
-                      Sending…
+                      {t("contact.sending")}
                     </>
                   ) : (
                     <>
                       <Send />
-                      Send message
+                      {t("contact.send")}
                     </>
                   )}
                 </Button>
@@ -169,7 +173,7 @@ export function Contact() {
                       role="status"
                     >
                       <CheckCircle2 className="size-4" />
-                      {message || "Message sent — thank you!"}
+                      {message || t("contact.success")}
                     </motion.p>
                   )}
                   {status === "error" && (
@@ -180,7 +184,7 @@ export function Contact() {
                       className="flex items-center gap-2 text-sm text-destructive"
                       role="alert"
                     >
-                      Something went wrong — your email client should have opened instead.
+                      {t("contact.error")}
                     </motion.p>
                   )}
                 </AnimatePresence>

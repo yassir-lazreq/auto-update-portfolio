@@ -14,6 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import { getProfile } from "@/lib/config";
+import { getTranslator } from "@/lib/i18n/server";
 import {
   getContributions,
   getLanguageShares,
@@ -29,17 +30,20 @@ import { Card } from "@/components/ui/card";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "GitHub Stats",
-  description: `Live GitHub statistics for ${getProfile().name}: contributions, stars, repositories, languages and recent activity.`,
-  alternates: {
-    canonical: "/stats",
-  },
-  openGraph: {
-    type: "website",
-    url: "/stats",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await getTranslator();
+  return {
+    title: t("stats.metaTitle"),
+    description: t("stats.metaDescription", { name: getProfile(locale).name }),
+    alternates: {
+      canonical: "/stats",
+    },
+    openGraph: {
+      type: "website",
+      url: "/stats",
+    },
+  };
+}
 
 const ACTIVITY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   PushEvent: GitCommitHorizontal,
@@ -52,6 +56,7 @@ const ACTIVITY_ICONS: Record<string, React.ComponentType<{ className?: string }>
 };
 
 export default async function StatsPage() {
+  const { locale, t } = await getTranslator();
   const [user, contributions, activity, visibleProjects] = await Promise.all([
     getUser(),
     getContributions(),
@@ -61,11 +66,11 @@ export default async function StatsPage() {
   const languages = await getLanguageShares(visibleProjects.map((p) => p.name));
 
   const totals = [
-    { icon: Star, label: "Stars earned", value: formatNumber(user.totalStars) },
-    { icon: GitBranch, label: "Forks", value: formatNumber(user.totalForks) },
-    { icon: FolderGit2, label: "Public repos", value: String(user.publicRepos) },
-    { icon: Users, label: "Followers", value: formatNumber(user.followers) },
-    { icon: GitCommitHorizontal, label: "Commits", value: formatNumber(user.totalCommits) },
+    { icon: Star, label: t("stats.starsEarned"), value: formatNumber(user.totalStars) },
+    { icon: GitBranch, label: t("stats.forks"), value: formatNumber(user.totalForks) },
+    { icon: FolderGit2, label: t("stats.publicRepos"), value: String(user.publicRepos) },
+    { icon: Users, label: t("stats.followers"), value: formatNumber(user.followers) },
+    { icon: GitCommitHorizontal, label: t("stats.commits"), value: formatNumber(user.totalCommits) },
   ];
 
   return (
@@ -76,10 +81,9 @@ export default async function StatsPage() {
       />
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
         <Reveal className="mb-10">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">GitHub Statistics</h1>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("stats.title")}</h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Live data from my GitHub profile — refreshed automatically. No charts were harmed in
-            the making of this page.
+            {t("stats.description")}
           </p>
         </Reveal>
 
@@ -87,7 +91,7 @@ export default async function StatsPage() {
           <Card className="mb-8 flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
             <Image
               src={user.avatarUrl}
-              alt={`${user.name} avatar`}
+              alt={t("stats.avatarAlt", { name: user.name ?? user.login })}
               width={96}
               height={96}
               className="size-24 shrink-0 rounded-2xl border border-border object-cover"
@@ -95,7 +99,7 @@ export default async function StatsPage() {
             <div className="min-w-0 flex-1">
               <h2 className="text-xl font-bold tracking-tight">{user.name}</h2>
               <p className="text-sm text-muted-foreground">
-                @{user.login} · {user.bio ?? getProfile().title}
+                @{user.login} · {user.bio ?? getProfile(locale).title}
               </p>
               <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-muted-foreground">
                 {user.location && (
@@ -125,7 +129,7 @@ export default async function StatsPage() {
                 )}
                 <span className="inline-flex items-center gap-1.5">
                   <CalendarDays className="size-3.5" />
-                  Joined {formatDate(user.createdAt)}
+                  {t("stats.joined", { date: formatDate(user.createdAt) })}
                 </span>
               </div>
             </div>
@@ -136,7 +140,7 @@ export default async function StatsPage() {
                   {formatNumber(user.followers)}
                 </p>
                 <p className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">
-                  Following: {formatNumber(user.following)}
+                  {t("stats.following", { count: formatNumber(user.following) })}
                 </p>
               </div>
             </div>
@@ -158,14 +162,14 @@ export default async function StatsPage() {
         <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
           <Reveal>
             <Card className="p-6 sm:p-8">
-              <h2 className="mb-6 text-lg font-semibold tracking-tight">Contribution activity</h2>
+              <h2 className="mb-6 text-lg font-semibold tracking-tight">{t("stats.contributions")}</h2>
               <ContributionGraph weeks={contributions} />
             </Card>
           </Reveal>
 
           <Reveal delay={0.1}>
             <Card className="h-full p-6 sm:p-8">
-              <h2 className="mb-6 text-lg font-semibold tracking-tight">Language distribution</h2>
+              <h2 className="mb-6 text-lg font-semibold tracking-tight">{t("stats.languages")}</h2>
               <LanguageBars languages={languages} />
             </Card>
           </Reveal>
@@ -174,7 +178,7 @@ export default async function StatsPage() {
         {activity.length > 0 && (
           <Reveal className="mt-8">
             <Card className="p-6 sm:p-8">
-              <h2 className="mb-6 text-lg font-semibold tracking-tight">Recent activity</h2>
+              <h2 className="mb-6 text-lg font-semibold tracking-tight">{t("stats.recentActivity")}</h2>
               <ul className="space-y-1">
                 {activity.map((event) => {
                   const Icon = ACTIVITY_ICONS[event.type] ?? Code2;

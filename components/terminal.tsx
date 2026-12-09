@@ -4,27 +4,33 @@ import * as React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useSite } from "@/components/site-provider";
+import { useI18n } from "@/lib/i18n";
+import type { Translator } from "@/lib/i18n/dictionary";
 
 type Line = { prompt?: boolean; text: string; accent?: boolean; typing?: boolean };
 
-function terminalLines(username: string, title: string): Line[] {
+function terminalLines(username: string, title: string, t: Translator): Line[] {
   return [
     { prompt: true, text: "whoami", typing: true },
     { accent: true, text: `${username} — ${title}` },
     { prompt: true, text: "cat stack.json", typing: true },
     { accent: true, text: "{ Next.js, TypeScript, Tailwind, Node, PostgreSQL, AWS }" },
     { prompt: true, text: "npm run deploy", typing: true },
-    { accent: true, text: "✓ deployed to production — live from GitHub", typing: true },
+    { accent: true, text: t("hero.deployed"), typing: true },
     { prompt: true, text: "git push", typing: true },
-    { accent: true, text: "→ portfolio updated automatically ✦", typing: true },
+    { accent: true, text: t("hero.updated"), typing: true },
   ];
 }
 
 export function Terminal({ className }: { className?: string }) {
   const site = useSite();
+  const { t } = useI18n();
   const [visibleLines, setVisibleLines] = React.useState(0);
   const reduce = useReducedMotion();
-  const lines = React.useMemo(() => terminalLines(site.githubUsername, site.title), [site.githubUsername, site.title]);
+  const lines = React.useMemo(
+    () => terminalLines(site.githubUsername, site.title, t),
+    [site.githubUsername, site.title, t]
+  );
   const [prevReduce, setPrevReduce] = React.useState<boolean | null | undefined>(undefined);
   if (reduce !== prevReduce) {
     setPrevReduce(reduce);
@@ -55,7 +61,7 @@ export function Terminal({ className }: { className?: string }) {
         className
       )}
       role="img"
-      aria-label={`Terminal introduction: ${site.githubUsername}, ${site.title}`}
+      aria-label={t("hero.terminalAria", { username: site.githubUsername, title: site.title })}
     >
       <div className="flex items-center gap-1.5 border-b border-white/10 bg-white/[0.03] px-4 py-2.5">
         <span className="size-2.5 rounded-full bg-[#ff5f57]" />

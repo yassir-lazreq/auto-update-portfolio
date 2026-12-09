@@ -1,3 +1,6 @@
+"use client";
+
+import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { ContributionWeek } from "@/lib/types";
 
@@ -9,11 +12,18 @@ const LEVEL_CLASSES = [
   "bg-primary",
 ] as const;
 
-export function ContributionGraph({ weeks, className }: { weeks: ContributionWeek[]; className?: string }) {
+export function ContributionGraph({
+  weeks,
+  className,
+}: {
+  weeks: ContributionWeek[];
+  className?: string;
+}) {
+  const { t } = useI18n();
   if (weeks.length === 0) {
     return (
       <p className="rounded-lg border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
-        Contribution data requires a GITHUB_TOKEN (GraphQL). Add it to see this chart.
+        {t("contribution.requiresToken")}
       </p>
     );
   }
@@ -26,16 +36,18 @@ export function ContributionGraph({ weeks, className }: { weeks: ContributionWee
     <div className={className}>
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <p className="text-sm font-medium">
-          {total.toLocaleString()} contributions in the last year
+          {t("contribution.total", { total: total.toLocaleString() })}
         </p>
-        <p className="text-xs text-muted-foreground">{year} — today</p>
+        <p className="text-xs text-muted-foreground">
+          {t("contribution.range", { year })}
+        </p>
       </div>
       <div className="overflow-x-auto pb-2">
         <div
           className="grid auto-rows-[11px] grid-flow-col gap-[3px]"
           style={{ gridTemplateRows: "repeat(7, 11px)" }}
           role="img"
-          aria-label={`Contribution graph: ${total} contributions in the last year`}
+          aria-label={t("contribution.aria", { total })}
         >
           {weeks.map((week, weekIndex) =>
             week.map((day, dayIndex) => (
@@ -46,20 +58,20 @@ export function ContributionGraph({ weeks, className }: { weeks: ContributionWee
                   LEVEL_CLASSES[day.level],
                   day.level > 0 && "transition-transform hover:scale-125"
                 )}
-                title={`${day.date}: ${day.count} contribution${day.count === 1 ? "" : "s"}`}
+                title={t("contribution.dayTooltip", { date: day.date, count: day.count })}
               />
             ))
           )}
         </div>
       </div>
       <div className="mt-2 flex items-center justify-end gap-1.5 text-[10px] text-muted-foreground">
-        <span>Less</span>
+        <span>{t("contribution.less")}</span>
         {LEVEL_CLASSES.map((cls, i) => (
           <span key={i} className={cn("size-[11px] rounded-[2px]", cls)} aria-hidden />
         ))}
-        <span>More</span>
-        <span className="ml-3" title={`Busiest day: ${maxDay}`}>
-          best day: {maxDay}
+        <span>{t("contribution.more")}</span>
+        <span className="ml-3" title={t("contribution.busiest", { count: maxDay })}>
+          {t("contribution.bestDay", { count: maxDay })}
         </span>
       </div>
     </div>

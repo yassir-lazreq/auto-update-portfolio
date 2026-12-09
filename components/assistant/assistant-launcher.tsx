@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { track } from "@vercel/analytics/react";
 import { Sparkles } from "lucide-react";
 import type { AssistantProject, AssistantSite } from "@/components/assistant/assistant-data";
+import { useI18n } from "@/lib/i18n";
 
 /**
  * Floating "Ask Yassir" button. The panel itself is loaded only when opened,
@@ -24,6 +25,7 @@ export function AssistantLauncher({
   projects: AssistantProject[];
 }) {
   const pathname = usePathname();
+  const { t } = useI18n();
   const [open, setOpen] = React.useState(false);
   const [activePathname, setActivePathname] = React.useState(pathname);
 
@@ -63,11 +65,11 @@ export function AssistantLauncher({
         onClick={() => setOpen((value) => !value)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={open ? "Close Ask Yassir" : "Open Ask Yassir"}
+        aria-label={open ? t("assistant.close") : t("assistant.open")}
         className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full border border-border bg-background/85 px-4 py-2.5 text-sm font-medium text-foreground shadow-lg shadow-black/10 backdrop-blur transition-colors hover:border-primary/50 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Sparkles className="size-4 text-primary" aria-hidden />
-        Ask Yassir
+        {t("assistant.name")}
       </button>
     </>
   );

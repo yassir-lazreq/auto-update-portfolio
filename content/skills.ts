@@ -50,12 +50,15 @@ import type { LucideIcon } from "lucide-react";
 
 export type SkillCategory = {
   title: string;
+  /** English label for the category (title stays the default/French label). */
+  titleEn?: string;
   skills: { name: string; icon: IconType | LucideIcon; color?: string }[];
 };
 
 export const skillCategories: SkillCategory[] = [
   {
-    title: "AI & Deep Learning",
+    title: "IA & Deep Learning",
+    titleEn: "AI & Deep Learning",
     skills: [
       { name: "TensorFlow", icon: SiTensorflow, color: "#FF6F00" },
       { name: "Keras", icon: SiKeras, color: "#D00000" },
@@ -69,7 +72,8 @@ export const skillCategories: SkillCategory[] = [
     ],
   },
   {
-    title: "Data & Visualization",
+    title: "Données & Visualisation",
+    titleEn: "Data & Visualization",
     skills: [
       { name: "pandas", icon: SiPandas, color: "#150458" },
       { name: "NumPy", icon: SiNumpy, color: "#013243" },
@@ -83,7 +87,8 @@ export const skillCategories: SkillCategory[] = [
     ],
   },
   {
-    title: "Languages",
+    title: "Langages",
+    titleEn: "Languages",
     skills: [
       { name: "Python", icon: SiPython, color: "#3776AB" },
       { name: "Go", icon: SiGo, color: "#00ADD8" },
@@ -97,6 +102,7 @@ export const skillCategories: SkillCategory[] = [
   },
   {
     title: "Web & Frameworks",
+    titleEn: "Web & Frameworks",
     skills: [
       { name: "Next.js", icon: SiNextdotjs },
       { name: "React", icon: SiReact, color: "#61DAFB" },
@@ -106,7 +112,8 @@ export const skillCategories: SkillCategory[] = [
     ],
   },
   {
-    title: "Backend & Databases",
+    title: "Backend & Bases de données",
+    titleEn: "Backend & Databases",
     skills: [
       { name: "FastAPI", icon: SiFastapi, color: "#009688" },
       { name: "Spring Boot", icon: SiSpringboot, color: "#6DB33F" },
@@ -116,7 +123,8 @@ export const skillCategories: SkillCategory[] = [
     ],
   },
   {
-    title: "DevOps & Tools",
+    title: "DevOps & Outils",
+    titleEn: "DevOps & Tools",
     skills: [
       { name: "Docker", icon: SiDocker, color: "#2496ED" },
       { name: "Git", icon: SiGit, color: "#F05032" },
@@ -126,6 +134,7 @@ export const skillCategories: SkillCategory[] = [
   },
   {
     title: "Design",
+    titleEn: "Design",
     skills: [
       { name: "Figma", icon: SiFigma, color: "#F24E1E" },
       { name: "UML", icon: Workflow, color: "#A78BFA" },

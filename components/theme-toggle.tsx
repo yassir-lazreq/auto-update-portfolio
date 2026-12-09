@@ -4,10 +4,12 @@ import * as React from "react";
 import { useTheme } from "next-themes";
 import { AnimatePresence, motion } from "framer-motion";
 import { Moon, Sun } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
+  const { t } = useI18n();
   const mounted = React.useSyncExternalStore(
     () => () => {},
     () => true,
@@ -20,7 +22,11 @@ export function ThemeToggle() {
     <Button
       variant="ghost"
       size="icon"
-      aria-label={mounted ? `Switch to ${isDark ? "light" : "dark"} mode` : "Toggle theme"}
+      aria-label={
+        mounted
+          ? `${t("theme.toggle")} — ${isDark ? t("theme.light") : t("theme.dark")}`
+          : t("theme.toggle")
+      }
       onClick={() => setTheme(isDark ? "light" : "dark")}
       className="relative overflow-hidden"
     >

@@ -1,3 +1,6 @@
+"use client";
+
+import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export function CommitChart({
@@ -9,10 +12,11 @@ export function CommitChart({
   repo: string;
   className?: string;
 }) {
+  const { t } = useI18n();
   if (weeks.length === 0) {
     return (
       <p className="rounded-lg border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
-        Commit activity unavailable for {repo}.
+        {t("charts.commitUnavailable", { repo })}
       </p>
     );
   }
@@ -23,19 +27,25 @@ export function CommitChart({
   return (
     <div className={className}>
       <div className="mb-3 flex items-baseline justify-between">
-        <p className="text-sm font-medium">{total.toLocaleString()} commits</p>
-        <p className="text-xs text-muted-foreground">last 52 weeks</p>
+        <p className="text-sm font-medium">
+          {t("charts.commits", { count: total.toLocaleString() })}
+        </p>
+        <p className="text-xs text-muted-foreground">{t("charts.last52")}</p>
       </div>
-      <div className="flex h-20 items-end gap-[3px]" role="img" aria-label={`Commit chart for ${repo}`}>
+      <div
+        className="flex h-20 items-end gap-[3px]"
+        role="img"
+        aria-label={t("charts.commitAria", { repo })}
+      >
         {last52.map((count, i) => (
           <div
             key={i}
             className="group relative flex-1 rounded-sm bg-primary/15 transition-colors hover:bg-primary/40"
             style={{ height: `${Math.max((count / max) * 100, 4)}%` }}
-            title={`Week ${i + 1}: ${count} commits`}
+            title={t("charts.weekTooltip", { week: i + 1, count })}
           >
             <span className="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded border border-border bg-popover px-1.5 py-0.5 text-[10px] opacity-0 transition-opacity group-hover:opacity-100">
-              {count} commits
+              {t("charts.commits", { count })}
             </span>
           </div>
         ))}
@@ -51,10 +61,11 @@ export function LanguageBars({
   languages: { name: string; percent: number; color: string | null }[];
   className?: string;
 }) {
+  const { t } = useI18n();
   if (languages.length === 0) {
     return (
       <p className="rounded-lg border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
-        Language data unavailable.
+        {t("charts.languageUnavailable")}
       </p>
     );
   }
@@ -64,7 +75,9 @@ export function LanguageBars({
       <div
         className="flex h-2.5 w-full overflow-hidden rounded-full"
         role="img"
-        aria-label={`Language distribution: ${top.map((l) => `${l.name} ${l.percent}%`).join(", ")}`}
+        aria-label={t("charts.languageAria", {
+          list: top.map((l) => `${l.name} ${l.percent}%`).join(", "),
+        })}
       >
         {top.map((lang) => (
           <div

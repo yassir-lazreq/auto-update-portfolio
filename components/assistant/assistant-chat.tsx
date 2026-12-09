@@ -5,14 +5,16 @@ import { track } from "@vercel/analytics/react";
 import { ArrowUp, Loader2, OctagonX, RefreshCw, Sparkles, Trash2 } from "lucide-react";
 import { MarkdownViewer } from "@/components/projects/markdown-viewer";
 import {
-  SUGGESTIONS,
+  getModeLabels,
+  getSuggestions,
   buildAssistantActions,
   safeAssistantMarkdown,
   type AskMode,
   type AssistantProject,
   type AssistantSite,
 } from "@/components/assistant/assistant-data";
-import { useAssistant, UNAVAILABLE_TEXT } from "@/components/assistant/use-assistant";
+import { useAssistant } from "@/components/assistant/use-assistant";
+import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export type AssistantChatProps = {
@@ -36,6 +38,7 @@ export function AssistantChat({
   onOpenJobPage,
   autoFocus,
 }: AssistantChatProps) {
+  const { locale, t } = useI18n();
   const { messages, status, send, stop, retry, clear } = useAssistant({
     mode,
     projectSlug,
@@ -62,7 +65,7 @@ export function AssistantChat({
     void send(trimmed);
   };
 
-  const suggestions = SUGGESTIONS[mode];
+  const suggestions = getSuggestions(locale, mode);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -74,7 +77,7 @@ export function AssistantChat({
           onClick={onOpenJobPage}
           className="mx-4 mt-3 mb-1 flex items-center justify-between rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-xs font-medium text-primary transition-colors hover:bg-primary/20"
         >
-          <span>Compare a job with Yassir</span>
+          <span>{t("assistant.compareJob")}</span>
           <span aria-hidden>→</span>
         </button>
       )}
@@ -83,15 +86,15 @@ export function AssistantChat({
         ref={scrollRef}
         role="log"
         aria-live="polite"
-        aria-label="Conversation with Ask Yassir"
+        aria-label={t("assistant.logLabel")}
         className="min-h-0 flex-1 space-y-4 overflow-y-auto px-3 py-4 sm:px-4"
       >
         {messages.length === 0 ? (
           <div className="flex h-full flex-col justify-end gap-4">
             <div>
-              <h2 className="text-sm font-semibold tracking-tight">Ask anything about Yassir</h2>
+              <h2 className="text-sm font-semibold tracking-tight">{t("assistant.emptyTitle")}</h2>
               <p className="mt-1 text-xs text-muted-foreground">
-                Answers come from this portfolio — skills, projects, experience and more.
+                {t("assistant.emptyBody")}
               </p>
             </div>
             <div className={cn("grid gap-2", !compact && "grid-cols-1 sm:grid-cols-2")}>
@@ -114,6 +117,7 @@ export function AssistantChat({
               message={message}
               site={site}
               projects={projects}
+              locale={locale}
               streaming={loading && index === messages.length - 1}
             />
           ))
@@ -124,7 +128,7 @@ export function AssistantChat({
         <div className="mx-4 mb-2 flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
           <OctagonX className="mt-0.5 size-3.5 shrink-0" aria-hidden />
           <div className="min-w-0 flex-1">
-            <p>{UNAVAILABLE_TEXT}</p>
+            <p>{t("assistant.unavailable")}</p>
           </div>
           <button
             type="button"
@@ -132,7 +136,7 @@ export function AssistantChat({
             className="inline-flex items-center gap-1 font-medium underline underline-offset-2 hover:opacity-80"
           >
             <RefreshCw className="size-3" aria-hidden />
-            Retry
+            {t("assistant.retry")}
           </button>
         </div>
       )}
@@ -146,7 +150,7 @@ export function AssistantChat({
       >
         <div className="flex items-end gap-2">
           <label htmlFor={`ask-input-${mode}`} className="sr-only">
-            Ask anything about Yassir
+            {t("assistant.inputLabel")}
           </label>
           <textarea
             id={`ask-input-${mode}`}
@@ -161,14 +165,14 @@ export function AssistantChat({
               }
             }}
             rows={1}
-            placeholder="Ask anything about Yassir..."
+            placeholder={t("assistant.placeholder")}
             className="max-h-32 min-h-[2.5rem] flex-1 resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/60 focus:ring-1 focus:ring-primary/30"
           />
           {loading ? (
             <button
               type="button"
               onClick={stop}
-              aria-label="Stop generating"
+              aria-label={t("assistant.stop")}
               className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:text-foreground"
             >
               <OctagonX className="size-4" aria-hidden />
@@ -177,7 +181,7 @@ export function AssistantChat({
             <button
               type="submit"
               disabled={!input.trim()}
-              aria-label="Send message"
+              aria-label={t("assistant.send")}
               className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
             >
               <ArrowUp className="size-4" aria-hidden />
@@ -185,7 +189,7 @@ export function AssistantChat({
           )}
         </div>
         <div className="mt-2 flex items-center justify-between text-[10px] text-muted-foreground">
-          <p>Powered by the portfolio — Enter to send, Shift+Enter for a new line</p>
+          <p>{t("assistant.powered")}</p>
           {messages.length > 0 && (
             <button
               type="button"
@@ -193,7 +197,7 @@ export function AssistantChat({
               className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 transition-colors hover:text-foreground"
             >
               <Trash2 className="size-3" aria-hidden />
-              Clear
+              {t("assistant.clear")}
             </button>
           )}
         </div>
@@ -203,12 +207,18 @@ export function AssistantChat({
 }
 
 function ModeSwitch({ mode, onChange }: { mode: AskMode; onChange: (m: AskMode) => void }) {
+  const { locale, t } = useI18n();
+  const labels = getModeLabels(locale);
   const options: { value: AskMode; label: string; hint: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { value: "explore", label: "Explore", hint: "General questions", icon: Sparkles },
-    { value: "recruiter", label: "Recruiter", hint: "Hiring-focused", icon: BriefcaseIcon },
+    { value: "explore", label: labels.explore.label, hint: labels.explore.hint, icon: Sparkles },
+    { value: "recruiter", label: labels.recruiter.label, hint: labels.recruiter.hint, icon: BriefcaseIcon },
   ];
   return (
-    <div className="flex gap-1 border-b border-border p-2 sm:p-3" role="group" aria-label="Assistant mode">
+    <div
+      className="flex gap-1 border-b border-border p-2 sm:p-3"
+      role="group"
+      aria-label={t("assistant.modeGroup")}
+    >
       {options.map((option) => (
         <button
           key={option.value}
@@ -244,13 +254,16 @@ function MessageRow({
   message,
   site,
   projects,
+  locale,
   streaming,
 }: {
   message: { role: "user" | "assistant"; content: string };
   site: AssistantSite;
   projects: AssistantProject[];
+  locale: import("@/lib/i18n/config").Locale;
   streaming: boolean;
 }) {
+  const { t } = useI18n();
   if (message.role === "user") {
     return (
       <div className="flex justify-end">
@@ -263,7 +276,7 @@ function MessageRow({
 
   const content = safeAssistantMarkdown(message.content, site);
   const showActions = !streaming && content.trim().length > 0;
-  const actions = showActions ? buildAssistantActions(content, projects, site) : [];
+  const actions = showActions ? buildAssistantActions(content, projects, site, locale) : [];
 
   return (
     <div className="flex justify-start">
@@ -271,7 +284,7 @@ function MessageRow({
         <div className="flex items-center gap-2 px-1 pb-1">
           <Sparkles className="size-3.5 text-primary" aria-hidden />
           <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-            Ask Yassir
+            {t("assistant.name")}
           </span>
         </div>
         <div className="min-w-0 rounded-2xl rounded-bl-sm border border-border bg-popover px-3.5 py-3 text-sm leading-relaxed text-foreground/90">
@@ -280,7 +293,7 @@ function MessageRow({
           ) : (
             <div className="flex items-center gap-2 text-muted-foreground">
               <Loader2 className="size-3.5 animate-spin" aria-hidden />
-              <span>Thinking…</span>
+              <span>{t("assistant.thinking")}</span>
             </div>
           )}
         </div>

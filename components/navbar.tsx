@@ -7,13 +7,18 @@ import { usePathname } from "next/navigation";
 import { motion, useScroll, useSpring, AnimatePresence } from "framer-motion";
 import { Menu, Search, X } from "lucide-react";
 import { useSite } from "@/components/site-provider";
+import { useI18n } from "@/lib/i18n";
+import { stripLocale } from "@/lib/i18n/config";
+import { navLabelKey } from "@/lib/i18n/dictionary";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
   const { name, monogram, avatar, nav } = useSite();
-  const pathname = usePathname();
+  const { t } = useI18n();
+  const pathname = stripLocale(usePathname());
   const [open, setOpen] = React.useState(false);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.3 });
@@ -48,13 +53,13 @@ export function Navbar() {
         aria-hidden
       />
       <nav
-        aria-label="Main navigation"
+        aria-label={t("nav.main")}
         className={cn(
           "mx-auto flex h-16 max-w-6xl items-center justify-between px-4 transition-all duration-300 sm:px-6",
           scrolled ? "glass mt-2 max-w-5xl rounded-full border border-border/60 shadow-lg shadow-black/5" : "max-w-6xl"
         )}
       >
-        <Link href="/" className="group flex items-center gap-2.5" aria-label="Home">
+        <Link href="/" className="group flex items-center gap-2.5" aria-label={t("nav.homeAria")}>
           {avatar ? (
             <Image
               src={avatar}
@@ -83,7 +88,7 @@ export function Navbar() {
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              {item.label}
+              {navLabelKey(item.href) ? t(navLabelKey(item.href)!) : item.label}
             </Link>
           ))}
         </div>
@@ -96,17 +101,18 @@ export function Navbar() {
             onClick={() => document.dispatchEvent(new CustomEvent("open-palette"))}
           >
             <Search className="size-3.5" />
-            <span className="text-xs">Search projects</span>
+            <span className="text-xs">{t("nav.searchProjects")}</span>
             <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px]">
               ⌘K
             </kbd>
           </Button>
+          <LanguageSwitcher />
           <ThemeToggle />
           <Button
             variant="ghost"
             size="icon"
             className="md:hidden"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? t("nav.closeMenu") : t("nav.openMenu")}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
@@ -124,7 +130,7 @@ export function Navbar() {
             transition={{ duration: 0.18 }}
             className="mx-4 mt-2 overflow-hidden rounded-2xl border border-border bg-popover/95 p-2 shadow-xl backdrop-blur-xl md:hidden"
           >
-            {[...nav, { label: "Home", href: "/" }]
+            {[...nav, { label: t("nav.home"), href: "/" }]
               .sort((a) => (a.href === "/" ? -1 : 0))
               .map((item) => (
                 <Link
@@ -138,7 +144,7 @@ export function Navbar() {
                       : "text-muted-foreground hover:bg-accent hover:text-foreground"
                   )}
                 >
-                  {item.label}
+                  {navLabelKey(item.href) ? t(navLabelKey(item.href)!) : item.label}
                 </Link>
               ))}
           </motion.div>

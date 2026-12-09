@@ -2,9 +2,11 @@
 
 import * as React from "react";
 import { Eye } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 import { formatNumber } from "@/lib/utils";
 
 export function ViewCounter({ slug }: { slug: string }) {
+  const { t } = useI18n();
   const [views, setViews] = React.useState<number | null>(null);
 
   React.useEffect(() => {
@@ -21,10 +23,10 @@ export function ViewCounter({ slug }: { slug: string }) {
   return (
     <span
       className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
-      title="Page views"
+      title={t("views.title")}
     >
       <Eye className="size-3.5" />
-      {views === null ? "–" : formatNumber(views)} views
+      {views === null ? "–" : t("views.count", { count: formatNumber(views) })}
     </span>
   );
 }

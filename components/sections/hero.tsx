@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowDown, FileText, Mail } from "lucide-react";
 import { getPublicSite } from "@/lib/config";
+import { getTranslator } from "@/lib/i18n/server";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import type { GitHubUser } from "@/lib/types";
 import { formatNumber } from "@/lib/utils";
@@ -10,8 +11,9 @@ import { Terminal } from "@/components/terminal";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
-export function Hero({ user }: { user: GitHubUser }) {
-  const site = getPublicSite();
+export async function Hero({ user }: { user: GitHubUser }) {
+  const { locale, t } = await getTranslator();
+  const site = getPublicSite(locale);
   const avatarSrc = site.avatar;
   const linkedinHref = site.linkedin ?? `https://www.linkedin.com/in/${site.githubUsername}`;
   return (
@@ -61,7 +63,7 @@ export function Hero({ user }: { user: GitHubUser }) {
                 <Button asChild variant="gradient" size="lg">
                   <Link href={site.resumeUrl} target="_blank" rel="noopener noreferrer">
                     <FileText />
-                    Download résumé
+                    {t("hero.downloadCv")}
                   </Link>
                 </Button>
               )}
@@ -89,21 +91,21 @@ export function Hero({ user }: { user: GitHubUser }) {
           <Reveal delay={0.4}>
             <dl className="mt-12 flex max-w-md items-center justify-between gap-4 border-t border-border pt-6">
               <div>
-                <dt className="text-xs uppercase tracking-wider text-muted-foreground">Commits</dt>
+                <dt className="text-xs uppercase tracking-wider text-muted-foreground">{t("hero.commits")}</dt>
                 <dd className="mt-1 font-mono text-2xl font-semibold tabular-nums">
                   {formatNumber(user.totalCommits)}
                 </dd>
               </div>
               <div className="h-10 w-px bg-border" />
               <div>
-                <dt className="text-xs uppercase tracking-wider text-muted-foreground">Repos</dt>
+                <dt className="text-xs uppercase tracking-wider text-muted-foreground">{t("hero.repos")}</dt>
                 <dd className="mt-1 font-mono text-2xl font-semibold tabular-nums">
                   {user.publicRepos}
                 </dd>
               </div>
               <div className="h-10 w-px bg-border" />
               <div>
-                <dt className="text-xs uppercase tracking-wider text-muted-foreground">Followers</dt>
+                <dt className="text-xs uppercase tracking-wider text-muted-foreground">{t("hero.followers")}</dt>
                 <dd className="mt-1 font-mono text-2xl font-semibold tabular-nums">
                   {formatNumber(user.followers)}
                 </dd>
@@ -119,7 +121,7 @@ export function Hero({ user }: { user: GitHubUser }) {
             <div className="rounded-full bg-gradient-to-br from-primary via-primary to-highlight p-[3px] shadow-2xl shadow-primary/15">
               <Image
                 src={avatarSrc}
-                alt={`${site.name} profile picture`}
+                alt={`${t("hero.avatarAlt", { name: site.name })}`}
                 width={160}
                 height={160}
                 priority
@@ -147,7 +149,7 @@ export function Hero({ user }: { user: GitHubUser }) {
 
       <a
         href="#about"
-        aria-label="Scroll to about section"
+        aria-label={t("hero.scrollAbout")}
         className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 animate-float text-muted-foreground transition-colors hover:text-foreground sm:block"
       >
         <ArrowDown className="size-5" />

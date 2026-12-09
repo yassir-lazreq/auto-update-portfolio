@@ -1,5 +1,6 @@
 import { getUser } from "@/lib/sync";
 import { getCachedVisibleProjects, getFeaturedProjects } from "@/lib/projects";
+import { getTranslator } from "@/lib/i18n/server";
 import { Hero } from "@/components/sections/hero";
 import { About } from "@/components/sections/about";
 import { Skills } from "@/components/sections/skills";
@@ -10,6 +11,7 @@ import { Contact } from "@/components/sections/contact";
 export const revalidate = 3600;
 
 export default async function Home() {
+  const { t } = await getTranslator();
   const [user, featured, visible] = await Promise.all([
     getUser(),
     getFeaturedProjects(),
@@ -26,7 +28,7 @@ export default async function Home() {
       <Education />
       <Contact />
       <span className="sr-only">
-        {visible.length} projects available on GitHub
+        {t("home.projectCount", { count: visible.length })}
       </span>
     </>
   );

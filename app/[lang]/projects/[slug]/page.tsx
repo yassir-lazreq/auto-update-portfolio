@@ -17,6 +17,9 @@ import {
 } from "lucide-react";
 import { GithubIcon } from "@/components/icons";
 import { getProfile, siteUrl } from "@/lib/config";
+import { normalizeLocale } from "@/lib/i18n/config";
+import { createTranslator } from "@/lib/i18n/dictionary";
+import { getTranslator } from "@/lib/i18n/server";
 import { languageColor, type RawRepo } from "@/lib/github";
 import {
   getCommitActivity,
@@ -50,13 +53,18 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ lang: string; slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
+  const { slug, lang } = await params;
+  const locale = normalizeLocale(lang);
+  const t = createTranslator(locale);
   const project = await getProjectBySlug(slug);
-  if (!project) return { title: "Project not found" };
-  const siteName = getProfile().name;
-  const description = stripMarkdown(project.description ?? "Open-source project by " + siteName, 160);
+  if (!project) return { title: t("detail.notFound") };
+  const siteName = getProfile(locale).name;
+  const description = stripMarkdown(
+    project.description ?? t("detail.openSourceBy", { name: siteName }),
+    160
+  );
   const pageUrl = `${siteUrl}/projects/${project.slug}`;
   return {
     title: project.name,
@@ -96,6 +104,7 @@ function Stat({ icon: Icon, label, value }: { icon: typeof Star; label: string; 
 
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const { locale, t } = await getTranslator();
   const project = await getProjectBySlug(slug);
   if (!project || !project.isVisible) notFound();
 
@@ -167,8 +176,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
-      { "@type": "ListItem", position: 2, name: "Projects", item: `${siteUrl}/projects` },
+      { "@type": "ListItem", position: 1, name: t("nav.home"), item: siteUrl },
+      { "@type": "ListItem", position: 2, name: t("nav.projects"), item: `${siteUrl}/projects` },
       { "@type": "ListItem", position: 3, name: project.name, item: pageUrl },
     ],
   };
@@ -176,7 +185,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     "@context": "https://schema.org",
     "@type": "SoftwareSourceCode",
     name: project.name,
-    description: stripMarkdown(project.description ?? "", 300) || `Open-source project by ${getProfile().name}`,
+    description: stripMarkdown(project.description ?? "", 300) || t("detail.openSourceBy", { name: getProfile(locale).name }),
     url: pageUrl,
     codeRepository: project.url,
     programmingLanguage: primaryLanguage,
@@ -207,7 +216,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="size-4" />
-            All projects
+            {t("detail.allProjects")}
           </Link>
         </Reveal>
 
@@ -251,21 +260,21 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <Reveal delay={0.05}>
               <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{project.name}</h1>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-                {project.description ?? "No description provided."}
+                {project.description ?? t("card.noDescription")}
               </p>
 
               <div className="mt-6 flex flex-wrap gap-3">
                 <Button asChild variant="gradient">
                   <a href={project.url} target="_blank" rel="noopener noreferrer">
                     <GithubIcon />
-                    View on GitHub
+                    {t("detail.viewGithub")}
                   </a>
                 </Button>
                 {demoUrl && (
                   <Button asChild variant="outline">
                     <a href={demoUrl} target="_blank" rel="noopener noreferrer">
                       <ExternalLink />
-                      Live demo
+                      {t("detail.liveDemo")}
                     </a>
                   </Button>
                 )}
@@ -274,22 +283,22 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
             <Reveal delay={0.1}>
               <Card className="grid grid-cols-2 gap-x-6 gap-y-5 p-6 sm:grid-cols-3">
-                <Stat icon={Star} label="Stars" value={formatNumber(project.stars)} />
-                <Stat icon={GitFork} label="Forks" value={formatNumber(project.forks)} />
-                <Stat icon={Users} label="Watchers" value={formatNumber(project.watchers)} />
+                <Stat icon={Star} label={t("card.stars")} value={formatNumber(project.stars)} />
+                <Stat icon={GitFork} label={t("card.forks")} value={formatNumber(project.forks)} />
+                <Stat icon={Users} label={t("detail.watchers")} value={formatNumber(project.watchers)} />
                 <Stat
                   icon={GitCommitHorizontal}
-                  label="Commits"
+                  label={t("detail.commits")}
                   value={formatNumber(project.commitCount)}
                 />
                 <Stat
                   icon={Package}
-                  label="Releases"
+                  label={t("detail.releases")}
                   value={project.hasReleases ? String(project.releasesCount) : "—"}
                 />
                 <Stat
                   icon={Calendar}
-                  label="Updated"
+                  label={t("detail.updated")}
                   value={timeAgo(project.pushedAt ?? project.updatedAt)}
                 />
               </Card>
@@ -299,7 +308,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               <div className="flex items-center gap-4">
                 <ViewCounter slug={project.slug} />
                 <span className="text-xs text-muted-foreground">
-                  Created {formatDate(project.createdAt)}
+                  {t("detail.created", { date: formatDate(project.createdAt) })}
                 </span>
               </div>
             </Reveal>
@@ -311,7 +320,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <Card className="relative overflow-hidden border-primary/30 bg-gradient-to-br from-primary/10 via-transparent to-transparent p-6">
               <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-primary">
                 <BookOpen className="size-3.5" />
-                Summary
+                {t("detail.summary")}
               </p>
               <p className="mt-3 text-sm leading-relaxed text-foreground/90 sm:text-base">
                 {aiSummary}
@@ -324,21 +333,21 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <Reveal className="min-w-0">
             <Card className="p-6 sm:p-8">
               <div className="mb-5 flex items-center justify-between">
-                <h2 className="text-lg font-semibold tracking-tight">README</h2>
+                <h2 className="text-lg font-semibold tracking-tight">{t("detail.readme")}</h2>
                 <a
                   href={`${project.url}/blob/${project.defaultBranch}/README.md`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-xs font-medium text-primary hover:underline"
                 >
-                  View on GitHub ↗
+                  {t("detail.viewOnGithub")}
                 </a>
               </div>
               {readme ? (
                 <MarkdownViewer content={readme} />
               ) : (
                 <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-                  This repository doesn&apos;t have a README yet.
+                  {t("detail.noReadme")}
                 </p>
               )}
             </Card>
@@ -347,7 +356,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <div className="space-y-6">
             <Reveal delay={0.05}>
               <Card className="p-6">
-                <h2 className="mb-4 text-sm font-semibold tracking-tight">Commit activity</h2>
+                <h2 className="mb-4 text-sm font-semibold tracking-tight">{t("detail.commitActivity")}</h2>
                 <CommitChart weeks={commitActivity} repo={project.name} />
               </Card>
             </Reveal>
@@ -358,7 +367,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
             <Reveal delay={0.1}>
               <Card className="p-6">
-                <h2 className="mb-4 text-sm font-semibold tracking-tight">Languages</h2>
+                <h2 className="mb-4 text-sm font-semibold tracking-tight">{t("detail.languages")}</h2>
                 <LanguageBars languages={languageShares} />
               </Card>
             </Reveal>
@@ -368,7 +377,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 <Card className="p-6">
                   <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold tracking-tight">
                     <Package className="size-4 text-primary" />
-                    Latest release
+                    {t("detail.latestRelease")}
                   </h2>
                   <a
                     href={latestRelease.url}
@@ -380,7 +389,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                       {latestRelease.name}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {latestRelease.publishedAt ? formatDate(latestRelease.publishedAt) : "recently"}
+                      {latestRelease.publishedAt ? formatDate(latestRelease.publishedAt) : t("detail.recently")}
                     </p>
                     {latestRelease.body && (
                       <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
@@ -396,7 +405,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               <Reveal delay={0.2}>
                 <Card className="p-6">
                   <h2 className="mb-4 text-sm font-semibold tracking-tight">
-                    Top contributors
+                    {t("detail.topContributors")}
                   </h2>
                   <ul className="space-y-3">
                     {contributors.map((contributor) => (
@@ -418,7 +427,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                             {contributor.login}
                           </span>
                           <span className="text-xs text-muted-foreground">
-                            {contributor.contributions} commits
+                            {t("detail.commitCount", { count: contributor.contributions })}
                           </span>
                         </a>
                       </li>
@@ -438,7 +447,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 className="mb-8 flex items-center gap-2 text-lg font-semibold tracking-tight"
               >
                 <Globe className="size-4 text-primary" aria-hidden />
-                Related projects
+                {t("detail.related")}
               </h2>
             </Reveal>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

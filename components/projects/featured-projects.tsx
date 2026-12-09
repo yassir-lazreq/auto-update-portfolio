@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { Project } from "@/lib/types";
+import { getTranslator } from "@/lib/i18n/server";
 import { Stagger, StaggerItem } from "@/components/motion";
 import { ProjectCard } from "@/components/projects/project-card";
 
-export function FeaturedProjects({ projects }: { projects: Project[] }) {
+export async function FeaturedProjects({ projects }: { projects: Project[] }) {
   if (projects.length === 0) return null;
+  const { t } = await getTranslator();
   return (
     <section id="projects" className="relative scroll-mt-24 py-24">
       <div
@@ -17,21 +19,20 @@ export function FeaturedProjects({ projects }: { projects: Project[] }) {
           <div>
             <span className="inline-flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.2em] text-primary">
               <span className="h-px w-6 bg-primary/50" />
-              Featured projects
+              {t("featured.eyebrow")}
             </span>
             <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-              What I&apos;ve been building
+              {t("featured.title")}
             </h2>
             <p className="mt-3 max-w-2xl text-sm text-muted-foreground sm:text-base">
-              Selected automatically from my GitHub — scored by documentation, activity, stars and
-              more. No manual curation needed.
+              {t("featured.description")}
             </p>
           </div>
           <Link
             href="/projects"
             className="group inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80"
           >
-            View all projects
+            {t("featured.viewAll")}
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
           </Link>
         </div>

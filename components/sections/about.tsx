@@ -2,36 +2,38 @@ import Image from "next/image";
 import Link from "next/link";
 import { Briefcase, Code2, GitBranch, Mail, MapPin, Rocket, Star } from "lucide-react";
 import { getProfile, getPublicSite } from "@/lib/config";
+import { getTranslator } from "@/lib/i18n/server";
 import type { GitHubUser } from "@/lib/types";
 import { formatNumber } from "@/lib/utils";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { SectionHeading } from "@/components/section-heading";
 import { Card } from "@/components/ui/card";
 
-export function About({ user }: { user: GitHubUser }) {
-  const site = getPublicSite();
-  const profile = getProfile();
+export async function About({ user }: { user: GitHubUser }) {
+  const { locale, t } = await getTranslator();
+  const site = getPublicSite(locale);
+  const profile = getProfile(locale);
   const avatarSrc = site.avatar;
   const facts = [
-    { icon: MapPin, label: "Based in", value: site.location },
-    { icon: Briefcase, label: "Current role", value: site.title },
-    { icon: Mail, label: "Email", value: site.email, href: `mailto:${site.email}` },
-    { icon: Rocket, label: "Focus", value: "Web apps · Developer tools" },
+    { icon: MapPin, label: t("about.basedIn"), value: site.location },
+    { icon: Briefcase, label: t("about.currentRole"), value: site.title },
+    { icon: Mail, label: t("about.email"), value: site.email, href: `mailto:${site.email}` },
+    { icon: Rocket, label: t("about.focus"), value: t("about.focusValue") },
   ];
   const stats = [
-    { label: "GitHub stars", value: formatNumber(user.totalStars), icon: Star },
-    { label: "Followers", value: formatNumber(user.followers), icon: Code2 },
-    { label: "Repositories", value: String(user.publicRepos), icon: GitBranch },
-    { label: "Commits", value: formatNumber(user.totalCommits), icon: Code2 },
+    { label: t("about.stars"), value: formatNumber(user.totalStars), icon: Star },
+    { label: t("about.followers"), value: formatNumber(user.followers), icon: Code2 },
+    { label: t("about.repos"), value: String(user.publicRepos), icon: GitBranch },
+    { label: t("about.commits"), value: formatNumber(user.totalCommits), icon: Code2 },
   ];
 
   return (
     <section id="about" className="relative scroll-mt-24 py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading
-          eyebrow="About"
-          title="Engineer by day, builder by night"
-          description="A short introduction to who I am and how I work."
+          eyebrow={t("about.eyebrow")}
+          title={t("about.title")}
+          description={t("about.description")}
         />
 
         <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
@@ -79,7 +81,7 @@ export function About({ user }: { user: GitHubUser }) {
                   <div className="absolute -inset-1 rounded-full bg-gradient-to-br from-primary via-primary to-highlight opacity-80 blur-[2px]" />
                   <Image
                     src={avatarSrc}
-                    alt={`${site.name} avatar`}
+                    alt={t("about.avatarAlt", { name: site.name })}
                     width={72}
                     height={72}
                     className="relative size-[72px] rounded-full border-2 border-background object-cover"
@@ -94,7 +96,7 @@ export function About({ user }: { user: GitHubUser }) {
                     rel="noopener noreferrer"
                     className="mt-1 inline-block text-xs font-medium text-primary hover:underline"
                   >
-                    View GitHub profile →
+                    {t("about.githubProfile")} →
                   </Link>
                 </div>
               </Card>

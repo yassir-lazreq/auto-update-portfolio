@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 import { getContact, getProfile, getResume, getSEO, getSocials } from "@/lib/config";
 import { getCachedVisibleProjects } from "@/lib/projects";
+import { getTranslator } from "@/lib/i18n/server";
 import { AskPage } from "@/components/assistant/ask-page";
 import type { AskMode, AssistantProject, AssistantSite } from "@/components/assistant/assistant-data";
 
 export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const profile = getProfile();
+  const { locale, t } = await getTranslator();
+  const profile = getProfile(locale);
   const seo = getSEO();
-  const description = `Ask Yassir — an AI assistant that answers questions about ${profile.name}'s skills, projects, experience, education and contact, grounded in the real portfolio data.`;
+  const description = t("assistant.metaDescription", { name: profile.name });
   return {
-    title: "AI assistant",
+    title: t("assistant.metaTitle"),
     description,
     alternates: { canonical: "/ask" },
     openGraph: { type: "website", url: "/ask", description },
@@ -22,7 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AskRoute() {
   const initialMode: AskMode = "explore";
 
-  const profile = getProfile();
+  const { locale } = await getTranslator();
+  const profile = getProfile(locale);
   const contact = getContact();
   const socials = getSocials();
   const resume = getResume();

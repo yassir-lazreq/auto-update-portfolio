@@ -3,6 +3,7 @@ import { Reveal } from "@/components/motion";
 
 export function Timeline({
   items,
+  currentLabel = "Current",
 }: {
   items: {
     title: string;
@@ -14,6 +15,7 @@ export function Timeline({
     current?: boolean;
     href?: string;
   }[];
+  currentLabel?: string;
 }) {
   return (
     <ol className="relative border-s border-border ps-8">
@@ -33,7 +35,7 @@ export function Timeline({
               <h3 className="text-base font-semibold sm:text-lg">{item.title}</h3>
               {item.current && (
                 <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium text-primary">
-                  Current
+                  {currentLabel}
                 </span>
               )}
               {item.href && (

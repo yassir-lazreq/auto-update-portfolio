@@ -1,9 +1,11 @@
 import { skillCategories } from "@/content/skills";
+import { getTranslator } from "@/lib/i18n/server";
 import { Reveal } from "@/components/motion";
 import { SectionHeading } from "@/components/section-heading";
 import { Card } from "@/components/ui/card";
 
-export function Skills() {
+export async function Skills() {
+  const { locale, t } = await getTranslator();
   return (
     <section id="skills" className="relative scroll-mt-24 py-24">
       <div
@@ -12,9 +14,9 @@ export function Skills() {
       />
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading
-          eyebrow="Skills"
-          title="My toolkit"
-          description="Technologies I use daily to design, build and ship production software."
+          eyebrow={t("skills.eyebrow")}
+          title={t("skills.title")}
+          description={t("skills.description")}
         />
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -22,7 +24,7 @@ export function Skills() {
             <Reveal key={category.title} delay={categoryIndex * 0.06}>
               <Card className="group h-full p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10">
                 <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-                  {category.title}
+                  {locale === "en" ? (category.titleEn ?? category.title) : category.title}
                 </h3>
                 <ul className="mt-5 flex flex-wrap gap-2">
                   {category.skills.map((skill) => (
