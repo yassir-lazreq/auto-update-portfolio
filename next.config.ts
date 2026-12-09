@@ -42,7 +42,12 @@ const nextConfig: NextConfig = {
   // reads, so bundle both config dirs into every function — otherwise Vercel
   // falls back to `private.example/` at runtime.
   outputFileTracingIncludes: {
-    "/*": ["./private/**/*", "./private.example/**/*"],
+    "/*": [
+      "./private/**/*",
+      "./private.example/**/*",
+      "./data/**/*",
+      "./data/.cache/**/*",
+    ],
   },
   images: {
     remotePatterns: [

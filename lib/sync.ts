@@ -60,6 +60,28 @@ function snapshotKey(repo: string) {
   return `snapshot-${repo.replace(/[^a-zA-Z0-9_-]/g, "_")}`;
 }
 
+/**
+ * REST mode cannot cheaply know commit counts / README presence / releases.
+ * When a stale GraphQL list exists, carry those fields over by repository name
+ * so a token failure or GraphQL outage doesn't zero the profile aggregates.
+ */
+function mergeRepoMetadata(fresh: RawRepo[], stale: RawRepo[] | null): RawRepo[] {
+  if (!stale?.length) return fresh;
+  const byName = new Map(stale.map((repo) => [repo.name, repo]));
+  return fresh.map((repo) => {
+    const old = byName.get(repo.name);
+    if (!old) return repo;
+    return {
+      ...repo,
+      commitCount: repo.commitCount || old.commitCount,
+      hasReadme: repo.hasReadme || old.hasReadme,
+      releasesCount: repo.releasesCount || old.releasesCount,
+      watchers: repo.watchers || old.watchers,
+      openIssues: repo.openIssues || old.openIssues,
+    };
+  });
+}
+
 /* ─────────────────────────────────────────────────────────────
  * Repository list — file-cached, ETag-validated in REST mode
  * ───────────────────────────────────────────────────────────── */
@@ -85,7 +107,19 @@ export async function getRepoList(): Promise<{ repos: RawRepo[]; cached: boolean
       return { repos, cached: false };
     } catch (error) {
       if (stale) return { repos: stale, cached: true };
-      throw error;
+      // The token may be expired/revoked or GraphQL unavailable. Public REST
+      // still yields stars, forks and repo metadata — better than empty stats.
+      try {
+        const { repos, etag } = await fetchReposREST();
+        const merged = mergeRepoMetadata(repos, stale);
+        if (merged.length > 0) {
+          fileCacheSet(key, merged, LIST_TTL_MS);
+          if (etag) fileCacheSet(metaKey, { etag }, LIST_TTL_MS);
+        }
+        return { repos: merged, cached: false };
+      } catch {
+        throw error;
+      }
     }
   }
 
@@ -97,9 +131,10 @@ export async function getRepoList(): Promise<{ repos: RawRepo[]; cached: boolean
       return { repos: cached, cached: true };
     }
     if (repos.length > 0) {
-      fileCacheSet(key, repos, LIST_TTL_MS);
+      const merged = mergeRepoMetadata(repos, stale);
+      fileCacheSet(key, merged, LIST_TTL_MS);
       if (etag) fileCacheSet(metaKey, { etag }, LIST_TTL_MS);
-      return { repos, cached: false };
+      return { repos: merged, cached: false };
     }
     return stale ? { repos: stale, cached: true } : { repos: [], cached: false };
   } catch {
@@ -247,6 +282,26 @@ export const getUser = unstable_cache(
       ]);
 
       const owned = repos.filter((r) => !r.isFork);
+      // GitHub can expose the profile while the repository list fails (bad
+      // token, rate limit). Never replace known aggregates with zeros — keep
+      // the last stale values instead so ISR revalidation can't blank the UI.
+      const staleUser = fileCacheGetStale<GitHubUser>(key);
+      const totals =
+        repos.length > 0
+          ? {
+              totalStars: owned.reduce((sum, r) => sum + r.stars, 0),
+              totalForks: owned.reduce((sum, r) => sum + r.forks, 0),
+              totalCommits: owned.reduce((sum, r) => sum + r.commitCount, 0),
+            }
+          : staleUser
+            ? {
+                totalStars: staleUser.totalStars,
+                totalForks: staleUser.totalForks,
+                totalCommits: staleUser.totalCommits,
+              }
+            : { totalStars: 0, totalForks: 0, totalCommits: 0 };
+      const totalCommits =
+        totals.totalCommits > 0 ? totals.totalCommits : (staleUser?.totalCommits ?? 0);
       const user: GitHubUser = {
         login: profile.login,
         name: profile.name ?? profile.login,
@@ -259,13 +314,13 @@ export const getUser = unstable_cache(
         publicRepos: profile.public_repos,
         followers: profile.followers,
         following: profile.following,
-        totalStars: owned.reduce((sum, r) => sum + r.stars, 0),
-        totalForks: owned.reduce((sum, r) => sum + r.forks, 0),
-        totalCommits: owned.reduce((sum, r) => sum + r.commitCount, 0),
+        totalStars: totals.totalStars,
+        totalForks: totals.totalForks,
+        totalCommits,
         createdAt: profile.created_at,
         url: profile.html_url,
       };
-      fileCacheSet(key, user);
+      if (repos.length > 0 || staleUser) fileCacheSet(key, user);
       return user;
     } catch (error) {
       console.warn(
