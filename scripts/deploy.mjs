@@ -17,8 +17,9 @@
  *   npm run deploy -- --target preview   # create a preview deployment
  *
  * Env vars for the build come from the project settings in the dashboard
- * (they persist across deployments). The token is read from VERCEL_TOKEN
- * only and is never printed or written to disk.
+ * (they persist across deployments). The token is read from `VERCEL_TOKEN`
+ * (process environment or the git-ignored `.env.local`) and is never printed
+ * or written by this script.
  */
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
@@ -27,6 +28,29 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const API = "https://api.vercel.com";
+
+/**
+ * Load `.env.local` / `.env` so VERCEL_TOKEN can be stored once instead of
+ * being re-exported in every terminal. Real process env always wins.
+ */
+for (const file of [".env.local", ".env"]) {
+  const envPath = path.join(root, file);
+  if (!existsSync(envPath)) continue;
+  for (const line of readFileSync(envPath, "utf-8").split(/\r?\n/)) {
+    const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+    if (!match) continue;
+    const [, key, raw] = match;
+    if (process.env[key] !== undefined) continue;
+    let value = raw.trim();
+    if (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
+    ) {
+      value = value.slice(1, -1);
+    }
+    process.env[key] = value;
+  }
+}
 
 /**
  * Files/folders that must not be uploaded. private/ is deliberately NOT here
