@@ -317,6 +317,8 @@ export const en = {
   "palette.copyEmail": "Copy email address",
   "palette.themeLight": "Switch to light mode",
   "palette.themeDark": "Switch to dark mode",
+  "palette.switchToEnglish": "Switch to English",
+  "palette.switchToFrench": "Switch to French",
   "palette.noResults": "No results for “{query}”",
   "palette.noDescription": "No description",
   "palette.results": "Results",

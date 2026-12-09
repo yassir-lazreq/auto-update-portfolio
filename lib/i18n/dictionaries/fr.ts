@@ -319,6 +319,8 @@ export const fr: Dictionary = {
   "palette.copyEmail": "Copier l’adresse e-mail",
   "palette.themeLight": "Passer en mode clair",
   "palette.themeDark": "Passer en mode sombre",
+  "palette.switchToEnglish": "Passer en anglais",
+  "palette.switchToFrench": "Passer en français",
   "palette.noResults": "Aucun résultat pour « {query} »",
   "palette.noDescription": "Aucune description",
   "palette.results": "Résultats",

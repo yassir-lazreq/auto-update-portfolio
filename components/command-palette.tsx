@@ -1,12 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
   ArrowRight,
   Copy,
   Home,
+  Languages,
   Layers,
   Mail,
   Moon,
@@ -46,8 +47,9 @@ export function CommandPalette({ projects }: { projects: PaletteProject[] }) {
   const [query, setQuery] = React.useState("");
   const [active, setActive] = React.useState(0);
   const router = useRouter();
+  const pathname = usePathname();
   const { setTheme, resolvedTheme } = useTheme();
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const { githubUsername, email } = useSite();
   const inputRef = React.useRef<HTMLInputElement>(null);
 
@@ -125,10 +127,20 @@ export function CommandPalette({ projects }: { projects: PaletteProject[] }) {
         run: () => setTheme(resolvedTheme === "dark" ? "light" : "dark"),
         icon: resolvedTheme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />,
       },
+      {
+        kind: "action",
+        label:
+          locale === "fr" ? t("palette.switchToEnglish") : t("palette.switchToFrench"),
+        run: () =>
+          router.push(
+            `/${locale === "fr" ? "en" : "fr"}${pathname === "/" ? "" : pathname}${window.location.hash}`
+          ),
+        icon: <Languages className="size-4" />,
+      },
     ];
 
     return [...projectsList, ...links];
-  }, [q, projects, resolvedTheme, setTheme, email, githubUsername, t]);
+  }, [q, projects, resolvedTheme, setTheme, email, githubUsername, t, locale, pathname, router]);
 
   const safeActive = Math.min(active, Math.max(items.length - 1, 0));
 
