@@ -22,6 +22,7 @@
  *   node showcase/run.mjs --dry-run          # no writes
  */
 import { existsSync } from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { loadEnv, githubToken, githubUsername, ROOT } from "./lib/env.mjs";
 import { listPublicRepos, latestCommitSha, getReadme, getRepoTree, rawFile } from "./lib/github.mjs";
@@ -78,6 +79,9 @@ function parseArgs(argv) {
 /* ── helpers ─────────────────────────────────────────────────────────── */
 
 const nowIso = () => new Date().toISOString();
+
+/** Short content hash so an improved capture gets a new, cache-safe URL. */
+const contentHash = (buffer) => createHash("sha256").update(buffer).digest("hex").slice(0, 6);
 
 function assetFileExists(url) {
   if (!url || !url.startsWith("/showcase/")) return true;
@@ -165,7 +169,7 @@ async function tryLiveScreenshot({ repo, readmeText, options, storage, log }) {
       continue;
     }
 
-    const key = assetKey(repo.name, repo.headSha, "png");
+    const key = assetKey(repo.name, repo.headSha, "png", contentHash(capture.buffer));
     const stored = await storage.put(key, capture.buffer);
     log(`  screenshot ok: ${candidate.url}`);
     return {
@@ -207,7 +211,7 @@ async function tryReadmeImage({ repo, readme, storage, log }) {
         continue;
       }
       const extension = extensionFor(info.format);
-      const key = assetKey(repo.name, repo.headSha, extension);
+      const key = assetKey(repo.name, repo.headSha, extension, contentHash(buffer));
       const stored = await storage.put(key, buffer);
       log(`  readme image ok: ${info.width}x${info.height} ${contentType}`);
       return {

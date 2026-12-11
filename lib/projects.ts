@@ -6,7 +6,7 @@ import { getProjectOverrides, revalidateSeconds } from "@/lib/config";
 import { getOgImage, hasToken, type RawRepo } from "@/lib/github";
 import { getRawRepos } from "@/lib/sync";
 import { matchesIgnorePattern, scoreRepository } from "@/lib/scoring";
-import { getShowcaseEntry, toProjectShowcase } from "@/lib/showcase";
+import { getShowcaseEntry, getShowcaseManifest, toProjectShowcase } from "@/lib/showcase";
 import type { Overrides, Project } from "@/lib/types";
 import { slugify } from "@/lib/utils";
 
@@ -211,6 +211,8 @@ export async function resolveCover(project: Project): Promise<string | null> {
 
 export const getCachedVisibleProjects = unstable_cache(
   async () => getVisibleProjects(),
-  ["visible-projects"],
-  { revalidate: revalidateSeconds, tags: ["github"] }
+  // The manifest version is part of the cache key: a refreshed showcase must
+  // never be hidden behind a cached project list with stale cover URLs.
+  ["visible-projects", getShowcaseManifest()?.generated_at ?? "no-showcase"],
+  { revalidate: revalidateSeconds, tags: ["github", "showcase"] }
 );

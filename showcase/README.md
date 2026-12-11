@@ -42,10 +42,17 @@ npm run showcase:dry             # print planned work, write nothing
 ## Output
 
 - `data/showcase/manifest.json` — the contract read by the Next.js app.
-- `public/showcase/<repo>-<commit>.png` — captured/mirrored assets.
+- `public/showcase/<repo>-<commit>-<hash>.png` — captured/mirrored assets.
 
 Both are committed, so every visual on the site is diffable and traceable to a
-commit. Assets are content-addressed and pruned when no longer referenced.
+commit. Keys are content-addressed (commit + content hash), so an improved
+capture always gets a new URL instead of being served stale from cache.
+Assets are pruned when no longer referenced.
+
+Screenshots are taken at **1280×720** — the same 16:9 ratio as the cards, so the
+grid shows the composition exactly as captured. Before capture the page is
+scrolled once to trigger lazy content, webfonts are awaited, and in-flight
+images get a bounded chance to finish.
 
 ## Fingerprinting
 

@@ -52,7 +52,7 @@ export async function closeBrowser() {
 /**
  * @returns {Promise<{ok: boolean, reason?: string, buffer?: Buffer, meta?: object}>}
  */
-export async function captureUrl(url, { width = 1280, height = 800, timeoutMs = 35_000 } = {}) {
+export async function captureUrl(url, { width = 1280, height = 720, timeoutMs = 35_000 } = {}) {
   const browser = await getBrowser();
   const context = await browser.newContext({
     viewport: { width, height },
@@ -75,11 +75,37 @@ export async function captureUrl(url, { width = 1280, height = 800, timeoutMs = 
       return { ok: false, reason: `http_${response.status()}` };
     }
 
-    // Give client-rendered apps a moment, but never block forever on networkidle.
+    // Wait for webfonts so text is not captured mid-swap.
+    await page.evaluate(() => document.fonts?.ready).catch(() => {});
+
+    // Walk the page once so lazy-loaded images and reveal-on-scroll sections
+    // actually render, then return to the top for a stable composition.
+    await page
+      .evaluate(async () => {
+        const step = Math.round(window.innerHeight * 0.9);
+        const limit = Math.min(document.documentElement.scrollHeight, step * 6);
+        for (let y = 0; y < limit; y += step) {
+          window.scrollTo(0, y);
+          await new Promise((resolve) => setTimeout(resolve, 220));
+        }
+        window.scrollTo(0, 0);
+        await new Promise((resolve) => setTimeout(resolve, 250));
+      })
+      .catch(() => {});
+
+    // Give in-flight images a bounded chance to finish.
+    await page
+      .waitForFunction(
+        () => Array.from(document.images).every((img) => img.complete || img.loading === "lazy"),
+        { timeout: 4_000 }
+      )
+      .catch(() => {});
+
     await page.waitForLoadState("networkidle", { timeout: 6_000 }).catch(() => {});
-    await page.waitForTimeout(1_200);
+    await page.waitForTimeout(900);
 
     const meta = await page.evaluate(() => {
+      window.scrollTo(0, 0);
       const body = document.body;
       const text = (body?.innerText || "").replace(/\s+/g, " ").trim();
       const elements = body ? body.querySelectorAll("*").length : 0;

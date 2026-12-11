@@ -20,10 +20,11 @@ export function slugifyRepo(name) {
     .slice(0, 60);
 }
 
-export function assetKey(repoName, commitSha, extension) {
+export function assetKey(repoName, commitSha, extension, contentHash = null) {
   const slug = slugifyRepo(repoName);
   const sha = commitSha ? commitSha.slice(0, 8) : Date.now().toString(36);
-  return `${slug}-${sha}.${extension}`;
+  const suffix = contentHash ? `-${contentHash.slice(0, 6)}` : "";
+  return `${slug}-${sha}${suffix}.${extension}`;
 }
 
 export class LocalStorage {

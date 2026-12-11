@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-11T15:41:45.256Z",
+  "generated_at": "2026-12-11T15:57:20.082Z",
   "username": "yassir-lazreq",
   "repos": [
     {
@@ -239,19 +239,19 @@
       "pushed_at": "2026-12-04T14:18:13Z",
       "demo_url": "https://yassir-lazreq.github.io/Portfolio1/",
       "demo_source": "homepage",
-      "generated_at": "2026-12-11T15:28:17.263Z",
+      "generated_at": "2026-12-11T15:57:02.837Z",
       "assets": [
         {
           "type": "primary",
           "method": "live_screenshot",
-          "url": "/showcase/portfolio1-43f0c8cb.png",
+          "url": "/showcase/portfolio1-43f0c8cb-fcdb6c.png",
           "source_url": "https://yassir-lazreq.github.io/Portfolio1/",
           "commit_sha": "43f0c8cbeba75e795b3186fcb8120469bffea72a",
           "content_type": "image/png",
           "width": 1280,
-          "height": 800,
-          "bytes": 77506,
-          "fetched_at": "2026-12-11T15:28:21.296Z"
+          "height": 720,
+          "bytes": 58954,
+          "fetched_at": "2026-12-11T15:57:08.810Z"
         }
       ],
       "failure_reason": null
@@ -268,19 +268,19 @@
       "pushed_at": "2026-12-04T14:18:03Z",
       "demo_url": "https://yassir-lazreq.github.io/tic-tac-toe/",
       "demo_source": "homepage",
-      "generated_at": "2026-12-11T15:27:47.255Z",
+      "generated_at": "2026-12-11T15:57:02.852Z",
       "assets": [
         {
           "type": "primary",
           "method": "live_screenshot",
-          "url": "/showcase/tic-tac-toe-2874181d.png",
+          "url": "/showcase/tic-tac-toe-2874181d-a9b40b.png",
           "source_url": "https://yassir-lazreq.github.io/tic-tac-toe/",
           "commit_sha": "2874181db4c3edb6d9777b7d567f9452653b4c62",
           "content_type": "image/png",
           "width": 1280,
-          "height": 800,
-          "bytes": 15061,
-          "fetched_at": "2026-12-11T15:27:54.646Z"
+          "height": 720,
+          "bytes": 14567,
+          "fetched_at": "2026-12-11T15:57:08.218Z"
         }
       ],
       "failure_reason": null
@@ -313,19 +313,19 @@
       "pushed_at": "2026-12-04T14:16:46Z",
       "demo_url": "https://yassir-lazreq.github.io/Campus-Connect/",
       "demo_source": "homepage",
-      "generated_at": "2026-12-11T15:28:17.493Z",
+      "generated_at": "2026-12-11T15:57:09.223Z",
       "assets": [
         {
           "type": "primary",
           "method": "live_screenshot",
-          "url": "/showcase/campus-connect-4f116a8d.png",
+          "url": "/showcase/campus-connect-4f116a8d-3a3a00.png",
           "source_url": "https://yassir-lazreq.github.io/Campus-Connect/",
           "commit_sha": "4f116a8daf42010ff29b26e38e3638139096d559",
           "content_type": "image/png",
           "width": 1280,
-          "height": 800,
-          "bytes": 633415,
-          "fetched_at": "2026-12-11T15:28:20.964Z"
+          "height": 720,
+          "bytes": 602778,
+          "fetched_at": "2026-12-11T15:57:12.558Z"
         }
       ],
       "failure_reason": null
@@ -342,19 +342,19 @@
       "pushed_at": "2026-12-04T14:16:33Z",
       "demo_url": "https://yassir-lazreq.github.io/NOVA-HIGHT-SCHOOL/",
       "demo_source": "homepage",
-      "generated_at": "2026-12-11T15:28:22.316Z",
+      "generated_at": "2026-12-11T15:57:09.603Z",
       "assets": [
         {
           "type": "primary",
           "method": "live_screenshot",
-          "url": "/showcase/nova-hight-school-1c63e73e.png",
+          "url": "/showcase/nova-hight-school-1c63e73e-67575d.png",
           "source_url": "https://yassir-lazreq.github.io/NOVA-HIGHT-SCHOOL/",
           "commit_sha": "1c63e73e5b3c4b29cb3b3c663087738ce0e83b77",
           "content_type": "image/png",
           "width": 1280,
-          "height": 800,
-          "bytes": 721302,
-          "fetched_at": "2026-12-11T15:28:25.714Z"
+          "height": 720,
+          "bytes": 709606,
+          "fetched_at": "2026-12-11T15:57:14.245Z"
         }
       ],
       "failure_reason": null
@@ -371,19 +371,19 @@
       "pushed_at": "2026-12-04T14:16:22Z",
       "demo_url": "https://yassir-lazreq.github.io/MediCare-/",
       "demo_source": "homepage",
-      "generated_at": "2026-12-11T15:27:47.770Z",
+      "generated_at": "2026-12-11T15:57:03.820Z",
       "assets": [
         {
           "type": "primary",
           "method": "live_screenshot",
-          "url": "/showcase/medicare-f68bcd72.png",
+          "url": "/showcase/medicare-f68bcd72-0eb00a.png",
           "source_url": "https://yassir-lazreq.github.io/MediCare-/",
           "commit_sha": "f68bcd721dbc9cbf0183bdcdb5e9f02f8ab69372",
           "content_type": "image/png",
           "width": 1280,
-          "height": 800,
-          "bytes": 476627,
-          "fetched_at": "2026-12-11T15:27:55.053Z"
+          "height": 720,
+          "bytes": 428900,
+          "fetched_at": "2026-12-11T15:57:08.838Z"
         }
       ],
       "failure_reason": null
@@ -400,19 +400,19 @@
       "pushed_at": "2026-12-04T14:16:01Z",
       "demo_url": "https://yassir-lazreq.github.io/calculatrice/calcul.html",
       "demo_source": "homepage",
-      "generated_at": "2026-12-11T15:28:22.343Z",
+      "generated_at": "2026-12-11T15:57:09.630Z",
       "assets": [
         {
           "type": "primary",
           "method": "live_screenshot",
-          "url": "/showcase/calculatrice-7a9202a0.png",
+          "url": "/showcase/calculatrice-7a9202a0-a3533b.png",
           "source_url": "https://yassir-lazreq.github.io/calculatrice/calcul.html",
           "commit_sha": "7a9202a081cba33118c5757bd92847272d01195d",
           "content_type": "image/png",
           "width": 1280,
-          "height": 800,
-          "bytes": 22015,
-          "fetched_at": "2026-12-11T15:28:24.993Z"
+          "height": 720,
+          "bytes": 21505,
+          "fetched_at": "2026-12-11T15:57:13.128Z"
         }
       ],
       "failure_reason": null
@@ -429,19 +429,19 @@
       "pushed_at": "2026-12-04T14:15:45Z",
       "demo_url": "https://yassir-lazreq.github.io/Workspace-Staff-Manager/",
       "demo_source": "homepage",
-      "generated_at": "2026-12-11T15:28:22.662Z",
+      "generated_at": "2026-12-11T15:57:13.267Z",
       "assets": [
         {
           "type": "primary",
           "method": "live_screenshot",
-          "url": "/showcase/workspace-staff-manager-e8cb8f0a.png",
+          "url": "/showcase/workspace-staff-manager-e8cb8f0a-24a93f.png",
           "source_url": "https://yassir-lazreq.github.io/Workspace-Staff-Manager/",
           "commit_sha": "e8cb8f0aa83fb280a23fe6ee2a3fda8a134e365e",
           "content_type": "image/png",
           "width": 1280,
-          "height": 800,
-          "bytes": 348443,
-          "fetched_at": "2026-12-11T15:28:26.006Z"
+          "height": 720,
+          "bytes": 347983,
+          "fetched_at": "2026-12-11T15:57:16.631Z"
         }
       ],
       "failure_reason": null
@@ -458,19 +458,19 @@
       "pushed_at": "2026-12-04T14:15:26Z",
       "demo_url": "https://yassir-lazreq.github.io/MediCare-V2/",
       "demo_source": "homepage",
-      "generated_at": "2026-12-11T15:28:26.212Z",
+      "generated_at": "2026-12-11T15:57:13.894Z",
       "assets": [
         {
           "type": "primary",
           "method": "live_screenshot",
-          "url": "/showcase/medicare-v2-5f8f9ea9.png",
+          "url": "/showcase/medicare-v2-5f8f9ea9-e3e86d.png",
           "source_url": "https://yassir-lazreq.github.io/MediCare-V2/",
           "commit_sha": "5f8f9ea98df63fd5bcb1618e46b82319cdd1645c",
           "content_type": "image/png",
           "width": 1280,
-          "height": 800,
-          "bytes": 31953,
-          "fetched_at": "2026-12-11T15:28:28.976Z"
+          "height": 720,
+          "bytes": 31312,
+          "fetched_at": "2026-12-11T15:57:16.891Z"
         }
       ],
       "failure_reason": null
@@ -487,19 +487,19 @@
       "pushed_at": "2026-12-04T14:15:12Z",
       "demo_url": "https://yassir-lazreq.github.io/Portfolio-yassir/",
       "demo_source": "homepage",
-      "generated_at": "2026-12-11T15:28:26.980Z",
+      "generated_at": "2026-12-11T15:57:14.978Z",
       "assets": [
         {
           "type": "primary",
           "method": "live_screenshot",
-          "url": "/showcase/portfolio-yassir-e698b632.png",
+          "url": "/showcase/portfolio-yassir-e698b632-238c2f.png",
           "source_url": "https://yassir-lazreq.github.io/Portfolio-yassir/",
           "commit_sha": "e698b6329caec5ba2c9e1f6a059f7837a3165256",
           "content_type": "image/png",
           "width": 1280,
-          "height": 800,
-          "bytes": 97789,
-          "fetched_at": "2026-12-11T15:28:35.716Z"
+          "height": 720,
+          "bytes": 97057,
+          "fetched_at": "2026-12-11T15:57:19.998Z"
         }
       ],
       "failure_reason": null
