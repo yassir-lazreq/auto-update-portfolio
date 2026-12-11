@@ -6,6 +6,7 @@ import { getProjectOverrides, revalidateSeconds } from "@/lib/config";
 import { getOgImage, hasToken, type RawRepo } from "@/lib/github";
 import { getRawRepos } from "@/lib/sync";
 import { matchesIgnorePattern, scoreRepository } from "@/lib/scoring";
+import { getShowcaseEntry, toProjectShowcase } from "@/lib/showcase";
 import type { Overrides, Project } from "@/lib/types";
 import { slugify } from "@/lib/utils";
 
@@ -64,6 +65,7 @@ export function writeOverrides(overrides: Overrides): { ok: boolean; error?: str
 export function toProject(repo: RawRepo, overrides: Overrides): Project {
   const name = repo.name;
   const { score, breakdown } = scoreRepository(repo);
+  const showcase = toProjectShowcase(getShowcaseEntry(name));
 
   const threshold = overrides.threshold ?? scoringConfig.threshold;
   const orderIndex = overrides.order.indexOf(name);
@@ -145,7 +147,8 @@ export function toProject(repo: RawRepo, overrides: Overrides): Project {
     override,
     isFeatured: override.featured || override.pinned,
     isVisible,
-    cover: override.cover,
+    cover: override.cover ?? showcase?.imageUrl ?? null,
+    showcase,
   };
 }
 
@@ -192,9 +195,10 @@ export async function getProjectBySlug(slug: string): Promise<Project | undefine
   return projects.find((p) => p.slug === slug);
 }
 
-/** Resolve a cover image: override → homepage og:image → null (UI falls back to a generated gradient). */
+/** Resolve a cover image: override → showcase asset → homepage og:image → null (UI falls back to a generated gradient). */
 export async function resolveCover(project: Project): Promise<string | null> {
   if (project.override.cover) return project.override.cover;
+  if (project.showcase?.imageUrl) return project.showcase.imageUrl;
   if (project.homepage) {
     try {
       return await getOgImage(project.homepage);

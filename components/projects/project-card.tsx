@@ -16,7 +16,13 @@ export function ProjectCard({
   className?: string;
 }) {
   const { t } = useI18n();
-  const demoUrl = project.override.demo ?? project.homepage;
+  const demoUrl = project.override.demo ?? project.showcase?.demoUrl ?? project.homepage;
+  const capture =
+    project.showcase?.status === "screenshot"
+      ? { label: t("card.liveCapture"), title: t("card.liveCaptureTitle") }
+      : project.showcase?.status === "readme_image"
+        ? { label: t("card.readmeCapture"), title: t("card.readmeCaptureTitle") }
+        : null;
 
   return (
     <article
@@ -29,11 +35,25 @@ export function ProjectCard({
       >
         <ProjectCover
           name={project.name}
+          description={project.description}
           cover={project.cover}
           languageColor={project.languageColor}
+          language={project.language}
           topics={project.topics}
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+        {capture && (
+          <span
+            title={capture.title}
+            className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-white/90 backdrop-blur-sm"
+          >
+            <span
+              className={`size-1.5 rounded-full ${project.showcase?.status === "screenshot" ? "bg-emerald-400" : "bg-amber-300"}`}
+              aria-hidden
+            />
+            {capture.label}
+          </span>
+        )}
         <ArrowUpRight className="absolute right-4 top-4 size-5 text-white opacity-0 transition-all duration-300 group-hover:opacity-100" />
       </Link>
 

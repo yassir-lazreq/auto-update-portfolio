@@ -1,0 +1,469 @@
+#!/usr/bin/env node
+/**
+ * Project showcase pipeline.
+ *
+ * Discovery -> fingerprint -> classify -> capture -> manifest.
+ *
+ * For every public, non-fork, non-archived repository it produces exactly one
+ * honest primary visual:
+ *   1. live_screenshot  — a real screenshot of a live demo URL
+ *   2. readme_image     — the best usable image mirrored from the README
+ *   3. cover_only       — nothing usable; the site renders its generated cover
+ *
+ * Nothing is deployed and no source code is fetched. Unchanged repositories
+ * are skipped without a single GitHub API call.
+ *
+ * Usage:
+ *   node showcase/run.mjs                    # full run
+ *   node showcase/run.mjs --limit 5          # first 5 repos, full manifest merge
+ *   node showcase/run.mjs --repo MediCare-   # single repo (repeatable)
+ *   node showcase/run.mjs --force            # ignore fingerprint
+ *   node showcase/run.mjs --no-screenshot    # README images + covers only
+ *   node showcase/run.mjs --dry-run          # no writes
+ */
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { loadEnv, githubToken, githubUsername, ROOT } from "./lib/env.mjs";
+import { listPublicRepos, latestCommitSha, getReadme, getRepoTree, rawFile } from "./lib/github.mjs";
+import { classifyRepo } from "./lib/classify.mjs";
+import { extractReadmeImages, findDemoCandidates, readmeBaseUrl } from "./lib/readme.mjs";
+import { imageInfo, isUsableImage, extensionFor, ACCEPTED_IMAGE_TYPES } from "./lib/images.mjs";
+import { captureUrl, closeBrowser } from "./lib/screenshot.mjs";
+import { safeFetchBuffer, probeUrl } from "./lib/net.mjs";
+import { createStorage, assetKey } from "./lib/storage.mjs";
+import {
+  emptyManifest,
+  indexByRepo,
+  isFresh,
+  primaryAsset,
+  readManifest,
+  writeManifest,
+  manifestStats,
+} from "./lib/manifest.mjs";
+
+/* ── CLI ─────────────────────────────────────────────────────────────── */
+
+function parseArgs(argv) {
+  const options = {
+    repos: [],
+    limit: Infinity,
+    force: false,
+    screenshot: true,
+    dryRun: false,
+    concurrency: 3,
+    verbose: false,
+  };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--repo") options.repos.push(argv[++i]);
+    else if (arg.startsWith("--repo=")) options.repos.push(arg.slice(7));
+    else if (arg === "--limit") options.limit = Number(argv[++i]) || Infinity;
+    else if (arg.startsWith("--limit=")) options.limit = Number(arg.slice(8)) || Infinity;
+    else if (arg === "--concurrency") options.concurrency = Math.max(1, Number(argv[++i]) || 3);
+    else if (arg.startsWith("--concurrency=")) options.concurrency = Math.max(1, Number(arg.slice(14)) || 3);
+    else if (arg === "--force") options.force = true;
+    else if (arg === "--no-screenshot") options.screenshot = false;
+    else if (arg === "--dry-run") options.dryRun = true;
+    else if (arg === "--verbose" || arg === "-v") options.verbose = true;
+    else if (arg === "--help" || arg === "-h") {
+      console.log(
+        "Usage: node showcase/run.mjs [--repo NAME]... [--limit N] [--concurrency N] [--force] [--no-screenshot] [--dry-run] [--verbose]"
+      );
+      process.exit(0);
+    }
+  }
+  return options;
+}
+
+/* ── helpers ─────────────────────────────────────────────────────────── */
+
+const nowIso = () => new Date().toISOString();
+
+function assetFileExists(url) {
+  if (!url || !url.startsWith("/showcase/")) return true;
+  return existsSync(path.join(ROOT, "public", url));
+}
+
+async function mapPool(items, limit, worker) {
+  const results = new Array(items.length);
+  let cursor = 0;
+  const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (cursor < items.length) {
+      const index = cursor++;
+      results[index] = await worker(items[index], index);
+    }
+  });
+  await Promise.all(runners);
+  return results;
+}
+
+/* ── capture ─────────────────────────────────────────────────────────── */
+
+async function readTree(owner, repo, ref, cacheDir) {
+  const cacheFile = path.join(cacheDir, `${owner}-${repo}-${ref.slice(0, 12)}.json`);
+  if (existsSync(cacheFile)) {
+    try {
+      const { readFileSync } = await import("node:fs");
+      return JSON.parse(readFileSync(cacheFile, "utf8"));
+    } catch {
+      // fall through to a fresh fetch
+    }
+  }
+  const tree = await getRepoTree(owner, repo, ref);
+  try {
+    const { mkdirSync, writeFileSync } = await import("node:fs");
+    mkdirSync(cacheDir, { recursive: true });
+    writeFileSync(cacheFile, JSON.stringify(tree), "utf8");
+  } catch {
+    // cache is best-effort
+  }
+  return tree;
+}
+
+async function classify(owner, repo, ref, tree) {
+  const lower = tree.paths.map((p) => p.toLowerCase());
+  const packageJson = lower.includes("package.json")
+    ? await rawFile(owner, repo, ref, "package.json")
+    : null;
+  const requirementsPath =
+    tree.paths.find((p) => /^requirements.*\.txt$/i.test(p)) ??
+    tree.paths.find((p) => p.toLowerCase() === "requirements.txt") ??
+    null;
+  const requirements = requirementsPath ? await rawFile(owner, repo, ref, requirementsPath) : null;
+  const pyproject = lower.includes("pyproject.toml")
+    ? await rawFile(owner, repo, ref, "pyproject.toml")
+    : null;
+
+  return classifyRepo({
+    paths: tree.paths,
+    packageJson,
+    requirements,
+    pyproject,
+  });
+}
+
+async function tryLiveScreenshot({ repo, readmeText, options, storage, log }) {
+  if (!options.screenshot) return null;
+
+  const candidates = findDemoCandidates({
+    homepage: repo.homepage,
+    text: readmeText,
+    repoName: repo.name,
+    owner: repo.owner,
+  }).slice(0, 4);
+
+  for (const candidate of candidates) {
+    const probe = await probeUrl(candidate.url).catch(() => ({ ok: false, reason: "unreachable" }));
+    if (!probe.ok) {
+      log(`  demo rejected (${probe.reason}): ${candidate.url}`);
+      continue;
+    }
+
+    const capture = await captureUrl(probe.finalUrl ?? candidate.url);
+    if (!capture.ok) {
+      log(`  screenshot rejected (${capture.reason}): ${candidate.url}`);
+      continue;
+    }
+
+    const key = assetKey(repo.name, repo.headSha, "png");
+    const stored = await storage.put(key, capture.buffer);
+    log(`  screenshot ok: ${candidate.url}`);
+    return {
+      asset: {
+        type: "primary",
+        method: "live_screenshot",
+        url: stored.url,
+        source_url: probe.finalUrl ?? candidate.url,
+        commit_sha: repo.headSha,
+        content_type: "image/png",
+        width: capture.meta?.width ?? 1280,
+        height: capture.meta?.height ?? 800,
+        bytes: stored.bytes,
+        fetched_at: nowIso(),
+      },
+      demoUrl: probe.finalUrl ?? candidate.url,
+      demoSource: candidate.source,
+    };
+  }
+
+  return null;
+}
+
+async function tryReadmeImage({ repo, readme, storage, log }) {
+  if (!readme?.text) return null;
+
+  const baseUrl = readmeBaseUrl(repo.owner, repo.name, repo.defaultBranch, readme.path);
+  const candidates = extractReadmeImages(readme.text, baseUrl).slice(0, 6);
+
+  for (const candidate of candidates) {
+    try {
+      const { buffer, contentType } = await safeFetchBuffer(candidate.url, {
+        maxBytes: 5 * 1024 * 1024,
+        allowedTypes: ACCEPTED_IMAGE_TYPES,
+      });
+      const info = imageInfo(buffer);
+      if (!isUsableImage(info)) {
+        log(`  readme image skipped (${info?.format ?? "unknown"} ${info?.width ?? "?"}x${info?.height ?? "?"})`);
+        continue;
+      }
+      const extension = extensionFor(info.format);
+      const key = assetKey(repo.name, repo.headSha, extension);
+      const stored = await storage.put(key, buffer);
+      log(`  readme image ok: ${info.width}x${info.height} ${contentType}`);
+      return {
+        asset: {
+          type: "primary",
+          method: "readme_image",
+          url: stored.url,
+          source_url: candidate.url,
+          commit_sha: repo.headSha,
+          source_sha: readme.sha ?? null,
+          content_type: contentType,
+          width: info.width,
+          height: info.height,
+          bytes: stored.bytes,
+          fetched_at: nowIso(),
+        },
+      };
+    } catch (error) {
+      log(`  readme image rejected (${error.message})`);
+    }
+  }
+
+  return null;
+}
+
+async function processRepo(repo, context) {
+  const { options, previousIndex, storage, cacheDir, log } = context;
+
+  const previous = previousIndex.get(repo.name);
+
+  // Cheap fingerprint: pushed_at moves on every commit, so an unchanged value
+  // means the commit SHA and README are unchanged too. Zero API calls.
+  if (
+    !options.force &&
+    previous &&
+    previous.pushed_at === repo.pushedAt &&
+    isFresh(previous, { commitSha: previous.commit_sha, readmeSha: previous.readme_sha, pushedAt: repo.pushedAt }) &&
+    (previous.status === "cover_only" || assetFileExists(primaryAsset(previous)?.url))
+  ) {
+    log("unchanged (cached)");
+    return { entry: { ...previous }, reused: true };
+  }
+
+  const headSha = await latestCommitSha(repo.owner, repo.name, repo.defaultBranch);
+  const readme = await getReadme(repo.owner, repo.name, headSha ?? repo.defaultBranch);
+  const readmeSha = readme?.sha ?? null;
+
+  if (
+    !options.force &&
+    previous &&
+    headSha &&
+    previous.commit_sha === headSha &&
+    (previous.readme_sha ?? null) === readmeSha &&
+    previous.status !== "failed" &&
+    (previous.status === "cover_only" || assetFileExists(primaryAsset(previous)?.url))
+  ) {
+    // Same commit + same README: keep the existing asset, refresh bookkeeping.
+    log("unchanged (same commit)");
+    return { entry: { ...previous, pushed_at: repo.pushedAt }, reused: true };
+  }
+
+  const tree = await readTree(repo.owner, repo.name, headSha ?? repo.defaultBranch, cacheDir);
+  const classification = await classify(
+    repo.owner,
+    repo.name,
+    headSha ?? repo.defaultBranch,
+    tree
+  );
+  log(`type=${classification.type} (${classification.evidence})`);
+
+  const entry = {
+    repo: repo.name,
+    owner: repo.owner,
+    url: repo.url,
+    type: classification.type,
+    classification: classification.evidence,
+    status: "cover_only",
+    commit_sha: headSha,
+    readme_sha: readmeSha,
+    pushed_at: repo.pushedAt,
+    demo_url: null,
+    demo_source: null,
+    generated_at: nowIso(),
+    assets: [],
+    failure_reason: null,
+  };
+
+  const live = await tryLiveScreenshot({
+    repo: { ...repo, headSha },
+    readmeText: readme?.text,
+    options,
+    storage,
+    log,
+  });
+
+  if (live) {
+    entry.status = "screenshot";
+    entry.demo_url = live.demoUrl;
+    entry.demo_source = live.demoSource;
+    entry.assets = [live.asset];
+    return { entry };
+  }
+
+  const mirrored = await tryReadmeImage({
+    repo: { ...repo, headSha },
+    readme,
+    storage,
+    log,
+  });
+
+  if (mirrored) {
+    entry.status = "readme_image";
+    entry.assets = [mirrored.asset];
+    return { entry };
+  }
+
+  // A live demo that could not be screenshotted is still worth linking to.
+  const fallbackDemo = findDemoCandidates({
+    homepage: repo.homepage,
+    text: readme?.text,
+    repoName: repo.name,
+    owner: repo.owner,
+  })[0];
+  if (fallbackDemo) {
+    entry.demo_url = fallbackDemo.url;
+    entry.demo_source = fallbackDemo.source;
+  }
+
+  log("no usable visual -> cover_only");
+  return { entry };
+}
+
+/* ── main ────────────────────────────────────────────────────────────── */
+
+async function main() {
+  const options = parseArgs(process.argv.slice(2));
+  loadEnv();
+
+  const user = githubUsername();
+  const token = githubToken();
+  if (!token) {
+    console.warn("! No GitHub token found (set SHOWCASE_GITHUB_TOKEN). Rate limit is 60 req/h.");
+  }
+
+  const storage = createStorage();
+  if (!options.dryRun) await storage.init();
+
+  const previous = readManifest() ?? emptyManifest(user);
+  const previousIndex = indexByRepo(previous);
+
+  let repos = await listPublicRepos(user);
+  if (options.repos.length) {
+    const wanted = new Set(options.repos.map((r) => r.toLowerCase()));
+    repos = repos.filter((repo) => wanted.has(repo.name.toLowerCase()));
+  }
+  if (Number.isFinite(options.limit)) repos = repos.slice(0, options.limit);
+
+  console.log(`Showcase: ${repos.length} repo(s), concurrency ${options.concurrency}, screenshot=${options.screenshot}`);
+  console.log(`Manifest: ${previous.repos.length} existing entries\n`);
+
+  const cacheDir = path.join(ROOT, "data", ".cache", "showcase", "trees");
+  let completed = 0;
+
+  const results = await mapPool(repos, options.concurrency, async (repo) => {
+    const log = (message) => {
+      if (options.verbose || !message.startsWith("  ")) {
+        console.log(`[${repo.name}] ${message}`);
+      }
+    };
+    try {
+      const { entry, reused } = await processRepo(repo, {
+        options,
+        previousIndex,
+        storage,
+        cacheDir,
+        log,
+      });
+      completed++;
+      console.log(
+        `[${completed}/${repos.length}] ${repo.name} -> ${entry.status}${reused ? " (reused)" : ""}`
+      );
+      return entry;
+    } catch (error) {
+      completed++;
+      console.error(`[${completed}/${repos.length}] ${repo.name} -> failed: ${error.message}`);
+      const prior = previousIndex.get(repo.name);
+      return {
+        repo: repo.name,
+        owner: repo.owner,
+        url: repo.url,
+        type: prior?.type ?? "other",
+        classification: prior?.classification ?? null,
+        status: "failed",
+        commit_sha: null,
+        readme_sha: null,
+        pushed_at: repo.pushedAt,
+        demo_url: prior?.demo_url ?? null,
+        demo_source: prior?.demo_source ?? null,
+        generated_at: nowIso(),
+        assets: prior?.assets ?? [],
+        failure_reason: error.name === "BlockedUrlError" ? "ssrf_blocked" : "github_error",
+      };
+    }
+  });
+
+  const isFullRun = !options.repos.length && !Number.isFinite(options.limit);
+  const merged = isFullRun
+    ? results
+    : (() => {
+        const byName = new Map(previous.repos.map((entry) => [entry.repo, entry]));
+        for (const entry of results) byName.set(entry.repo, entry);
+        return [...byName.values()];
+      })();
+
+  // Avoid a no-op commit every week: only rewrite the manifest (and its
+  // timestamp) when at least one repository entry actually changed.
+  const sortForCompare = (list) =>
+    [...list].sort((a, b) => {
+      const left = `${b.pushed_at ?? ""}\u0000${a.repo ?? ""}`;
+      const right = `${a.pushed_at ?? ""}\u0000${b.repo ?? ""}`;
+      return left.localeCompare(right);
+    });
+  const changed =
+    JSON.stringify(sortForCompare(merged)) !== JSON.stringify(sortForCompare(previous.repos));
+
+  const manifest = {
+    schema_version: 1,
+    generated_at: changed ? nowIso() : previous.generated_at ?? nowIso(),
+    username: user,
+    repos: merged,
+  };
+
+  if (options.dryRun) {
+    console.log(`\nDry run: no files written (${changed ? "would change" : "no changes"}).`);
+  } else if (!changed) {
+    console.log("\nNo repository changed; manifest left untouched.");
+  } else {
+    const referenced = merged.flatMap((entry) =>
+      (entry.assets ?? []).map((asset) => asset.url).filter(Boolean)
+    );
+    const { removed } = await storage.prune(referenced);
+    const written = writeManifest(manifest);
+    console.log(`\nManifest written: ${written.repos.length} repos`);
+    if (removed) console.log(`Pruned ${removed} unreferenced asset(s)`);
+  }
+
+  const stats = manifestStats(manifest);
+  console.log(
+    `Statuses: ${stats.screenshot} screenshot, ${stats.readme_image} readme image, ${stats.cover_only} cover only, ${stats.failed} failed`
+  );
+
+  await closeBrowser();
+}
+
+main().catch(async (error) => {
+  console.error(error);
+  await closeBrowser().catch(() => {});
+  process.exit(1);
+});

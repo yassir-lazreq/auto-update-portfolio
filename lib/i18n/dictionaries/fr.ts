@@ -142,6 +142,10 @@ export const fr: Dictionary = {
   "card.openGithub": "Ouvrir {name} sur GitHub",
   "card.openDemo": "Ouvrir la démo de {name}",
   "card.featured": "Projet phare",
+  "card.liveCapture": "En ligne",
+  "card.liveCaptureTitle": "Capture réelle de la démo en ligne",
+  "card.readmeCapture": "README",
+  "card.readmeCaptureTitle": "Image reprise du README du projet",
 
   // ── 404 / error ────────────────────────────────────────────────────────
   "notFound.title": "Page introuvable",

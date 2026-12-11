@@ -142,6 +142,10 @@ export const en = {
   "card.openGithub": "Open {name} on GitHub",
   "card.openDemo": "Open {name} live demo",
   "card.featured": "Featured",
+  "card.liveCapture": "Live",
+  "card.liveCaptureTitle": "Real screenshot of the live demo",
+  "card.readmeCapture": "README",
+  "card.readmeCaptureTitle": "Image mirrored from the project README",
 
   // ── 404 / error ────────────────────────────────────────────────────────
   "notFound.title": "Page not found",

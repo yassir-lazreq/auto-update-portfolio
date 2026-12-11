@@ -1,55 +1,83 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-/** Generated gradient cover when a repository has no screenshot. */
+/**
+ * Generated cover used when a repository has no captured visual.
+ *
+ * It is deliberately typographic rather than decorative: the project name and
+ * description are the only real information we have, so the cover shows them
+ * instead of pretending to be a screenshot.
+ */
 function GeneratedCover({
   name,
+  description,
   color,
+  language,
   topics,
 }: {
   name: string;
+  description: string | null;
   color: string | null;
+  language: string | null;
   topics: string[];
 }) {
   const base = color ?? "#8ba896";
+  const tint = topics[0] ?? language;
+
   return (
     <div
       className="relative flex h-full w-full flex-col justify-between overflow-hidden p-5"
       style={{
-        background: `radial-gradient(120% 120% at 15% 0%, ${base}26 0%, transparent 55%), radial-gradient(120% 120% at 100% 100%, #c8b6a61f 0%, transparent 50%), linear-gradient(135deg, #0d0e11 0%, #16181d 100%)`,
+        background: `radial-gradient(130% 120% at 12% -10%, ${base}33 0%, transparent 55%), radial-gradient(120% 120% at 105% 110%, #c8b6a626 0%, transparent 52%), linear-gradient(140deg, #0b0c0f 0%, #14161b 60%, #0e1013 100%)`,
       }}
     >
       <div
-        className="absolute inset-0 opacity-[0.13]"
+        className="absolute inset-0 opacity-[0.14]"
         style={{
-          backgroundImage: `radial-gradient(circle at 2px 2px, ${base} 1.2px, transparent 0)`,
-          backgroundSize: "22px 22px",
+          backgroundImage: `radial-gradient(circle at 1.5px 1.5px, ${base} 1.1px, transparent 0)`,
+          backgroundSize: "20px 20px",
         }}
         aria-hidden
       />
-      <div className="relative flex items-start justify-between gap-3">
-        <span
-          className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-[11px] text-white/90 backdrop-blur-sm"
-        >
-          <span
-            className="size-2 rounded-full"
-            style={{ background: color ?? "transparent" }}
-            aria-hidden
-          />
-          {name}
+      {/* Diagonal light sweep, anchored to the language colour. */}
+      <div
+        className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rotate-12 rounded-full opacity-25 blur-3xl"
+        style={{ background: base }}
+        aria-hidden
+      />
+
+      <div className="relative flex items-center justify-between gap-3">
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.06] px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-white/70 backdrop-blur-sm">
+          <span className="size-1.5 rounded-full" style={{ background: base }} aria-hidden />
+          {language ?? "repository"}
         </span>
-        {topics.length > 0 && (
-          <span className="rounded-full border border-white/10 bg-black/30 px-2.5 py-1 font-mono text-[10px] text-white/70 backdrop-blur-sm">
-            {topics[0]}
+        {tint && (
+          <span className="max-w-[45%] truncate rounded-full border border-white/10 bg-black/35 px-2.5 py-1 font-mono text-[10px] text-white/55 backdrop-blur-sm">
+            {tint}
           </span>
         )}
       </div>
-      <div className="relative">
+
+      <div className="relative mt-2">
+        <h3 className="line-clamp-2 break-words text-[1.35rem] font-semibold leading-tight tracking-tight text-white/95">
+          {name}
+        </h3>
+        {description && (
+          <p className="mt-2 line-clamp-2 text-[11.5px] leading-relaxed text-white/50">
+            {description}
+          </p>
+        )}
+      </div>
+
+      <div className="relative mt-4 flex items-center gap-2">
         <div
-          className="h-1 w-24 rounded-full opacity-80"
+          className="h-[3px] w-20 rounded-full opacity-90"
           style={{ background: `linear-gradient(90deg, ${base}, transparent)` }}
           aria-hidden
         />
+        <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/35">
+          open source
+        </span>
       </div>
     </div>
   );
@@ -57,15 +85,19 @@ function GeneratedCover({
 
 export function ProjectCover({
   name,
+  description = null,
   cover,
   languageColor,
+  language = null,
   topics,
   className,
   priority = false,
 }: {
   name: string;
+  description?: string | null;
   cover?: string | null;
   languageColor: string | null;
+  language?: string | null;
   topics: string[];
   className?: string;
   /** Preload the image — set on the project detail page, where the cover is the LCP. */
@@ -84,7 +116,13 @@ export function ProjectCover({
           unoptimized={cover.startsWith("data:")}
         />
       ) : (
-        <GeneratedCover name={name} color={languageColor} topics={topics} />
+        <GeneratedCover
+          name={name}
+          description={description}
+          color={languageColor}
+          language={language}
+          topics={topics}
+        />
       )}
     </div>
   );

@@ -63,6 +63,7 @@ function project(partial: Partial<Project> = {}): Project {
     isFeatured: false,
     isVisible: true,
     cover: null,
+    showcase: null,
     ...partial,
   };
 }

@@ -1,0 +1,82 @@
+name: Project showcase
+
+# Captures a real visual for every public repository and commits the result.
+#
+# - Live demo URL found -> headless screenshot (sanity-checked)
+# - otherwise          -> best usable image mirrored from the README
+# - otherwise          -> cover_only; the site renders its generated cover
+#
+# Unchanged repositories are skipped by fingerprint, so a quiet week costs
+# almost nothing. This workflow never deploys code and never reads private
+# repositories.
+
+on:
+  schedule:
+    # Mondays at 04:17 UTC
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Ignore the fingerprint cache and re-capture everything"
+        type: boolean
+        default: false
+      limit:
+        description: "Only process the N most recently updated repositories"
+        type: string
+        default: ""
+
+concurrency:
+  group: showcase
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Capture showcase
+        env:
+          # Read-only token used for discovery. Falls back to the workflow token,
+          # which can read this repository but not list the user's other repos.
+          SHOWCASE_GITHUB_TOKEN: ${{ secrets.SHOWCASE_GITHUB_TOKEN || github.token }}
+          SHOWCASE_GITHUB_USER: ${{ github.repository_owner }}
+        run: |
+          args=""
+          if [ "${{ inputs.force }}" = "true" ]; then args="$args --force"; fi
+          if [ -n "${{ inputs.limit }}" ]; then args="$args --limit ${{ inputs.limit }}"; fi
+          node showcase/run.mjs $args
+
+      - name: Commit manifest and assets
+        run: |
+          git config user.name "showcase-bot"
+          git config user.email "showcase-bot@users.noreply.github.com"
+          git add data/showcase public/showcase
+          if git diff --cached --quiet; then
+            echo "No showcase changes."
+            exit 0
+          fi
+          git commit -m "chore(showcase): refresh project visuals"
+          git push
+
+      # The push above triggers the normal Vercel deployment, so no deploy hook
+      # is needed. If auto-deploys are ever disabled, uncomment:
+      # - name: Trigger deployment
+      #   env:
+      #     VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+      #   run: curl -fsS -X POST "$VERCEL_DEPLOY_HOOK" > /dev/null

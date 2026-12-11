@@ -1,4 +1,5 @@
 import type { OverridesConfig } from "@/lib/config/schemas";
+import type { ProjectShowcase } from "@/lib/showcase";
 
 export type ScoreBreakdown = Record<string, number>;
 
@@ -52,6 +53,8 @@ export type Project = {
   isFeatured: boolean;
   isVisible: boolean;
   cover: string | null;
+  /** Automatic visual + provenance produced by the showcase pipeline */
+  showcase: ProjectShowcase | null;
 };
 
 export type GitHubUser = {

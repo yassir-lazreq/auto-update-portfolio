@@ -142,7 +142,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     .sort((a, b) => b.score - a.score)
     .slice(0, 3);
 
-  const demoUrl = project.override.demo ?? project.homepage;
+  const demoUrl = project.override.demo ?? project.showcase?.demoUrl ?? project.homepage;
 
   const rawRepo: RawRepo = {
     name: project.name,
@@ -224,8 +224,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <Reveal className="space-y-6">
             <ProjectCover
               name={project.name}
+              description={project.description}
               cover={cover ?? project.cover}
               languageColor={project.languageColor}
+              language={project.language}
               topics={project.topics}
               priority
               className="rounded-xl border border-border shadow-xl"
