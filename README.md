@@ -179,20 +179,26 @@ are forks or archived (configurable), and — with a token — when they have ze
 3. Deploy. The included workflow (`.github/workflows/revalidate.yml`) calls
    `/api/revalidate` every 6 hours as a safety net.
 
-Because `private/` is git-ignored, a build that runs on CI or on a bare clone
-uses the `private.example/` template (demo data) by default. To ship your real
-profile, build where `private/` exists — e.g. locally
-(`npm run build && npm start`) or a private deployment with
-`PRIVATE_CONFIG_DIR` pointing at your real data.
+`private/` is git-ignored, so a build from Git never sees it. To keep those
+deployments on your real profile, `npm run deploy` packs the folder into the
+encrypted `PRIVATE_CONFIG_BUNDLE` environment variable; the app unpacks it into
+a temp directory at startup and uses it exactly like `private/`. Text files are
+stored as strings, binaries (images, resume) as base64. Anything above Vercel's
+64 KB environment-variable limit does not fit — keep large media in
+`private/images/` minimal, or build locally where `private/` exists
+(`npm run build && npm start`) or point `PRIVATE_CONFIG_DIR` at your real data.
+
+Run `npm run deploy` after editing `private/` so the bundle is refreshed;
+Git-triggered deployments then render the same site the local build does.
 
 ### Deploying to Vercel without the CLI
 
 If `vercel login`/`vercel link` fail during the team-selection prompt (a known
 bug with "Northstar" accounts), deploy through the REST API instead — this
-uploads the working directory (including the git-ignored `private/`) and runs
-the build with real data. Note: this account type requires a team scope for
-API calls, so the script reuses your existing team or creates a free Hobby
-one on the first run (no cost).
+uploads the working directory (including the git-ignored `private/`), refreshes
+`PRIVATE_CONFIG_BUNDLE`, and runs the build with real data. Note: this account
+type requires a team scope for API calls, so the script reuses your existing
+team or creates a free Hobby one on the first run (no cost).
 
 1. Create a token at <https://vercel.com/account/tokens>.
 2. Set it for the command: `$env:VERCEL_TOKEN = "<token>"` (session-only).
@@ -202,8 +208,6 @@ one on the first run (no cost).
 5. Ship: `npm run deploy`
 
 The project is created automatically on the first run (`portfolio-yassir`).
-Never connect Git integration to the same project — a git-triggered build
-would run on a bare clone and ship the demo data.
 
 ### Setting up the webhook (real-time sync)
 

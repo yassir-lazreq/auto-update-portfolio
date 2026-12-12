@@ -122,7 +122,10 @@ after a real HTTP request confirms the app serves HTML rather than an error page
 `.github/workflows/showcase.yml` runs daily (and on demand): deploys eligible
 Spaces, captures visuals, then commits `data/showcase` and `public/showcase` with
 the workflow token. The push triggers the normal Vercel deployment, so no deploy
-hook is required.
+hook is required. That deployment has no `private/` folder (it is git-ignored),
+so it relies on the `PRIVATE_CONFIG_BUNDLE` environment variable that
+`npm run deploy` publishes — otherwise it would replace production with the
+placeholder identity and an empty project list.
 
 Repository secrets:
 

@@ -102,6 +102,12 @@ export type RawRepo = {
   languageColor: string | null;
   topics: string[];
   commitCount: number;
+  /**
+   * Whether `commitCount` is real. Only the GraphQL query counts commits; the
+   * REST fallback reports 0 for every repository, which must not be read as
+   * "this repository is empty".
+   */
+  commitCountKnown?: boolean;
   hasReadme: boolean;
   releasesCount: number;
   size: number;
@@ -252,6 +258,7 @@ export async function fetchReposGraphQL(): Promise<RawRepo[]> {
         languageColor: n.primaryLanguage?.color ?? null,
         topics,
         commitCount: n.defaultBranchRef?.target.history.totalCount ?? 0,
+        commitCountKnown: true,
         hasReadme: hasReadme(n.object?.entries),
         releasesCount: n.releases.totalCount,
         size: n.diskUsage,
@@ -326,6 +333,7 @@ export async function fetchReposREST(
         languageColor: languageColor(r.language),
         topics: r.topics ?? [],
         commitCount: 0,
+        commitCountKnown: false,
         hasReadme: false,
         releasesCount: 0,
         size: r.size,

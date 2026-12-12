@@ -74,6 +74,7 @@ function mergeRepoMetadata(fresh: RawRepo[], stale: RawRepo[] | null): RawRepo[]
     return {
       ...repo,
       commitCount: repo.commitCount || old.commitCount,
+      commitCountKnown: repo.commitCountKnown || old.commitCountKnown,
       hasReadme: repo.hasReadme || old.hasReadme,
       releasesCount: repo.releasesCount || old.releasesCount,
       watchers: repo.watchers || old.watchers,

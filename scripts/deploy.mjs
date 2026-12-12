@@ -123,6 +123,46 @@ function sha1(buffer) {
   return createHash("sha1").update(buffer).digest("hex");
 }
 
+const TEXT_EXTENSIONS = /\.(json|md|txt|ya?ml|toml|csv)$/i;
+
+/**
+ * Encode `private/` as one base64 JSON bundle for the `PRIVATE_CONFIG_BUNDLE`
+ * environment variable. Text files are stored as strings, binaries as
+ * `{ base64 }`, so the loader can rebuild the exact folder on the server.
+ *
+ * This is what makes a Git-triggered deployment — which never contains the
+ * git-ignored private folder — render the real site instead of the placeholder
+ * identity with an empty project list.
+ */
+function buildPrivateBundle() {
+  const dir = path.join(root, "private");
+  if (!existsSync(dir)) return null;
+
+  const entries = {};
+  const walk = (abs, prefix = "") => {
+    for (const name of readdirSync(abs)) {
+      const child = path.join(abs, name);
+      const relative = prefix ? `${prefix}/${name}` : name;
+      const st = statSync(child);
+      if (st.isDirectory()) walk(child, relative);
+      else if (st.isFile()) {
+        entries[relative] = TEXT_EXTENSIONS.test(name)
+          ? readFileSync(child, "utf-8")
+          : { base64: readFileSync(child).toString("base64") };
+      }
+    }
+  };
+  walk(dir);
+
+  const encoded = Buffer.from(JSON.stringify(entries), "utf8").toString("base64");
+  const kb = encoded.length / 1024;
+  console.log(`Private config bundle: ${Object.keys(entries).length} file(s), ${kb.toFixed(1)} KB`);
+  if (kb > 60) {
+    console.warn("  ! Close to Vercel's 64 KB environment-variable limit; move large binaries out of private/.");
+  }
+  return encoded;
+}
+
 async function api(token, pathname, { method = "GET", body, headers: extraHeaders = {} } = {}, teamId) {
   const headers = { Authorization: `Bearer ${token}`, ...extraHeaders };
   let payload = body;
@@ -258,12 +298,21 @@ async function main() {
   const teamId = await resolveTeamId(token);
   await ensureProject(token, args.project, teamId);
 
+  /**
+   * Matrix: `--env` values plus the private-config bundle. Git-triggered
+   * deployments have no private/ folder, so the bundle is what keeps them on
+   * the real identity instead of the placeholder.
+   */
+  const envValues = [...args.env];
+  const bundle = buildPrivateBundle();
+  if (bundle) envValues.push({ key: "PRIVATE_CONFIG_BUNDLE", value: bundle });
+
   // Upsert requested env vars (production target). Vercel has no true upsert
   // here: if the name already exists we locate it, delete it (v8 endpoint) and
-  // recreate it so `--env` always ends up with the requested value.
-  for (const { key, value } of args.env) {
+  // recreate it so the value is always the requested one.
+  for (const { key, value } of envValues) {
     if (!/^[A-Z][A-Z0-9_]*$/.test(key)) {
-      console.warn(`Skipping --env ${key}: name must be UPPER_SNAKE_CASE`);
+      console.warn(`Skipping env ${key}: name must be UPPER_SNAKE_CASE`);
       continue;
     }
     const body = { key, value, type: "encrypted", target: ["production"] };

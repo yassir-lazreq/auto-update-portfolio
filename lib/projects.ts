@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { scoringConfig } from "@/config/scoring";
 import { getProjectOverrides, revalidateSeconds } from "@/lib/config";
-import { getOgImage, hasToken, type RawRepo } from "@/lib/github";
+import { getOgImage, type RawRepo } from "@/lib/github";
 import { getRawRepos } from "@/lib/sync";
 import { matchesIgnorePattern, scoreRepository } from "@/lib/scoring";
 import { getShowcaseEntry, getShowcaseManifest, toProjectShowcase } from "@/lib/showcase";
@@ -71,9 +71,11 @@ export function toProject(repo: RawRepo, overrides: Overrides): Project {
   const orderIndex = overrides.order.indexOf(name);
 
   const ignorePattern = matchesIgnorePattern(name);
-  // commitCount is only trustworthy in GraphQL mode (with a token);
-  // the REST fallback can't count commits, so don't hide repos on that signal
-  const tooEmpty = scoringConfig.hideEmptyRepos && repo.commitCount === 0 && hasToken();
+  // commitCount is only trustworthy when GraphQL provided it: the REST
+  // fallback reports 0 for every repository, so treating that as "empty" hid
+  // every project whenever GraphQL was unavailable.
+  const commitCountKnown = repo.commitCountKnown ?? repo.commitCount > 0;
+  const tooEmpty = scoringConfig.hideEmptyRepos && commitCountKnown && repo.commitCount === 0;
 
   let autoVisible = true;
   const visibility: string[] = [];

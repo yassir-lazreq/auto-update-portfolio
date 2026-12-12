@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import type { z } from "zod";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
+import { materializeBundle } from "@/lib/config/bundle";
 import {
   analyticsSchema,
   contactSchema,
@@ -36,9 +37,12 @@ import {
  *   1. If the private/ folder exists it is the source of truth.
  *   2. A file missing from private/ silently falls back to the same file in
  *      private.example/, so a partially-filled private folder still works.
- *   3. If private/ does not exist at all (fresh clone), private.example/ is
- *      used and the site runs on the placeholder identity.
- *   4. Files are read fresh on every call: in development, reloading a page
+ *   3. Without private/ (a deployment built from Git, since the folder is
+ *      git-ignored) the `PRIVATE_CONFIG_BUNDLE` environment variable is
+ *      unpacked into a temp folder and used exactly like private/.
+ *   4. If neither exists (fresh clone), private.example/ is used and the site
+ *      runs on the placeholder identity.
+ *   5. Files are read fresh on every call: in development, reloading a page
  *      picks up edits without a rebuild (config hot reload for free).
  *
  * Secrets (tokens, API keys, passwords) are NOT configuration — they stay in
@@ -53,12 +57,24 @@ const PROJECT_ROOT = process.cwd();
 export const EXAMPLE_DIR = path.join(PROJECT_ROOT, "private.example");
 const CONFIG_DIR = resolveConfigDir();
 
+/**
+ * Rebuild the private folder from `PRIVATE_CONFIG_BUNDLE` — see
+ * `lib/config/bundle.ts`. A deployment built from Git never contains `private/`
+ * (it is git-ignored), which used to leave the site on the placeholder identity
+ * with an empty project list.
+ */
 function resolveConfigDir(): string {
   const envDir = process.env.PRIVATE_CONFIG_DIR;
   if (envDir) return path.resolve(/* turbopackIgnore: true */ PROJECT_ROOT, envDir);
-  return existsSync(path.join(PROJECT_ROOT, "private"))
-    ? path.join(PROJECT_ROOT, "private")
-    : EXAMPLE_DIR;
+  if (existsSync(path.join(PROJECT_ROOT, "private"))) return path.join(PROJECT_ROOT, "private");
+
+  const bundle = process.env.PRIVATE_CONFIG_BUNDLE;
+  if (bundle) {
+    const dir = materializeBundle(bundle);
+    if (dir) return dir;
+  }
+
+  return EXAMPLE_DIR;
 }
 
 /** Public navigation structure — not personal data, kept in code. */
