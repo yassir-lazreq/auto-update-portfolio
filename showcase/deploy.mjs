@@ -337,11 +337,14 @@ async function main() {
   if (Number.isFinite(options.limit)) repos = repos.slice(0, options.limit);
 
   // Cheap prefilter: only repositories that could contain a Python app. New
-  // repositories (absent from the manifest) are always inspected.
-  const candidates = repos.filter((repo) => {
-    const entry = manifestIndex.get(repo.name);
-    return !entry || INSPECTABLE_TYPES.has(entry.type);
-  });
+  // repositories (absent from the manifest) are always inspected, and --force
+  // bypasses the prefilter entirely so a manual re-check is exhaustive.
+  const candidates = options.force
+    ? repos
+    : repos.filter((repo) => {
+        const entry = manifestIndex.get(repo.name);
+        return !entry || INSPECTABLE_TYPES.has(entry.type);
+      });
 
   let spaces = [];
   if (identity) {

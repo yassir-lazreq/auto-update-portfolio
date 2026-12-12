@@ -89,7 +89,7 @@ npm run showcase:deploy -- --repo NAME # one repository
 npm run showcase:deploy -- --max 1     # cap new deployments this run
 npm run showcase:deploy -- --no-wait   # record `building` and verify next run
 npm run showcase:deploy -- --private   # private Space (PRO only, never linked)
-npm run showcase:deploy -- --force     # re-check unchanged repositories
+npm run showcase:deploy -- --force     # re-inspect and re-check every repository
 ```
 
 Without `HF_TOKEN` the deployer prints the same analysis and changes nothing.
