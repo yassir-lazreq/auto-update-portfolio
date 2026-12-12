@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { existsSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { materializeBundle } from "./bundle";
 
@@ -42,11 +42,5 @@ describe("materializeBundle", () => {
     expect(materializeBundle("not-base64-json")).toBeNull();
     expect(materializeBundle(encode(["array", "not", "object"]))).toBeNull();
     expect(materializeBundle(encode({ "a.json": 42 }))).toBeTruthy();
-  });
-
-  it("cleans up", () => {
-    const dir = materializeBundle(encode({ "profile.json": "{}" }));
-    if (dir) rmSync(dir, { recursive: true, force: true });
-    expect(true).toBe(true);
   });
 });
