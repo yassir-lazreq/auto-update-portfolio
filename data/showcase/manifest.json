@@ -1,8 +1,37 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-12T17:18:41.330Z",
+  "generated_at": "2026-12-12T17:52:14.599Z",
   "username": "yassir-lazreq",
   "repos": [
+    {
+      "repo": "auto-update-portfolio",
+      "owner": "yassir-lazreq",
+      "url": "https://github.com/yassir-lazreq/auto-update-portfolio",
+      "type": "web_app",
+      "classification": "package.json + next",
+      "status": "screenshot",
+      "commit_sha": "4ff67ba9a0c0ad59ed4cc49132830dfca6c26a1f",
+      "readme_sha": "4ce0dbf7353e6ffbeb04de302570e6ad4bbac4bf",
+      "pushed_at": "2026-12-12T17:49:46Z",
+      "demo_url": "https://portfolio-yassir-seven.vercel.app/",
+      "demo_source": "homepage",
+      "generated_at": "2026-12-12T17:52:07.952Z",
+      "assets": [
+        {
+          "type": "primary",
+          "method": "live_screenshot",
+          "url": "/showcase/auto-update-portfolio-4ff67ba9-c1ed4b.png",
+          "source_url": "https://portfolio-yassir-seven.vercel.app/",
+          "commit_sha": "4ff67ba9a0c0ad59ed4cc49132830dfca6c26a1f",
+          "content_type": "image/png",
+          "width": 1280,
+          "height": 720,
+          "bytes": 716415,
+          "fetched_at": "2026-12-12T17:52:14.569Z"
+        }
+      ],
+      "failure_reason": null
+    },
     {
       "repo": "yassir-lazreq",
       "owner": "yassir-lazreq",
@@ -33,35 +62,6 @@
       "demo_source": null,
       "generated_at": "2026-12-12T17:18:31.803Z",
       "assets": [],
-      "failure_reason": null
-    },
-    {
-      "repo": "auto-update-portfolio",
-      "owner": "yassir-lazreq",
-      "url": "https://github.com/yassir-lazreq/auto-update-portfolio",
-      "type": "web_app",
-      "classification": "package.json + next",
-      "status": "screenshot",
-      "commit_sha": "d9b5adad523c5a6423df7faa33cee18abe95938b",
-      "readme_sha": "982be222dc4d3f82a97559e9fd1f5f3ce7b23eea",
-      "pushed_at": "2026-12-11T16:12:49Z",
-      "demo_url": "https://portfolio-yassir-seven.vercel.app/",
-      "demo_source": "homepage",
-      "generated_at": "2026-12-12T17:18:32.353Z",
-      "assets": [
-        {
-          "type": "primary",
-          "method": "live_screenshot",
-          "url": "/showcase/auto-update-portfolio-d9b5adad-959fcc.png",
-          "source_url": "https://portfolio-yassir-seven.vercel.app/",
-          "commit_sha": "d9b5adad523c5a6423df7faa33cee18abe95938b",
-          "content_type": "image/png",
-          "width": 1280,
-          "height": 720,
-          "bytes": 708798,
-          "fetched_at": "2026-12-12T17:18:41.291Z"
-        }
-      ],
       "failure_reason": null
     },
     {
