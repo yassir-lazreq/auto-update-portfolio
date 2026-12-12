@@ -10,8 +10,10 @@
  *   2. readme_image     — the best usable image mirrored from the README
  *   3. cover_only       — nothing usable; the site renders its generated cover
  *
- * Nothing is deployed and no source code is fetched. Unchanged repositories
- * are skipped without a single GitHub API call.
+ * Deployment is a separate pass (`showcase/deploy.mjs`): a verified public
+ * Hugging Face Space is picked up here as the demo URL, so a deployed app gets
+ * a real screenshot without any manual step. Unchanged repositories are skipped
+ * without a single GitHub API call.
  *
  * Usage:
  *   node showcase/run.mjs                    # full run
@@ -25,13 +27,16 @@ import { existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { loadEnv, githubToken, githubUsername, ROOT } from "./lib/env.mjs";
-import { listPublicRepos, latestCommitSha, getReadme, getRepoTree, rawFile } from "./lib/github.mjs";
+import { listPublicRepos, latestCommitSha, getReadme, rawFile } from "./lib/github.mjs";
+import { readTree } from "./lib/tree.mjs";
+import { mapPool } from "./lib/parallel.mjs";
 import { classifyRepo } from "./lib/classify.mjs";
 import { extractReadmeImages, findDemoCandidates, readmeBaseUrl } from "./lib/readme.mjs";
 import { imageInfo, isUsableImage, extensionFor, ACCEPTED_IMAGE_TYPES } from "./lib/images.mjs";
 import { captureUrl, closeBrowser } from "./lib/screenshot.mjs";
 import { safeFetchBuffer, probeUrl } from "./lib/net.mjs";
 import { createStorage, assetKey } from "./lib/storage.mjs";
+import { demoIndex, readDeployments } from "./lib/deployments.mjs";
 import {
   emptyManifest,
   indexByRepo,
@@ -88,41 +93,7 @@ function assetFileExists(url) {
   return existsSync(path.join(ROOT, "public", url));
 }
 
-async function mapPool(items, limit, worker) {
-  const results = new Array(items.length);
-  let cursor = 0;
-  const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (cursor < items.length) {
-      const index = cursor++;
-      results[index] = await worker(items[index], index);
-    }
-  });
-  await Promise.all(runners);
-  return results;
-}
-
 /* ── capture ─────────────────────────────────────────────────────────── */
-
-async function readTree(owner, repo, ref, cacheDir) {
-  const cacheFile = path.join(cacheDir, `${owner}-${repo}-${ref.slice(0, 12)}.json`);
-  if (existsSync(cacheFile)) {
-    try {
-      const { readFileSync } = await import("node:fs");
-      return JSON.parse(readFileSync(cacheFile, "utf8"));
-    } catch {
-      // fall through to a fresh fetch
-    }
-  }
-  const tree = await getRepoTree(owner, repo, ref);
-  try {
-    const { mkdirSync, writeFileSync } = await import("node:fs");
-    mkdirSync(cacheDir, { recursive: true });
-    writeFileSync(cacheFile, JSON.stringify(tree), "utf8");
-  } catch {
-    // cache is best-effort
-  }
-  return tree;
-}
 
 async function classify(owner, repo, ref, tree) {
   const lower = tree.paths.map((p) => p.toLowerCase());
@@ -146,7 +117,7 @@ async function classify(owner, repo, ref, tree) {
   });
 }
 
-async function tryLiveScreenshot({ repo, readmeText, options, storage, log }) {
+async function tryLiveScreenshot({ repo, readmeText, options, storage, log, spaceDemo }) {
   if (!options.screenshot) return null;
 
   const candidates = findDemoCandidates({
@@ -154,6 +125,7 @@ async function tryLiveScreenshot({ repo, readmeText, options, storage, log }) {
     text: readmeText,
     repoName: repo.name,
     owner: repo.owner,
+    extra: spaceDemo ? [{ url: spaceDemo, source: "huggingface_space" }] : [],
   }).slice(0, 4);
 
   for (const candidate of candidates) {
@@ -238,9 +210,11 @@ async function tryReadmeImage({ repo, readme, storage, log }) {
 }
 
 async function processRepo(repo, context) {
-  const { options, previousIndex, storage, cacheDir, log } = context;
+  const { options, previousIndex, storage, log, spaceDemos } = context;
+  const spaceDemo = spaceDemos.get(repo.name) ?? null;
 
   const previous = previousIndex.get(repo.name);
+  const spaceCheck = (entry) => !spaceDemo || entry?.demo_url === spaceDemo;
 
   // Cheap fingerprint: pushed_at moves on every commit, so an unchanged value
   // means the commit SHA and README are unchanged too. Zero API calls.
@@ -248,6 +222,7 @@ async function processRepo(repo, context) {
     !options.force &&
     previous &&
     previous.pushed_at === repo.pushedAt &&
+    spaceCheck(previous) &&
     isFresh(previous, { commitSha: previous.commit_sha, readmeSha: previous.readme_sha, pushedAt: repo.pushedAt }) &&
     (previous.status === "cover_only" || assetFileExists(primaryAsset(previous)?.url))
   ) {
@@ -264,6 +239,7 @@ async function processRepo(repo, context) {
     previous &&
     headSha &&
     previous.commit_sha === headSha &&
+    spaceCheck(previous) &&
     (previous.readme_sha ?? null) === readmeSha &&
     previous.status !== "failed" &&
     (previous.status === "cover_only" || assetFileExists(primaryAsset(previous)?.url))
@@ -273,7 +249,7 @@ async function processRepo(repo, context) {
     return { entry: { ...previous, pushed_at: repo.pushedAt }, reused: true };
   }
 
-  const tree = await readTree(repo.owner, repo.name, headSha ?? repo.defaultBranch, cacheDir);
+  const tree = await readTree(repo.owner, repo.name, headSha ?? repo.defaultBranch);
   const classification = await classify(
     repo.owner,
     repo.name,
@@ -305,6 +281,7 @@ async function processRepo(repo, context) {
     options,
     storage,
     log,
+    spaceDemo,
   });
 
   if (live) {
@@ -334,6 +311,7 @@ async function processRepo(repo, context) {
     text: readme?.text,
     repoName: repo.name,
     owner: repo.owner,
+    extra: spaceDemo ? [{ url: spaceDemo, source: "huggingface_space" }] : [],
   })[0];
   if (fallbackDemo) {
     entry.demo_url = fallbackDemo.url;
@@ -372,7 +350,10 @@ async function main() {
   console.log(`Showcase: ${repos.length} repo(s), concurrency ${options.concurrency}, screenshot=${options.screenshot}`);
   console.log(`Manifest: ${previous.repos.length} existing entries\n`);
 
-  const cacheDir = path.join(ROOT, "data", ".cache", "showcase", "trees");
+  const spaceDemos = demoIndex(readDeployments());
+  if (spaceDemos.size) {
+    console.log(`Deployed demos: ${spaceDemos.size} verified Space(s) will be captured as demo URLs.`);
+  }
   let completed = 0;
 
   const results = await mapPool(repos, options.concurrency, async (repo) => {
@@ -386,7 +367,7 @@ async function main() {
         options,
         previousIndex,
         storage,
-        cacheDir,
+        spaceDemos,
         log,
       });
       completed++;

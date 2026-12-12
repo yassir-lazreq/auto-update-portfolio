@@ -1,19 +1,21 @@
 name: Project showcase
 
-# Captures a real visual for every public repository and commits the result.
+# Captures a real visual for every public repository, deploys opted-in apps to
+# Hugging Face Spaces, and commits the result.
 #
-# - Live demo URL found -> headless screenshot (sanity-checked)
-# - otherwise          -> best usable image mirrored from the README
-# - otherwise          -> cover_only; the site renders its generated cover
+# - App that passes the suitability check -> Space created/updated, verified,
+#   then linked from the portfolio
+# - Live demo URL found   -> headless screenshot (sanity-checked)
+# - otherwise             -> best usable image mirrored from the README
+# - otherwise             -> cover_only; the site renders its generated cover
 #
 # Unchanged repositories are skipped by fingerprint, so a quiet week costs
-# almost nothing. This workflow never deploys code and never reads private
-# repositories.
+# almost nothing. No private repository is ever read or published.
 
 on:
   schedule:
-    # Mondays at 04:17 UTC
-    - cron: "17 4 * * 1"
+    # Daily at 04:17 UTC: a new repository is picked up the next morning.
+    - cron: "17 4 * * *"
   workflow_dispatch:
     inputs:
       force:
@@ -24,6 +26,10 @@ on:
         description: "Only process the N most recently updated repositories"
         type: string
         default: ""
+      deploy:
+        description: "Deploy new Hugging Face Spaces for repos that pass the check"
+        type: boolean
+        default: true
 
 concurrency:
   group: showcase
@@ -35,7 +41,7 @@ permissions:
 jobs:
   capture:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
 
     steps:
       - uses: actions/checkout@v4
@@ -50,6 +56,20 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
+      - name: Deploy to Hugging Face Spaces
+        if: ${{ inputs.deploy != false }}
+        env:
+          SHOWCASE_GITHUB_TOKEN: ${{ secrets.SHOWCASE_GITHUB_TOKEN || github.token }}
+          SHOWCASE_GITHUB_USER: ${{ github.repository_owner }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::notice::HF_TOKEN is not set — running the deployer in plan mode."
+            node showcase/deploy.mjs --dry-run
+            exit 0
+          fi
+          node showcase/deploy.mjs --max 2 --timeout 900
+
       - name: Capture showcase
         env:
           # Read-only token used for discovery. Falls back to the workflow token,
@@ -62,7 +82,7 @@ jobs:
           if [ -n "${{ inputs.limit }}" ]; then args="$args --limit ${{ inputs.limit }}"; fi
           node showcase/run.mjs $args
 
-      - name: Commit manifest and assets
+      - name: Commit manifest, deployments and assets
         run: |
           git config user.name "showcase-bot"
           git config user.email "showcase-bot@users.noreply.github.com"

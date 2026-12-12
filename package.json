@@ -15,6 +15,8 @@
     "icons:generate": "node scripts/generate-icons.mjs",
     "showcase": "node showcase/run.mjs",
     "showcase:dry": "node showcase/run.mjs --dry-run --verbose",
+    "showcase:deploy": "node showcase/deploy.mjs",
+    "showcase:plan": "node showcase/deploy.mjs --dry-run --verbose",
     "deploy": "node scripts/deploy.mjs"
   },
   "engines": {
@@ -43,6 +45,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@huggingface/hub": "^2.18.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

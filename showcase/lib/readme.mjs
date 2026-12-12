@@ -149,10 +149,11 @@ function looksLikeAsset(url) {
 }
 
 /**
- * Collect live-demo candidates from the homepage field and README links.
+ * Collect live-demo candidates from the homepage field, a verified deployment,
+ * and README links.
  * Returns a de-duplicated list, best-first, with the reason for each score.
  */
-export function findDemoCandidates({ homepage, text, repoName, owner }) {
+export function findDemoCandidates({ homepage, text, repoName, owner, extra = [] }) {
   const seen = new Map();
 
   const add = (rawUrl, source, extraScore = 0) => {
@@ -172,8 +173,9 @@ export function findDemoCandidates({ homepage, text, repoName, owner }) {
     if (host.endsWith("shields.io") || host.endsWith("badgen.net")) return;
     if (looksLikeAsset(url)) return;
 
+    const trusted = source === "homepage" || source === "huggingface_space";
     const weight = hostWeight(url);
-    if (weight === 0 && source !== "homepage") return;
+    if (weight === 0 && !trusted) return;
 
     let score = weight + extraScore;
     if (source === "homepage") score += 10;
@@ -188,6 +190,9 @@ export function findDemoCandidates({ homepage, text, repoName, owner }) {
     seen.set(key, { url: url.toString(), score, source, host });
   };
 
+  // A Space we deployed and verified outranks a README link: it is known to be
+  // ours and known to be serving.
+  for (const candidate of extra) add(candidate.url, candidate.source ?? "huggingface_space", 20);
   add(homepage, "homepage", 0);
 
   if (text) {

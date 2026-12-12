@@ -13,7 +13,9 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 export const DATA_DIR = path.join(ROOT, "data", "showcase");
 export const PUBLIC_DIR = path.join(ROOT, "public", "showcase");
 export const MANIFEST_PATH = path.join(DATA_DIR, "manifest.json");
+export const DEPLOYMENTS_PATH = path.join(DATA_DIR, "deployments.json");
 export const CACHE_DIR = path.join(ROOT, "data", ".cache", "showcase");
+export const CLONE_DIR = path.join(CACHE_DIR, "clones");
 
 export function loadEnv() {
   for (const file of [".env.local", ".env"]) {
@@ -49,4 +51,20 @@ export function githubToken() {
 
 export function githubUsername() {
   return process.env.SHOWCASE_GITHUB_USER || process.env.GITHUB_USER || "yassir-lazreq";
+}
+
+/** Hugging Face write token used by the Space deployer. Never logged. */
+export function hfToken() {
+  return process.env.HF_TOKEN || process.env.HUGGINGFACE_TOKEN || null;
+}
+
+/** Optional explicit namespace; otherwise resolved from the token. */
+export function hfNamespace() {
+  return process.env.HF_NAMESPACE || null;
+}
+
+/** Free accounts can host a fixed number of ZeroGPU Spaces. */
+export function hfSpaceBudget() {
+  const raw = Number(process.env.HF_SPACE_BUDGET);
+  return Number.isFinite(raw) && raw > 0 ? raw : null;
 }
