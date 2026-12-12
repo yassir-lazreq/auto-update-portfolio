@@ -36,6 +36,7 @@ npm run showcase -- --repo NAME  # single repo
 npm run showcase -- --limit 5    # first N repos (keeps the rest of the manifest)
 npm run showcase -- --force      # ignore fingerprint cache
 npm run showcase -- --no-screenshot
+npm run showcase -- --allow-shrink   # accept a genuine drop in repository count
 npm run showcase:dry             # print planned work, write nothing
 ```
 

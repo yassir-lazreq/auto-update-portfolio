@@ -21,6 +21,7 @@
  *   node showcase/run.mjs --repo MediCare-   # single repo (repeatable)
  *   node showcase/run.mjs --force            # ignore fingerprint
  *   node showcase/run.mjs --no-screenshot    # README images + covers only
+ *   node showcase/run.mjs --allow-shrink     # accept discovery of far fewer repos
  *   node showcase/run.mjs --dry-run          # no writes
  */
 import { existsSync } from "node:fs";
@@ -37,6 +38,7 @@ import { captureUrl, closeBrowser } from "./lib/screenshot.mjs";
 import { safeFetchBuffer, probeUrl } from "./lib/net.mjs";
 import { createStorage, assetKey } from "./lib/storage.mjs";
 import { demoIndex, readDeployments } from "./lib/deployments.mjs";
+import { coverageCheck } from "./lib/guard.mjs";
 import {
   emptyManifest,
   indexByRepo,
@@ -57,6 +59,7 @@ function parseArgs(argv) {
     screenshot: true,
     dryRun: false,
     concurrency: 3,
+    allowShrink: false,
     verbose: false,
   };
   for (let i = 0; i < argv.length; i++) {
@@ -70,10 +73,11 @@ function parseArgs(argv) {
     else if (arg === "--force") options.force = true;
     else if (arg === "--no-screenshot") options.screenshot = false;
     else if (arg === "--dry-run") options.dryRun = true;
+    else if (arg === "--allow-shrink") options.allowShrink = true;
     else if (arg === "--verbose" || arg === "-v") options.verbose = true;
     else if (arg === "--help" || arg === "-h") {
       console.log(
-        "Usage: node showcase/run.mjs [--repo NAME]... [--limit N] [--concurrency N] [--force] [--no-screenshot] [--dry-run] [--verbose]"
+        "Usage: node showcase/run.mjs [--repo NAME]... [--limit N] [--concurrency N] [--force] [--no-screenshot] [--dry-run] [--allow-shrink] [--verbose]"
       );
       process.exit(0);
     }
@@ -341,6 +345,24 @@ async function main() {
   const previousIndex = indexByRepo(previous);
 
   let repos = await listPublicRepos(user);
+
+  // A degraded token (for example the workflow's built-in GITHUB_TOKEN, which
+  // only sees this repository) lists almost nothing. Treating that as "all the
+  // other repositories were deleted" would rewrite the manifest to a single
+  // entry and prune every screenshot, so refuse instead.
+  const isFullRun = !options.repos.length && !Number.isFinite(options.limit);
+  if (isFullRun) {
+    const check = coverageCheck({
+      discovered: repos.length,
+      previous: previous.repos.length,
+      allowShrink: options.allowShrink,
+    });
+    if (!check.ok) {
+      console.error(`Refusing to continue: ${check.reason}`);
+      process.exit(1);
+    }
+  }
+
   if (options.repos.length) {
     const wanted = new Set(options.repos.map((r) => r.toLowerCase()));
     repos = repos.filter((repo) => wanted.has(repo.name.toLowerCase()));
@@ -398,7 +420,6 @@ async function main() {
     }
   });
 
-  const isFullRun = !options.repos.length && !Number.isFinite(options.limit);
   const merged = isFullRun
     ? results
     : (() => {
