@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-13T17:12:07.043Z",
+  "generated_at": "2026-12-13T19:11:26.057Z",
   "username": "yassir-lazreq",
   "repos": [
     {
@@ -10,24 +10,24 @@
       "type": "web_app",
       "classification": "package.json + next",
       "status": "screenshot",
-      "commit_sha": "4c3e180d47900c6d4553bc5a2063da19fc74a0b3",
+      "commit_sha": "319dc0f4c0db802cd3d206d2e583695551a256c0",
       "readme_sha": "be727beac636d5528fc00cadb6a418707228c4ce",
-      "pushed_at": "2026-12-13T17:01:32Z",
+      "pushed_at": "2026-12-13T17:12:08Z",
       "demo_url": "https://portfolio-yassir-seven.vercel.app/",
       "demo_source": "homepage",
-      "generated_at": "2026-12-13T17:12:01.360Z",
+      "generated_at": "2026-12-13T19:11:21.071Z",
       "assets": [
         {
           "type": "primary",
           "method": "live_screenshot",
-          "url": "/showcase/auto-update-portfolio-4c3e180d-9c6c40.png",
+          "url": "/showcase/auto-update-portfolio-319dc0f4-f57264.png",
           "source_url": "https://portfolio-yassir-seven.vercel.app/",
-          "commit_sha": "4c3e180d47900c6d4553bc5a2063da19fc74a0b3",
+          "commit_sha": "319dc0f4c0db802cd3d206d2e583695551a256c0",
           "content_type": "image/png",
           "width": 1280,
           "height": 720,
-          "bytes": 708621,
-          "fetched_at": "2026-12-13T17:12:07.033Z"
+          "bytes": 704276,
+          "fetched_at": "2026-12-13T19:11:26.049Z"
         }
       ],
       "failure_reason": null
