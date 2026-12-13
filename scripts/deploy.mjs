@@ -190,12 +190,27 @@ async function api(token, pathname, { method = "GET", body, headers: extraHeader
 
 /**
  * Vercel's current account type requires a team scope for API calls, but a
- * Hobby (free) team is enough. Reuse an existing one or create it on the fly.
+ * Hobby (free) team is enough. The team can be pinned with `--team <id|slug>` or
+ * `VERCEL_TEAM_ID`, which also keeps the script from ever trying to create one:
+ * creating a team needs a re-authenticated token, and a flaky team listing used
+ * to end in a confusing "Could not create a team: Not authorized" failure.
  */
-async function resolveTeamId(token) {
+async function resolveTeamId(token, preferred) {
   const res = await api(token, "/v2/teams");
-  if (res?.teams?.length) {
-    const team = res.teams[0];
+  const teams = res?.teams ?? [];
+
+  if (preferred) {
+    const match = teams.find((team) => team.id === preferred || team.slug === preferred);
+    if (match) {
+      console.log(`Using team @${match.slug}`);
+      return match.id;
+    }
+    console.log(`Using configured team ${preferred}`);
+    return preferred;
+  }
+
+  if (teams.length) {
+    const team = teams[0];
     console.log(`Using team @${team.slug}`);
     return team.id;
   }
@@ -240,6 +255,7 @@ Options:
   --dry-run        list files that would be uploaded and exit
   --project <name> project name (default: 'portfolio-yassir')
   --target <name>  deployment target (default: production)
+  --team <id|slug> team scope to deploy into (default: first team, or $VERCEL_TEAM_ID)
   --alias <domain> readable domain to point at this build (default:
                    'portfolio-yassir-seven.vercel.app'; pass an empty string to skip)
   --env K=V        upsert an environment variable (repeatable; encrypted)
@@ -252,6 +268,7 @@ function parseArgs(argv) {
     project: "portfolio-yassir",
     target: "production",
     alias: "portfolio-yassir-seven.vercel.app",
+    team: process.env.VERCEL_TEAM_ID ?? "",
     env: [],
   };
   for (let i = 0; i < argv.length; i++) {
@@ -260,6 +277,7 @@ function parseArgs(argv) {
     else if (a === "--help" || a === "-h") { printUsage(); process.exit(0); }
     else if (a === "--project") args.project = argv[++i];
     else if (a === "--target") args.target = argv[++i];
+    else if (a === "--team") args.team = argv[++i];
     else if (a === "--alias") args.alias = argv[++i];
     else if (a === "--env") {
       const pair = argv[++i];
@@ -295,7 +313,7 @@ async function main() {
 
   const user = await api(token, "/v2/user");
   console.log(`Authenticated as @${user.user?.username ?? "unknown"}`);
-  const teamId = await resolveTeamId(token);
+  const teamId = await resolveTeamId(token, args.team);
   await ensureProject(token, args.project, teamId);
 
   /**
