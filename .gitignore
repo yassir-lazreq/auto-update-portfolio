@@ -52,3 +52,5 @@ linkedin-post/
 
 # personal documents (CVs, etc. — never commit)
 /docs/yassir lazreq cv AI 2.pdf
+*.out
+*.err
