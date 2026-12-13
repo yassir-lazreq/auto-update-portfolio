@@ -28,21 +28,25 @@ export function assetKey(repoName, commitSha, extension, contentHash = null) {
 }
 
 export class LocalStorage {
-  constructor(directory = PUBLIC_DIR) {
+  constructor(directory = PUBLIC_DIR, { dryRun = false } = {}) {
     this.directory = directory;
+    this.dryRun = dryRun;
     this.urls = new Set();
   }
 
   async init() {
+    if (this.dryRun) return;
     mkdirSync(this.directory, { recursive: true });
   }
 
   /** Persist a buffer and return its public URL path. */
   async put(key, buffer) {
-    const filePath = path.join(this.directory, key);
-    writeFileSync(filePath, buffer);
     const url = `/showcase/${key}`;
     this.urls.add(url);
+    // A dry run reports the asset it would write without leaving a file behind
+    // (which used to strand unreferenced images in public/showcase).
+    if (this.dryRun) return { url, key, bytes: buffer.byteLength };
+    writeFileSync(path.join(this.directory, key), buffer);
     return { url, key, bytes: buffer.byteLength };
   }
 
@@ -69,6 +73,6 @@ export class LocalStorage {
   }
 }
 
-export function createStorage() {
-  return new LocalStorage();
+export function createStorage({ dryRun = false } = {}) {
+  return new LocalStorage(PUBLIC_DIR, { dryRun });
 }

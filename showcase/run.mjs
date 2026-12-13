@@ -338,7 +338,7 @@ async function main() {
     console.warn("! No GitHub token found (set SHOWCASE_GITHUB_TOKEN). Rate limit is 60 req/h.");
   }
 
-  const storage = createStorage();
+  const storage = createStorage({ dryRun: options.dryRun });
   if (!options.dryRun) await storage.init();
 
   const previous = readManifest() ?? emptyManifest(user);
