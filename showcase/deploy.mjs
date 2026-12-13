@@ -25,7 +25,7 @@ import { rmSync } from "node:fs";import { listPublicRepos, latestCommitSha, getR
 import { readTree } from "./lib/tree.mjs";
 import { mapPool } from "./lib/parallel.mjs";
 import { analyzeRepo, rankEntryPaths } from "./lib/detect.mjs";
-import { decideDeployment } from "./lib/policy.mjs";
+import { decideDeployment, isRetryableBlocked } from "./lib/policy.mjs";
 import {
   buildRequirements,
   buildSpaceFiles,
@@ -389,12 +389,13 @@ async function main() {
     }
 
     // Skip work that is already recorded and still valid before spending time
-    // on anything else. Unchanged repositories cost zero API calls.
+    // on anything else. Unchanged repositories cost zero API calls — but a
+    // blocker that depends on the account (plan, Space budget) must be
+    // re-evaluated, otherwise a PRO upgrade would never take effect.
     if (!options.force && prior && prior.pushed_at === repo.pushedAt) {
       const retryable =
         prior.status === "failed" ||
-        (prior.status === "blocked" &&
-          prior.blockers?.some((blocker) => blocker.code === "space_budget"));
+        (prior.status === "blocked" && isRetryableBlocked(prior.blockers));
       if (!retryable) {
         if (options.verbose) log(`unchanged (${prior.status})`);
         continue;

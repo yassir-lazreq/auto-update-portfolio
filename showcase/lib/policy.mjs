@@ -54,3 +54,16 @@ export function decideDeployment({ verdict, identity, zeroGpuUsed = 0, zeroGpuBu
 
   return { action: "deploy", blockers: [] };
 }
+
+/**
+ * Blocker codes that depend on the Hugging Face account rather than on the
+ * repository. A plan upgrade or a Space being deleted changes the answer with
+ * no new commit, so a blocked entry carrying one of these codes is re-inspected
+ * on the next run instead of being cached forever.
+ */
+export const ACCOUNT_DEPENDENT_BLOCKERS = ["paid_plan_required", "space_budget"];
+
+/** @param {Array<{code: string}>} [blockers] */
+export function isRetryableBlocked(blockers = []) {
+  return blockers.some((blocker) => ACCOUNT_DEPENDENT_BLOCKERS.includes(blocker?.code));
+}
