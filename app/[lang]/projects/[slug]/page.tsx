@@ -108,16 +108,31 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const project = await getProjectBySlug(slug);
   if (!project || !project.isVisible) notFound();
 
-  const readmePromise = getReadme(project.name);
-  const [readme, contributors, latestRelease, commitActivity, languages, cover, aiSummary, allProjects] =
+  /**
+   * Everything below is enrichment: a README, a chart, a generated summary.
+   * None of it is worth a 500, so each source falls back to an empty value and
+   * the failure is logged instead of taking the whole page down. Previously a
+   * single upstream hiccup during an on-demand render turned the page into an
+   * error response until the cache was repopulated.
+   */
+  const safe = async <T,>(label: string, fallback: T, run: () => Promise<T>): Promise<T> => {
+    try {
+      return await run();
+    } catch (error) {
+      console.error(`[project:${slug}] ${label} failed:`, error);
+      return fallback;
+    }
+  };
+
+  const readme = await safe("readme", null, () => getReadme(project.name));
+  const [contributors, latestRelease, commitActivity, languages, cover, aiSummary, allProjects] =
     await Promise.all([
-      readmePromise,
-      getContributors(project.name),
-      getLatestRelease(project.name),
-      getCommitActivity(project.name),
-      getLanguages(project.name),
-      resolveCover(project),
-      getAiSummary(project.name, await readmePromise),
+      safe("contributors", [], () => getContributors(project.name)),
+      safe("release", null, () => getLatestRelease(project.name)),
+      safe("activity", [], () => getCommitActivity(project.name)),
+      safe("languages", {}, () => getLanguages(project.name)),
+      safe("cover", null, () => resolveCover(project)),
+      safe("summary", null, () => getAiSummary(project.name, readme)),
       getCachedVisibleProjects(),
     ]);
 
