@@ -13,10 +13,18 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
 
       - run: npm ci
+
+      - name: Verify showcase token
+        # The daily capture needs a token that can see every repository; the
+        # built-in GITHUB_TOKEN cannot, and the run would silently stop.
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          SHOWCASE_GITHUB_TOKEN: ${{ secrets.SHOWCASE_GITHUB_TOKEN }}
+        run: node showcase/check-token.mjs
 
       - name: Typecheck
         run: npm run typecheck
