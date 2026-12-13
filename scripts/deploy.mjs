@@ -196,8 +196,17 @@ async function api(token, pathname, { method = "GET", body, headers: extraHeader
  * to end in a confusing "Could not create a team: Not authorized" failure.
  */
 async function resolveTeamId(token, preferred) {
-  const res = await api(token, "/v2/teams");
-  const teams = res?.teams ?? [];
+  let teams = [];
+  try {
+    const res = await api(token, "/v2/teams");
+    teams = res?.teams ?? [];
+  } catch (err) {
+    // A token created inside a team cannot list teams (403). That is fine when
+    // the scope is pinned, and it is the only way to deploy in that case.
+    if (!preferred) {
+      console.warn(`  ! Could not list teams (${err.message})`);
+    }
+  }
 
   if (preferred) {
     const match = teams.find((team) => team.id === preferred || team.slug === preferred);
@@ -221,7 +230,12 @@ async function resolveTeamId(token, preferred) {
       console.log(`Created free team @${slug} (required by the API for this account type)`);
       return created.id;
     } catch (err) {
-      if (i === 10) throw new Error(`Could not create a team: ${err.message}`);
+      if (i === 10) {
+        throw new Error(
+          `Could not create a team: ${err.message}\n` +
+            "Pass --team <id|slug>, or set VERCEL_TEAM_ID, to deploy into an existing team."
+        );
+      }
     }
   }
 }
@@ -311,8 +325,16 @@ async function main() {
     process.exit(1);
   }
 
-  const user = await api(token, "/v2/user");
-  console.log(`Authenticated as @${user.user?.username ?? "unknown"}`);
+  // A token created inside a team cannot read the personal account (404), which
+  // is normal; only the team scope matters for everything that follows.
+  let username = "team-scoped token";
+  try {
+    const user = await api(token, "/v2/user");
+    username = user.user?.username ?? "unknown";
+  } catch {
+    /* expected for team-scoped tokens */
+  }
+  console.log(`Authenticated as @${username}`);
   const teamId = await resolveTeamId(token, args.team);
   await ensureProject(token, args.project, teamId);
 
