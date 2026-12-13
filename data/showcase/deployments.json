@@ -1,0 +1,571 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-13T16:45:41.601Z",
+  "provider": "huggingface",
+  "deployments": [
+    {
+      "repo": "chatbot-service-client-LMM",
+      "owner": "yassir-lazreq",
+      "repo_url": "https://github.com/yassir-lazreq/chatbot-service-client-LMM",
+      "pushed_at": "2026-12-11T16:44:25Z",
+      "commit_sha": "fcdc18943970768537bea4b6883e681613c670f1",
+      "space_id": null,
+      "space_url": null,
+      "app_url": null,
+      "visibility": null,
+      "sdk": "docker",
+      "framework": "streamlit",
+      "entrypoint": "app/streamlit_app.py",
+      "status": "blocked",
+      "attempts": 1,
+      "blockers": [
+        {
+          "code": "paid_plan_required",
+          "message": "streamlit needs a Docker Space, which Hugging Face requires a PRO plan for. Gradio apps deploy free."
+        }
+      ],
+      "warnings": [
+        {
+          "code": "no_license",
+          "message": "No LICENSE file; the Space shows no license badge."
+        },
+        {
+          "code": "unpinned_dependencies",
+          "message": "7 unpinned dependencies (evaluate, sacrebleu, rouge-score, bert-score, streamlit, …); builds can drift."
+        },
+        {
+          "code": "heavy_dependencies",
+          "message": "Heavy dependencies (torch, transformers, accelerate); first build will take a while."
+        }
+      ],
+      "checks": {
+        "python": true,
+        "repoSize": true,
+        "secrets": true,
+        "license": false,
+        "dependencies": true,
+        "framework": true,
+        "entrypoint": true,
+        "config": true,
+        "reproducible": false
+      },
+      "created_at": "2026-12-13T16:45:30.480Z",
+      "updated_at": "2026-12-13T16:45:30.480Z",
+      "last_error": null
+    },
+    {
+      "repo": "Classification_newspaper_NLP",
+      "owner": "yassir-lazreq",
+      "repo_url": "https://github.com/yassir-lazreq/Classification_newspaper_NLP",
+      "pushed_at": "2026-12-04T16:51:13Z",
+      "commit_sha": "b37c18d8b606adbb800f76d99646e13e5d7f40cd",
+      "space_id": null,
+      "space_url": null,
+      "app_url": null,
+      "visibility": null,
+      "sdk": "docker",
+      "framework": "streamlit",
+      "entrypoint": null,
+      "status": "blocked",
+      "attempts": 1,
+      "blockers": [
+        {
+          "code": "no_entrypoint",
+          "message": "No streamlit entry point could be identified."
+        }
+      ],
+      "warnings": [
+        {
+          "code": "no_license",
+          "message": "No LICENSE file; the Space shows no license badge."
+        },
+        {
+          "code": "heavy_dependencies",
+          "message": "Heavy dependencies (tensorflow, transformers); first build will take a while."
+        }
+      ],
+      "checks": {
+        "python": true,
+        "repoSize": true,
+        "secrets": true,
+        "license": false,
+        "dependencies": true,
+        "framework": true,
+        "entrypoint": false,
+        "config": true,
+        "reproducible": true
+      },
+      "created_at": "2026-12-13T16:45:35.605Z",
+      "updated_at": "2026-12-13T16:45:35.605Z",
+      "last_error": null
+    },
+    {
+      "repo": "warm_up_exercise",
+      "owner": "yassir-lazreq",
+      "repo_url": "https://github.com/yassir-lazreq/warm_up_exercise",
+      "pushed_at": "2026-12-04T14:19:13Z",
+      "commit_sha": "1f612fb115ed89b93fa2877e0b57833fd20737de",
+      "space_id": null,
+      "space_url": null,
+      "app_url": null,
+      "visibility": null,
+      "sdk": null,
+      "framework": null,
+      "entrypoint": null,
+      "status": "blocked",
+      "attempts": 1,
+      "blockers": [
+        {
+          "code": "notebook_only",
+          "message": "Only notebooks found; a deployable app entry point is required."
+        },
+        {
+          "code": "no_dependencies",
+          "message": "No requirements.txt or pyproject.toml dependencies to install."
+        },
+        {
+          "code": "no_framework",
+          "message": "No supported Python app framework (gradio, streamlit, fastapi, flask, dash)."
+        }
+      ],
+      "warnings": [
+        {
+          "code": "no_license",
+          "message": "No LICENSE file; the Space shows no license badge."
+        }
+      ],
+      "checks": {
+        "python": false,
+        "repoSize": true,
+        "secrets": true,
+        "license": false,
+        "dependencies": false,
+        "framework": false,
+        "entrypoint": false,
+        "config": true,
+        "reproducible": true
+      },
+      "created_at": "2026-12-13T16:45:38.203Z",
+      "updated_at": "2026-12-13T16:45:38.203Z",
+      "last_error": null
+    },
+    {
+      "repo": "Classification_images_Deep_Learning",
+      "owner": "yassir-lazreq",
+      "repo_url": "https://github.com/yassir-lazreq/Classification_images_Deep_Learning",
+      "pushed_at": "2026-12-04T14:18:57Z",
+      "commit_sha": "fd7a2eb134ee82c9c6ea1af7d704d65fdbfcef56",
+      "space_id": null,
+      "space_url": null,
+      "app_url": null,
+      "visibility": null,
+      "sdk": null,
+      "framework": null,
+      "entrypoint": null,
+      "status": "blocked",
+      "attempts": 1,
+      "blockers": [
+        {
+          "code": "no_framework",
+          "message": "No supported Python app framework (gradio, streamlit, fastapi, flask, dash)."
+        }
+      ],
+      "warnings": [
+        {
+          "code": "no_license",
+          "message": "No LICENSE file; the Space shows no license badge."
+        },
+        {
+          "code": "unpinned_dependencies",
+          "message": "9 unpinned dependencies (numpy, pandas, matplotlib, seaborn, scikit-learn, …); builds can drift."
+        },
+        {
+          "code": "heavy_dependencies",
+          "message": "Heavy dependencies (tensorflow); first build will take a while."
+        }
+      ],
+      "checks": {
+        "python": true,
+        "repoSize": true,
+        "secrets": true,
+        "license": false,
+        "dependencies": true,
+        "framework": false,
+        "entrypoint": false,
+        "config": true,
+        "reproducible": false
+      },
+      "created_at": "2026-12-13T16:45:31.465Z",
+      "updated_at": "2026-12-13T16:45:31.465Z",
+      "last_error": null
+    },
+    {
+      "repo": "past-commits",
+      "owner": "yassir-lazreq",
+      "repo_url": "https://github.com/yassir-lazreq/past-commits",
+      "pushed_at": "2026-12-04T14:12:12Z",
+      "commit_sha": "3ac5819cdaa5e26b22e3d99731c4a080ba92fe96",
+      "space_id": null,
+      "space_url": null,
+      "app_url": null,
+      "visibility": null,
+      "sdk": null,
+      "framework": null,
+      "entrypoint": null,
+      "status": "blocked",
+      "attempts": 1,
+      "blockers": [
+        {
+          "code": "no_framework",
+          "message": "No supported Python app framework (gradio, streamlit, fastapi, flask, dash)."
+        }
+      ],
+      "warnings": [
+        {
+          "code": "no_license",
+          "message": "No LICENSE file; the Space shows no license badge."
+        }
+      ],
+      "checks": {
+        "python": true,
+        "repoSize": true,
+        "secrets": true,
+        "license": false,
+        "dependencies": true,
+        "framework": false,
+        "entrypoint": false,
+        "config": true,
+        "reproducible": true
+      },
+      "created_at": "2026-12-13T16:45:36.841Z",
+      "updated_at": "2026-12-13T16:45:36.841Z",
+      "last_error": null
+    },
+    {
+      "repo": "MRI_class_DL",
+      "owner": "yassir-lazreq",
+      "repo_url": "https://github.com/yassir-lazreq/MRI_class_DL",
+      "pushed_at": "2026-12-04T14:11:46Z",
+      "commit_sha": "f9c4134d5ea1115ab19becd547de91ce7a2f0638",
+      "space_id": null,
+      "space_url": null,
+      "app_url": null,
+      "visibility": null,
+      "sdk": null,
+      "framework": null,
+      "entrypoint": null,
+      "status": "blocked",
+      "attempts": 1,
+      "blockers": [
+        {
+          "code": "no_dependencies",
+          "message": "No requirements.txt or pyproject.toml dependencies to install."
+        },
+        {
+          "code": "no_framework",
+          "message": "No supported Python app framework (gradio, streamlit, fastapi, flask, dash)."
+        }
+      ],
+      "warnings": [
+        {
+          "code": "no_license",
+          "message": "No LICENSE file; the Space shows no license badge."
+        }
+      ],
+      "checks": {
+        "python": true,
+        "repoSize": true,
+        "secrets": true,
+        "license": false,
+        "dependencies": false,
+        "framework": false,
+        "entrypoint": false,
+        "config": true,
+        "reproducible": true
+      },
+      "created_at": "2026-12-13T16:45:33.230Z",
+      "updated_at": "2026-12-13T16:45:33.230Z",
+      "last_error": null
+    },
+    {
+      "repo": "live_coding_transfer_learning",
+      "owner": "yassir-lazreq",
+      "repo_url": "https://github.com/yassir-lazreq/live_coding_transfer_learning",
+      "pushed_at": "2026-12-04T14:10:48Z",
+      "commit_sha": "1408f2d026392576274e0751c43cb635a399f41c",
+      "space_id": null,
+      "space_url": null,
+      "app_url": null,
+      "visibility": null,
+      "sdk": null,
+      "framework": null,
+      "entrypoint": null,
+      "status": "blocked",
+      "attempts": 1,
+      "blockers": [
+        {
+          "code": "notebook_only",
+          "message": "Only notebooks found; a deployable app entry point is required."
+        },
+        {
+          "code": "no_framework",
+          "message": "No supported Python app framework (gradio, streamlit, fastapi, flask, dash)."
+        }
+      ],
+      "warnings": [
+        {
+          "code": "no_license",
+          "message": "No LICENSE file; the Space shows no license badge."
+        },
+        {
+          "code": "unpinned_dependencies",
+          "message": "2 unpinned dependencies (matplotlib, jupyter); builds can drift."
+        },
+        {
+          "code": "heavy_dependencies",
+          "message": "Heavy dependencies (torch, torchvision); first build will take a while."
+        }
+      ],
+      "checks": {
+        "python": false,
+        "repoSize": true,
+        "secrets": true,
+        "license": false,
+        "dependencies": true,
+        "framework": false,
+        "entrypoint": false,
+        "config": true,
+        "reproducible": false
+      },
+      "created_at": "2026-12-13T16:45:32.290Z",
+      "updated_at": "2026-12-13T16:45:32.290Z",
+      "last_error": null
+    },
+    {
+      "repo": "Pipeline-de-donn-es-m-t-o-pour-l-aide-la-d-cision",
+      "owner": "yassir-lazreq",
+      "repo_url": "https://github.com/yassir-lazreq/Pipeline-de-donn-es-m-t-o-pour-l-aide-la-d-cision",
+      "pushed_at": "2026-12-04T14:07:20Z",
+      "commit_sha": "92bd1d46eb4eef89e31729e3d8135b01fe9eaa81",
+      "space_id": null,
+      "space_url": null,
+      "app_url": null,
+      "visibility": null,
+      "sdk": "docker",
+      "framework": "streamlit",
+      "entrypoint": "dashboard.py",
+      "status": "blocked",
+      "attempts": 1,
+      "blockers": [
+        {
+          "code": "paid_plan_required",
+          "message": "streamlit needs a Docker Space, which Hugging Face requires a PRO plan for. Gradio apps deploy free."
+        }
+      ],
+      "warnings": [
+        {
+          "code": "no_license",
+          "message": "No LICENSE file; the Space shows no license badge."
+        },
+        {
+          "code": "unpinned_dependencies",
+          "message": "4 unpinned dependencies (streamlit, pandas, psycopg2-binary, pyarrow); builds can drift."
+        }
+      ],
+      "checks": {
+        "python": true,
+        "repoSize": true,
+        "secrets": true,
+        "license": false,
+        "dependencies": true,
+        "framework": true,
+        "entrypoint": true,
+        "config": true,
+        "reproducible": false
+      },
+      "created_at": "2026-12-13T16:45:39.505Z",
+      "updated_at": "2026-12-13T16:45:39.505Z",
+      "last_error": null
+    },
+    {
+      "repo": "Prediction_Prix_Immobilier-",
+      "owner": "yassir-lazreq",
+      "repo_url": "https://github.com/yassir-lazreq/Prediction_Prix_Immobilier-",
+      "pushed_at": "2026-12-04T14:07:07Z",
+      "commit_sha": "a049e1d0262a576e9f74ac3b92c87c81386dd7a9",
+      "space_id": null,
+      "space_url": null,
+      "app_url": null,
+      "visibility": null,
+      "sdk": "docker",
+      "framework": "streamlit",
+      "entrypoint": null,
+      "status": "blocked",
+      "attempts": 1,
+      "blockers": [
+        {
+          "code": "no_entrypoint",
+          "message": "No streamlit entry point could be identified."
+        }
+      ],
+      "warnings": [
+        {
+          "code": "no_license",
+          "message": "No LICENSE file; the Space shows no license badge."
+        }
+      ],
+      "checks": {
+        "python": true,
+        "repoSize": true,
+        "secrets": true,
+        "license": false,
+        "dependencies": true,
+        "framework": true,
+        "entrypoint": false,
+        "config": true,
+        "reproducible": true
+      },
+      "created_at": "2026-12-13T16:45:40.342Z",
+      "updated_at": "2026-12-13T16:45:40.342Z",
+      "last_error": null
+    },
+    {
+      "repo": "smart_movies",
+      "owner": "yassir-lazreq",
+      "repo_url": "https://github.com/yassir-lazreq/smart_movies",
+      "pushed_at": "2026-12-04T14:06:55Z",
+      "commit_sha": "4487095599d97f2eeb39a263716a93974400220b",
+      "space_id": null,
+      "space_url": null,
+      "app_url": null,
+      "visibility": null,
+      "sdk": null,
+      "framework": null,
+      "entrypoint": null,
+      "status": "blocked",
+      "attempts": 1,
+      "blockers": [
+        {
+          "code": "no_framework",
+          "message": "No supported Python app framework (gradio, streamlit, fastapi, flask, dash)."
+        }
+      ],
+      "warnings": [
+        {
+          "code": "no_license",
+          "message": "No LICENSE file; the Space shows no license badge."
+        }
+      ],
+      "checks": {
+        "python": true,
+        "repoSize": true,
+        "secrets": true,
+        "license": false,
+        "dependencies": true,
+        "framework": false,
+        "entrypoint": false,
+        "config": true,
+        "reproducible": true
+      },
+      "created_at": "2026-12-13T16:45:41.595Z",
+      "updated_at": "2026-12-13T16:45:41.595Z",
+      "last_error": null
+    },
+    {
+      "repo": "warm_up1",
+      "owner": "yassir-lazreq",
+      "repo_url": "https://github.com/yassir-lazreq/warm_up1",
+      "pushed_at": "2026-12-04T14:04:18Z",
+      "commit_sha": "8d2b69b15101c4fcaa887e72c574924aaea3a018",
+      "space_id": null,
+      "space_url": null,
+      "app_url": null,
+      "visibility": null,
+      "sdk": null,
+      "framework": null,
+      "entrypoint": null,
+      "status": "blocked",
+      "attempts": 1,
+      "blockers": [
+        {
+          "code": "notebook_only",
+          "message": "Only notebooks found; a deployable app entry point is required."
+        },
+        {
+          "code": "no_dependencies",
+          "message": "No requirements.txt or pyproject.toml dependencies to install."
+        },
+        {
+          "code": "no_framework",
+          "message": "No supported Python app framework (gradio, streamlit, fastapi, flask, dash)."
+        }
+      ],
+      "warnings": [
+        {
+          "code": "no_license",
+          "message": "No LICENSE file; the Space shows no license badge."
+        }
+      ],
+      "checks": {
+        "python": false,
+        "repoSize": true,
+        "secrets": true,
+        "license": false,
+        "dependencies": false,
+        "framework": false,
+        "entrypoint": false,
+        "config": true,
+        "reproducible": true
+      },
+      "created_at": "2026-12-13T16:45:37.514Z",
+      "updated_at": "2026-12-13T16:45:37.514Z",
+      "last_error": null
+    },
+    {
+      "repo": "sante_mentale_Prediction-",
+      "owner": "yassir-lazreq",
+      "repo_url": "https://github.com/yassir-lazreq/sante_mentale_Prediction-",
+      "pushed_at": "2026-12-04T14:03:32Z",
+      "commit_sha": "2199ecff6ee1c99804bb7fb3eaaa2d17ee271bac",
+      "space_id": null,
+      "space_url": null,
+      "app_url": null,
+      "visibility": null,
+      "sdk": "docker",
+      "framework": "streamlit",
+      "entrypoint": "app/app.py",
+      "status": "blocked",
+      "attempts": 1,
+      "blockers": [
+        {
+          "code": "paid_plan_required",
+          "message": "streamlit needs a Docker Space, which Hugging Face requires a PRO plan for. Gradio apps deploy free."
+        }
+      ],
+      "warnings": [
+        {
+          "code": "no_license",
+          "message": "No LICENSE file; the Space shows no license badge."
+        },
+        {
+          "code": "unpinned_dependencies",
+          "message": "8 unpinned dependencies (pandas, numpy, matplotlib, seaborn, joblib, …); builds can drift."
+        }
+      ],
+      "checks": {
+        "python": true,
+        "repoSize": true,
+        "secrets": true,
+        "license": false,
+        "dependencies": true,
+        "framework": true,
+        "entrypoint": true,
+        "config": true,
+        "reproducible": false
+      },
+      "created_at": "2026-12-13T16:45:34.386Z",
+      "updated_at": "2026-12-13T16:45:34.386Z",
+      "last_error": null
+    }
+  ]
+}
