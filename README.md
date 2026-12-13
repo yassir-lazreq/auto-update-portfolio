@@ -40,6 +40,8 @@ shadcn-style UI · GitHub GraphQL/REST**.
 
 ## Getting started
 
+Requires Node 24 (pinned in `package.json` `engines`; Vercel builds with it).
+
 ```bash
 npm install
 npm run dev
@@ -198,14 +200,19 @@ bug with "Northstar" accounts), deploy through the REST API instead — this
 uploads the working directory (including the git-ignored `private/`), refreshes
 `PRIVATE_CONFIG_BUNDLE`, and runs the build with real data. Note: this account
 type requires a team scope for API calls, so the script reuses your existing
-team or creates a free Hobby one on the first run (no cost).
+team or creates a free Hobby one on the first run (no cost). If the token cannot
+see the team (`Not authorized: Trying to access resource under scope`), create
+a new token while the team is selected as the current scope, or pin the scope
+explicitly with `--team <team-id>` / `VERCEL_TEAM_ID`.
 
-1. Create a token at <https://vercel.com/account/tokens>.
+1. Create a token at <https://vercel.com/account/tokens> **with the team
+   selected in the scope picker** — a personal-scope token cannot deploy into a
+   team project.
 2. Set it for the command: `$env:VERCEL_TOKEN = "<token>"` (session-only).
 3. Set your production env vars in the dashboard (project settings) or via
    `npm run deploy -- --env KEY=VALUE` (stored encrypted).
 4. Preview what will be uploaded: `npm run deploy -- --dry-run`
-5. Ship: `npm run deploy`
+5. Ship: `npm run deploy` (add `--team <id|slug>` if scope resolution is flaky)
 
 The project is created automatically on the first run (`portfolio-yassir`).
 
