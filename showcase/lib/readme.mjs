@@ -156,7 +156,7 @@ function looksLikeAsset(url) {
 export function findDemoCandidates({ homepage, text, repoName, owner, extra = [] }) {
   const seen = new Map();
 
-  const add = (rawUrl, source, extraScore = 0) => {
+  const add = (rawUrl, source, extraScore = 0, { trustedSource = false, verified = false } = {}) => {
     if (!rawUrl) return;
     let url;
     try {
@@ -173,7 +173,9 @@ export function findDemoCandidates({ homepage, text, repoName, owner, extra = []
     if (host.endsWith("shields.io") || host.endsWith("badgen.net")) return;
     if (looksLikeAsset(url)) return;
 
-    const trusted = source === "homepage" || source === "huggingface_space";
+    // A demo we deployed ourselves, or one the owner recorded in hosted.json,
+    // is trusted regardless of how popular the host is.
+    const trusted = trustedSource || source === "homepage";
     const weight = hostWeight(url);
     if (weight === 0 && !trusted) return;
 
@@ -187,12 +189,14 @@ export function findDemoCandidates({ homepage, text, repoName, owner, extra = []
     const key = `${url.origin}${url.pathname}`.replace(/\/$/, "");
     const existing = seen.get(key);
     if (existing && existing.score >= score) return;
-    seen.set(key, { url: url.toString(), score, source, host });
+    seen.set(key, { url: url.toString(), score, source, host, verified });
   };
 
-  // A Space we deployed and verified outranks a README link: it is known to be
-  // ours and known to be serving.
-  for (const candidate of extra) add(candidate.url, candidate.source ?? "huggingface_space", 20);
+  // A demo we deployed and verified, or one the owner recorded, outranks a
+  // README link: it is known to be ours and known to be serving.
+  for (const candidate of extra) {
+    add(candidate.url, candidate.source ?? "huggingface_space", 20, { trustedSource: true, verified: true });
+  }
   add(homepage, "homepage", 0);
 
   if (text) {

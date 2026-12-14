@@ -38,6 +38,7 @@ import { captureUrl, closeBrowser } from "./lib/screenshot.mjs";
 import { safeFetchBuffer, probeUrl } from "./lib/net.mjs";
 import { createStorage, assetKey } from "./lib/storage.mjs";
 import { demoIndex, readDeployments } from "./lib/deployments.mjs";
+import { entryMatchesDemos, hostedIndex, readHosted } from "./lib/hosted.mjs";
 import { coverageCheck } from "./lib/guard.mjs";
 import {
   emptyManifest,
@@ -121,7 +122,7 @@ async function classify(owner, repo, ref, tree) {
   });
 }
 
-async function tryLiveScreenshot({ repo, readmeText, options, storage, log, spaceDemo }) {
+async function tryLiveScreenshot({ repo, readmeText, options, storage, log, extraDemos = [] }) {
   if (!options.screenshot) return null;
 
   const candidates = findDemoCandidates({
@@ -129,17 +130,24 @@ async function tryLiveScreenshot({ repo, readmeText, options, storage, log, spac
     text: readmeText,
     repoName: repo.name,
     owner: repo.owner,
-    extra: spaceDemo ? [{ url: spaceDemo, source: "huggingface_space" }] : [],
+    extra: extraDemos,
   }).slice(0, 4);
 
   for (const candidate of candidates) {
-    const probe = await probeUrl(candidate.url).catch(() => ({ ok: false, reason: "unreachable" }));
-    if (!probe.ok) {
-      log(`  demo rejected (${probe.reason}): ${candidate.url}`);
-      continue;
+    // A recorded demo already passed verification; send the browser straight to
+    // it. Its public URL may answer with an auth redirect that only a browser
+    // completes, so an HTTP probe here would reject a healthy app.
+    let target = candidate.url;
+    if (!candidate.verified) {
+      const probe = await probeUrl(candidate.url).catch(() => ({ ok: false, reason: "unreachable" }));
+      if (!probe.ok) {
+        log(`  demo rejected (${probe.reason}): ${candidate.url}`);
+        continue;
+      }
+      target = probe.finalUrl ?? candidate.url;
     }
 
-    const capture = await captureUrl(probe.finalUrl ?? candidate.url);
+    const capture = await captureUrl(target);
     if (!capture.ok) {
       log(`  screenshot rejected (${capture.reason}): ${candidate.url}`);
       continue;
@@ -153,7 +161,7 @@ async function tryLiveScreenshot({ repo, readmeText, options, storage, log, spac
         type: "primary",
         method: "live_screenshot",
         url: stored.url,
-        source_url: probe.finalUrl ?? candidate.url,
+        source_url: target,
         commit_sha: repo.headSha,
         content_type: "image/png",
         width: capture.meta?.width ?? 1280,
@@ -161,7 +169,7 @@ async function tryLiveScreenshot({ repo, readmeText, options, storage, log, spac
         bytes: stored.bytes,
         fetched_at: nowIso(),
       },
-      demoUrl: probe.finalUrl ?? candidate.url,
+      demoUrl: target,
       demoSource: candidate.source,
     };
   }
@@ -214,11 +222,20 @@ async function tryReadmeImage({ repo, readme, storage, log }) {
 }
 
 async function processRepo(repo, context) {
-  const { options, previousIndex, storage, log, spaceDemos } = context;
+  const { options, previousIndex, storage, log, spaceDemos, hostedDemos } = context;
   const spaceDemo = spaceDemos.get(repo.name) ?? null;
+  const hosted = hostedDemos.get(repo.name) ?? null;
+
+  // Demos the pipeline can vouch for: a Space it deployed, or a host the owner
+  // recorded (Streamlit Community Cloud and friends, see hosted.json). Both
+  // outrank a README link, and a new demo URL invalidates the cached capture.
+  const verifiedDemos = [
+    ...(spaceDemo ? [{ url: spaceDemo, source: "huggingface_space" }] : []),
+    ...(hosted ? [{ url: hosted.url, source: hosted.source }] : []),
+  ];
+  const demoCheck = (entry) => entryMatchesDemos(entry, verifiedDemos);
 
   const previous = previousIndex.get(repo.name);
-  const spaceCheck = (entry) => !spaceDemo || entry?.demo_url === spaceDemo;
 
   // Cheap fingerprint: pushed_at moves on every commit, so an unchanged value
   // means the commit SHA and README are unchanged too. Zero API calls.
@@ -226,7 +243,7 @@ async function processRepo(repo, context) {
     !options.force &&
     previous &&
     previous.pushed_at === repo.pushedAt &&
-    spaceCheck(previous) &&
+    demoCheck(previous) &&
     isFresh(previous, { commitSha: previous.commit_sha, readmeSha: previous.readme_sha, pushedAt: repo.pushedAt }) &&
     (previous.status === "cover_only" || assetFileExists(primaryAsset(previous)?.url))
   ) {
@@ -243,7 +260,7 @@ async function processRepo(repo, context) {
     previous &&
     headSha &&
     previous.commit_sha === headSha &&
-    spaceCheck(previous) &&
+    demoCheck(previous) &&
     (previous.readme_sha ?? null) === readmeSha &&
     previous.status !== "failed" &&
     (previous.status === "cover_only" || assetFileExists(primaryAsset(previous)?.url))
@@ -285,7 +302,7 @@ async function processRepo(repo, context) {
     options,
     storage,
     log,
-    spaceDemo,
+    extraDemos: verifiedDemos,
   });
 
   if (live) {
@@ -315,7 +332,7 @@ async function processRepo(repo, context) {
     text: readme?.text,
     repoName: repo.name,
     owner: repo.owner,
-    extra: spaceDemo ? [{ url: spaceDemo, source: "huggingface_space" }] : [],
+    extra: verifiedDemos,
   })[0];
   if (fallbackDemo) {
     entry.demo_url = fallbackDemo.url;
@@ -376,6 +393,10 @@ async function main() {
   if (spaceDemos.size) {
     console.log(`Deployed demos: ${spaceDemos.size} verified Space(s) will be captured as demo URLs.`);
   }
+  const hostedDemos = hostedIndex(readHosted());
+  if (hostedDemos.size) {
+    console.log(`Hosted demos: ${hostedDemos.size} recorded app(s) will be captured as demo URLs.`);
+  }
   let completed = 0;
 
   const results = await mapPool(repos, options.concurrency, async (repo) => {
@@ -390,6 +411,7 @@ async function main() {
         previousIndex,
         storage,
         spaceDemos,
+        hostedDemos,
         log,
       });
       completed++;

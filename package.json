@@ -17,6 +17,7 @@
     "showcase:dry": "node showcase/run.mjs --dry-run --verbose",
     "showcase:deploy": "node showcase/deploy.mjs",
     "showcase:plan": "node showcase/deploy.mjs --dry-run --verbose",
+    "showcase:hosted": "node showcase/hosted.mjs",
     "deploy": "node scripts/deploy.mjs"
   },
   "engines": {

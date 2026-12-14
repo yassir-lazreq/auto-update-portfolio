@@ -38,6 +38,7 @@ npm run showcase -- --force      # ignore fingerprint cache
 npm run showcase -- --no-screenshot
 npm run showcase -- --allow-shrink   # accept a genuine drop in repository count
 npm run showcase:dry             # print planned work, write nothing
+npm run showcase:hosted          # demos hosted outside the pipeline
 ```
 
 ## Automatic deployment (Hugging Face Spaces)
@@ -79,7 +80,47 @@ The deployer reads the account plan from the token and behaves accordingly:
 - PRO → Docker Spaces allowed; up to 10 ZeroGPU Spaces
 
 Streamlit Community Cloud is free for Streamlit apps, but it has no deployment
-API, so it cannot be automated here.
+API, so it cannot be created here — it can be recorded instead, see
+[Hosting a Streamlit app elsewhere](#hosting-a-streamlit-app-elsewhere-for-free).
+
+### Hosting a Streamlit app elsewhere for free
+
+Free Hugging Face accounts cannot create Docker Spaces, and a Streamlit app is a
+Docker Space. Streamlit Community Cloud hosts public Streamlit apps for free, no
+card required, and rebuilds them on every `git push` — so the only manual step
+is creating the app once:
+
+1. Open <https://share.streamlit.io> → **Create app** → choose the repository,
+   branch and entry file (`app/streamlit_app.py`, `app/app.py`, `dashboard.py`…).
+2. Copy the `https://<name>.streamlit.app` URL once the app is running.
+3. Record it once:
+
+```bash
+npm run showcase:hosted claim \
+  --repo sante_mentale_Prediction- \
+  --url https://<name>.streamlit.app
+```
+
+The claim is stored in `data/showcase/hosted.json` and then behaves like a
+deployed Space: the capture run screenshots the app, the project card links it,
+and the deployer stops trying to build a Space for that repository. Claiming a
+URL that does not answer is refused, so a typo never reaches the site.
+
+```bash
+npm run showcase:hosted                          # list claims + their state
+npm run showcase:hosted verify                   # re-probe every claim
+npm run showcase:hosted remove --repo NAME       # forget a claim
+npm run showcase -- --repo NAME                  # screenshot it now
+```
+
+`verify` runs in the daily workflow before capture. A claim that stops answering
+is marked `dead` and dropped from the site; a sleeping app (`state: asleep`,
+Streamlit sleeps after 12 h without traffic) stays linked and wakes on the first
+visit.
+
+Supported providers: `streamlit-cloud`, `render`, `koyeb`, `cloud-run`,
+`fly-io`, `railway`, and `custom` for any other https host. The URL host must
+match the provider (`*.streamlit.app` for Streamlit Community Cloud).
 
 ### Commands
 

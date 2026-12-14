@@ -56,6 +56,11 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
+      - name: Verify hosted demos
+        # Demos recorded in data/showcase/hosted.json are probed before capture,
+        # so a deleted app is dropped from the site instead of linking a 404.
+        run: node showcase/hosted.mjs verify
+
       - name: Deploy to Hugging Face Spaces
         if: ${{ inputs.deploy != false }}
         env:

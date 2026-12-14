@@ -22,6 +22,46 @@ const BLOCKED_HOSTS = new Set([
 
 const MAX_REDIRECTS = 4;
 
+/** Enough of a page to read its <title> and recognise a sleep screen. */
+const PROBE_BODY_LIMIT = 256 * 1024;
+
+function readSetCookies(headers) {
+  if (typeof headers.getSetCookie === "function") return headers.getSetCookie();
+  const single = headers.get("set-cookie");
+  return single ? [single] : [];
+}
+
+function absorbCookies(jar, headers) {
+  for (const raw of readSetCookies(headers)) {
+    const pair = String(raw).split(";")[0];
+    const eq = pair.indexOf("=");
+    if (eq > 0) jar.set(pair.slice(0, eq).trim(), pair.slice(eq + 1).trim());
+  }
+}
+
+/** Read at most `maxBytes` of a response body as text. */
+async function readText(res, maxBytes) {
+  if (!res.body) return "";
+  const reader = res.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(Buffer.from(value));
+      total += value.byteLength;
+      if (total >= maxBytes) {
+        await reader.cancel().catch(() => {});
+        break;
+      }
+    }
+  } catch {
+    /* a truncated body still tells us what we need */
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
 function ipv4ToInt(ip) {
   return ip.split(".").reduce((acc, part) => (acc << 8) + Number(part), 0) >>> 0;
 }
@@ -195,28 +235,42 @@ export async function safeFetchBuffer(input, options = {}) {
   throw new Error("too many redirects");
 }
 
-/** Lightweight liveness probe. Returns true only on a 2xx HTML response. */
-export async function probeUrl(input, { timeoutMs = 15_000 } = {}) {
+/**
+ * Fetch a page with the SSRF guard, redirect re-validation and a cookie jar.
+ *
+ * The jar matters: Streamlit Community Cloud answers the first request with a
+ * 303 to its auth endpoint, which sets a cookie and redirects back. Without
+ * cookies that is an infinite loop, and a perfectly healthy demo looks broken.
+ *
+ * Returns `{ok, status, finalUrl, contentType, body}` on a final response and
+ * `{ok: false, reason}` when the request never got one.
+ */
+export async function probePage(input, { timeoutMs = 15_000, maxBytes = PROBE_BODY_LIMIT } = {}) {
   let current = await assertPublicUrl(input);
+  const jar = new Map();
+
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     let res;
     try {
+      const headers = {
+        "User-Agent": "Mozilla/5.0 (compatible; PortfolioShowcase/1.0)",
+        Accept: "text/html,application/xhtml+xml",
+      };
+      if (jar.size) headers.Cookie = [...jar].map(([name, value]) => `${name}=${value}`).join("; ");
       res = await fetch(current, {
         method: "GET",
         redirect: "manual",
         signal: controller.signal,
-        headers: {
-          "User-Agent": "Mozilla/5.0 (compatible; PortfolioShowcase/1.0)",
-          Accept: "text/html,application/xhtml+xml",
-        },
+        headers,
       });
     } catch {
       clearTimeout(timer);
       return { ok: false, reason: "unreachable" };
     }
     clearTimeout(timer);
+    absorbCookies(jar, res.headers);
 
     if (res.status >= 300 && res.status < 400) {
       const location = res.headers.get("location");
@@ -229,12 +283,30 @@ export async function probeUrl(input, { timeoutMs = 15_000 } = {}) {
       continue;
     }
 
-    if (!res.ok) return { ok: false, reason: `http_${res.status}`, status: res.status };
-    const type = (res.headers.get("content-type") || "").toLowerCase();
-    if (!type.includes("text/html") && !type.includes("application/xhtml")) {
-      return { ok: false, reason: `content_type_${type || "unknown"}`, status: res.status };
-    }
-    return { ok: true, finalUrl: current.toString(), status: res.status };
+    return {
+      ok: res.ok,
+      status: res.status,
+      finalUrl: current.toString(),
+      contentType: (res.headers.get("content-type") || "").toLowerCase(),
+      body: await readText(res, maxBytes),
+    };
   }
+
   return { ok: false, reason: "too_many_redirects" };
+}
+
+/** Lightweight liveness probe. Returns true only on a 2xx HTML response. */
+export async function probeUrl(input, { timeoutMs = 15_000 } = {}) {
+  const probe = await probePage(input, { timeoutMs });
+
+  if (!probe.ok) {
+    if (probe.status === undefined) return { ok: false, reason: probe.reason };
+    return { ok: false, reason: `http_${probe.status}`, status: probe.status };
+  }
+
+  const type = probe.contentType ?? "";
+  if (!type.includes("text/html") && !type.includes("application/xhtml")) {
+    return { ok: false, reason: `content_type_${type || "unknown"}`, status: probe.status };
+  }
+  return { ok: true, finalUrl: probe.finalUrl, status: probe.status };
 }

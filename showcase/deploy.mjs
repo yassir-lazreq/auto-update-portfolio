@@ -26,6 +26,7 @@ import { readTree } from "./lib/tree.mjs";
 import { mapPool } from "./lib/parallel.mjs";
 import { analyzeRepo, rankEntryPaths } from "./lib/detect.mjs";
 import { decideDeployment, isRetryableBlocked } from "./lib/policy.mjs";
+import { hostedIndex, readHosted } from "./lib/hosted.mjs";
 import {
   buildRequirements,
   buildSpaceFiles,
@@ -325,6 +326,7 @@ async function main() {
   const namespace = hfNamespace() ?? identity?.name ?? null;
 
   const manifestIndex = indexByRepo(readManifest());
+  const hostedIndexByName = hostedIndex(readHosted());
   const ledger = readDeployments() ?? emptyDeployments();
   const ledgerIndex = indexDeployments(ledger);
   const previousJson = JSON.stringify([...ledgerIndex.values()].sort((a, b) => a.repo.localeCompare(b.repo)));
@@ -363,6 +365,7 @@ async function main() {
 
   let deployed = 0;
   let inspectedCount = 0;
+  let hostedElsewhere = 0;
   let limitReached = false;
 
   for (const repo of candidates) {
@@ -371,6 +374,15 @@ async function main() {
     };
 
     const prior = ledgerIndex.get(repo.name);
+
+    // A demo the owner already hosts (Streamlit Community Cloud, …) solves this
+    // repository's "no live demo" problem, so there is nothing to build here.
+    const hosted = hostedIndexByName.get(repo.name);
+    if (hosted) {
+      hostedElsewhere++;
+      if (options.verbose) log(`hosted elsewhere (${hosted.provider}): ${hosted.url}`);
+      continue;
+    }
 
     // Resume a build that was still running last time instead of re-uploading.
     if (!options.force && prior && prior.pushed_at === repo.pushedAt && prior.status === "building") {
@@ -510,8 +522,26 @@ async function main() {
   const stats = deploymentStats({ deployments: [...ledgerIndex.values()] });
   console.log(
     `Statuses: ${stats.published} published, ${stats.building} building, ${stats.running} private, ` +
-      `${stats.blocked} blocked, ${stats.failed} failed (inspected ${inspectedCount} this run)`
+      `${stats.blocked} blocked, ${stats.failed} failed (inspected ${inspectedCount} this run` +
+      `${hostedElsewhere ? `, ${hostedElsewhere} hosted elsewhere` : ""})`
   );
+
+  // Repositories that need a host, not a code change: a Streamlit app is a
+  // Docker Space on Hugging Face, which the free plan cannot create.
+  const needsHost = [...ledgerIndex.values()].filter(
+    (entry) =>
+      entry.status === "blocked" &&
+      (entry.blockers ?? []).some((blocker) => blocker.code === "paid_plan_required") &&
+      !hostedIndexByName.has(entry.repo)
+  );
+  if (needsHost.length) {
+    console.log(
+      `\n${needsHost.length} app(s) would deploy fine but Hugging Face charges for the Docker Space they need.\n` +
+        "Streamlit Community Cloud hosts them for free (no card). Deploy once at\n" +
+        "https://share.streamlit.io, then record the URL so the pipeline links and screenshots it:\n" +
+        `  npm run showcase:hosted claim --repo ${needsHost[0].repo} --url https://<app>.streamlit.app`
+    );
+  }
 }
 
 main().catch((error) => {
