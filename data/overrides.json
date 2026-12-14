@@ -2,7 +2,9 @@
   "featured": [],
   "hidden": [],
   "pinned": [],
-  "visible": [],
+  "visible": [
+    "Classification_images_Deep_Learning"
+  ],
   "order": [],
   "covers": {},
   "descriptions": {},
