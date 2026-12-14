@@ -1,8 +1,95 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-14T10:32:12.503Z",
+  "generated_at": "2026-12-14T17:01:51.017Z",
   "username": "yassir-lazreq",
   "repos": [
+    {
+      "repo": "sante_mentale_Prediction-",
+      "owner": "yassir-lazreq",
+      "url": "https://github.com/yassir-lazreq/sante_mentale_Prediction-",
+      "type": "notebook",
+      "classification": "notebook files",
+      "status": "screenshot",
+      "commit_sha": "b52b9705501cabaec626bcc6146f0a00ebc09b0d",
+      "readme_sha": "5f17346eabe1dc3b8e8ff72d7a995bce769fe12a",
+      "pushed_at": "2026-12-14T11:59:33Z",
+      "demo_url": "https://my9myo8y9squxnlewnzkjo.streamlit.app/",
+      "demo_source": "streamlit_cloud",
+      "generated_at": "2026-12-14T17:01:34.439Z",
+      "assets": [
+        {
+          "type": "primary",
+          "method": "live_screenshot",
+          "url": "/showcase/sante_mentale_prediction-b52b9705-87dcdf.png",
+          "source_url": "https://my9myo8y9squxnlewnzkjo.streamlit.app/",
+          "commit_sha": "b52b9705501cabaec626bcc6146f0a00ebc09b0d",
+          "content_type": "image/png",
+          "width": 1280,
+          "height": 720,
+          "bytes": 73683,
+          "fetched_at": "2026-12-14T17:01:50.061Z"
+        }
+      ],
+      "failure_reason": null
+    },
+    {
+      "repo": "Prediction_Prix_Immobilier-",
+      "owner": "yassir-lazreq",
+      "url": "https://github.com/yassir-lazreq/Prediction_Prix_Immobilier-",
+      "type": "notebook",
+      "classification": "notebook files",
+      "status": "screenshot",
+      "commit_sha": "090c3222138f70b9afe44b707f2feab4ee509a07",
+      "readme_sha": "257150e3192bba0633e532a739e6679a95498b8b",
+      "pushed_at": "2026-12-14T11:59:26Z",
+      "demo_url": "https://dcuugmsmmywko4i29biuy6.streamlit.app/",
+      "demo_source": "streamlit_cloud",
+      "generated_at": "2026-12-14T17:01:33.601Z",
+      "assets": [
+        {
+          "type": "primary",
+          "method": "live_screenshot",
+          "url": "/showcase/prediction_prix_immobilier-090c3222-3f656e.png",
+          "source_url": "https://dcuugmsmmywko4i29biuy6.streamlit.app/",
+          "commit_sha": "090c3222138f70b9afe44b707f2feab4ee509a07",
+          "content_type": "image/png",
+          "width": 1280,
+          "height": 720,
+          "bytes": 90992,
+          "fetched_at": "2026-12-14T17:01:50.962Z"
+        }
+      ],
+      "failure_reason": null
+    },
+    {
+      "repo": "Classification_images_Deep_Learning",
+      "owner": "yassir-lazreq",
+      "url": "https://github.com/yassir-lazreq/Classification_images_Deep_Learning",
+      "type": "ml_app",
+      "classification": "python entry + streamlit",
+      "status": "screenshot",
+      "commit_sha": "60303dbe168b4b66d8667060e9784d4eb41e0281",
+      "readme_sha": "ceae8ee89916b2becc02564fb1b63e31ebd7cbc4",
+      "pushed_at": "2026-12-14T11:50:19Z",
+      "demo_url": "https://classificationimagesdeeplearning-pi56vpuvmeszzsmwfer5app.streamlit.app/",
+      "demo_source": "streamlit_cloud",
+      "generated_at": "2026-12-14T17:01:34.438Z",
+      "assets": [
+        {
+          "type": "primary",
+          "method": "live_screenshot",
+          "url": "/showcase/classification_images_deep_learning-60303dbe-76b980.png",
+          "source_url": "https://classificationimagesdeeplearning-pi56vpuvmeszzsmwfer5app.streamlit.app/",
+          "commit_sha": "60303dbe168b4b66d8667060e9784d4eb41e0281",
+          "content_type": "image/png",
+          "width": 1280,
+          "height": 720,
+          "bytes": 35174,
+          "fetched_at": "2026-12-14T17:01:50.065Z"
+        }
+      ],
+      "failure_reason": null
+    },
     {
       "repo": "MRI_class_DL",
       "owner": "yassir-lazreq",
@@ -218,22 +305,6 @@
       "demo_url": null,
       "demo_source": null,
       "generated_at": "2026-12-11T15:28:43.162Z",
-      "assets": [],
-      "failure_reason": null
-    },
-    {
-      "repo": "Classification_images_Deep_Learning",
-      "owner": "yassir-lazreq",
-      "url": "https://github.com/yassir-lazreq/Classification_images_Deep_Learning",
-      "type": "notebook",
-      "classification": "notebook files",
-      "status": "cover_only",
-      "commit_sha": "fd7a2eb134ee82c9c6ea1af7d704d65fdbfcef56",
-      "readme_sha": "ceae8ee89916b2becc02564fb1b63e31ebd7cbc4",
-      "pushed_at": "2026-12-04T14:18:57Z",
-      "demo_url": null,
-      "demo_source": null,
-      "generated_at": "2026-12-11T15:28:14.366Z",
       "assets": [],
       "failure_reason": null
     },
@@ -739,22 +810,6 @@
       "failure_reason": null
     },
     {
-      "repo": "Prediction_Prix_Immobilier-",
-      "owner": "yassir-lazreq",
-      "url": "https://github.com/yassir-lazreq/Prediction_Prix_Immobilier-",
-      "type": "notebook",
-      "classification": "notebook files",
-      "status": "cover_only",
-      "commit_sha": "a049e1d0262a576e9f74ac3b92c87c81386dd7a9",
-      "readme_sha": "257150e3192bba0633e532a739e6679a95498b8b",
-      "pushed_at": "2026-12-04T14:07:07Z",
-      "demo_url": null,
-      "demo_source": null,
-      "generated_at": "2026-12-11T15:28:43.445Z",
-      "assets": [],
-      "failure_reason": null
-    },
-    {
       "repo": "smart_movies",
       "owner": "yassir-lazreq",
       "url": "https://github.com/yassir-lazreq/smart_movies",
@@ -799,22 +854,6 @@
       "demo_url": null,
       "demo_source": null,
       "generated_at": "2026-12-11T15:28:40.621Z",
-      "assets": [],
-      "failure_reason": null
-    },
-    {
-      "repo": "sante_mentale_Prediction-",
-      "owner": "yassir-lazreq",
-      "url": "https://github.com/yassir-lazreq/sante_mentale_Prediction-",
-      "type": "notebook",
-      "classification": "notebook files",
-      "status": "cover_only",
-      "commit_sha": "2199ecff6ee1c99804bb7fb3eaaa2d17ee271bac",
-      "readme_sha": "5f17346eabe1dc3b8e8ff72d7a995bce769fe12a",
-      "pushed_at": "2026-12-04T14:03:32Z",
-      "demo_url": null,
-      "demo_source": null,
-      "generated_at": "2026-12-11T15:28:15.894Z",
       "assets": [],
       "failure_reason": null
     },
