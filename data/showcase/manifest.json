@@ -1,8 +1,53 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-14T17:01:51.017Z",
+  "generated_at": "2026-12-14T21:05:24.241Z",
   "username": "yassir-lazreq",
   "repos": [
+    {
+      "repo": "auto-update-portfolio",
+      "owner": "yassir-lazreq",
+      "url": "https://github.com/yassir-lazreq/auto-update-portfolio",
+      "type": "web_app",
+      "classification": "package.json + next",
+      "status": "screenshot",
+      "commit_sha": "7698a508bacec5df1a83a027b59daab166b1dc63",
+      "readme_sha": "be727beac636d5528fc00cadb6a418707228c4ce",
+      "pushed_at": "2026-12-14T17:37:24Z",
+      "demo_url": "https://portfolio-yassir-seven.vercel.app/",
+      "demo_source": "homepage",
+      "generated_at": "2026-12-14T21:05:19.808Z",
+      "assets": [
+        {
+          "type": "primary",
+          "method": "live_screenshot",
+          "url": "/showcase/auto-update-portfolio-7698a508-dff737.png",
+          "source_url": "https://portfolio-yassir-seven.vercel.app/",
+          "commit_sha": "7698a508bacec5df1a83a027b59daab166b1dc63",
+          "content_type": "image/png",
+          "width": 1280,
+          "height": 720,
+          "bytes": 702908,
+          "fetched_at": "2026-12-14T21:05:24.234Z"
+        }
+      ],
+      "failure_reason": null
+    },
+    {
+      "repo": "yassir-lazreq",
+      "owner": "yassir-lazreq",
+      "url": "https://github.com/yassir-lazreq/yassir-lazreq",
+      "type": "other",
+      "classification": "no recognised entry point",
+      "status": "cover_only",
+      "commit_sha": "34ec32a3e1c700db0d05049f457f2e689232d0d0",
+      "readme_sha": "777c230086b0c96a27e253a110f558e7f5fbdc8c",
+      "pushed_at": "2026-12-14T13:13:55Z",
+      "demo_url": "https://capsule-render.vercel.app/api?type=venom&height=220&color=0:0f172a,50:172554,100:2563eb&text=Yassir%20Lazreq&fontColor=ffffff&fontSize=55&fontAlignY=45&desc=AI%20Engineer%20%7C%20Full-Stack%20Developer&descAlignY=65&descSize=18&animation=fadeIn",
+      "demo_source": "readme-text",
+      "generated_at": "2026-12-14T21:05:19.433Z",
+      "assets": [],
+      "failure_reason": null
+    },
     {
       "repo": "sante_mentale_Prediction-",
       "owner": "yassir-lazreq",
@@ -117,51 +162,6 @@
           "fetched_at": "2026-12-14T10:32:12.488Z"
         }
       ],
-      "failure_reason": null
-    },
-    {
-      "repo": "auto-update-portfolio",
-      "owner": "yassir-lazreq",
-      "url": "https://github.com/yassir-lazreq/auto-update-portfolio",
-      "type": "web_app",
-      "classification": "package.json + next",
-      "status": "screenshot",
-      "commit_sha": "13e7a2b5e490ee338d57b69b710888fc1c78b900",
-      "readme_sha": "be727beac636d5528fc00cadb6a418707228c4ce",
-      "pushed_at": "2026-12-14T09:15:00Z",
-      "demo_url": "https://portfolio-yassir-seven.vercel.app/",
-      "demo_source": "homepage",
-      "generated_at": "2026-12-14T10:32:02.432Z",
-      "assets": [
-        {
-          "type": "primary",
-          "method": "live_screenshot",
-          "url": "/showcase/auto-update-portfolio-13e7a2b5-887abe.png",
-          "source_url": "https://portfolio-yassir-seven.vercel.app/",
-          "commit_sha": "13e7a2b5e490ee338d57b69b710888fc1c78b900",
-          "content_type": "image/png",
-          "width": 1280,
-          "height": 720,
-          "bytes": 708484,
-          "fetched_at": "2026-12-14T10:32:07.198Z"
-        }
-      ],
-      "failure_reason": null
-    },
-    {
-      "repo": "yassir-lazreq",
-      "owner": "yassir-lazreq",
-      "url": "https://github.com/yassir-lazreq/yassir-lazreq",
-      "type": "other",
-      "classification": "no recognised entry point",
-      "status": "cover_only",
-      "commit_sha": "16b0d10f86f2832aa78b949fbefdc310641408b2",
-      "readme_sha": "777c230086b0c96a27e253a110f558e7f5fbdc8c",
-      "pushed_at": "2026-12-13T12:31:13Z",
-      "demo_url": "https://capsule-render.vercel.app/api?type=venom&height=220&color=0:0f172a,50:172554,100:2563eb&text=Yassir%20Lazreq&fontColor=ffffff&fontSize=55&fontAlignY=45&desc=AI%20Engineer%20%7C%20Full-Stack%20Developer&descAlignY=65&descSize=18&animation=fadeIn",
-      "demo_source": "readme-text",
-      "generated_at": "2026-12-13T16:45:43.046Z",
-      "assets": [],
       "failure_reason": null
     },
     {
