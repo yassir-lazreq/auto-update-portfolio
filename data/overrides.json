@@ -1,6 +1,12 @@
 {
   "featured": [],
-  "hidden": [],
+  "hidden": [
+    "Pipeline-de-donn-es-m-t-o-pour-l-aide-la-d-cision",
+    "MediCare-",
+    "live_coding_transfer_learning",
+    "wolf_day_hackathon",
+    "portfolio-yassir"
+  ],
   "pinned": [],
   "visible": [
     "Classification_images_Deep_Learning"

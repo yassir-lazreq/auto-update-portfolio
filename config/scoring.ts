@@ -35,13 +35,20 @@ export const scoringConfig = {
     commits: 5, // More than 30 commits on default branch
     releases: 3, // Has at least one release
   } satisfies ScoreWeights,
-  /** Repositories whose name matches these patterns are hidden automatically. */
+  /** Repositories whose name matches these patterns are hidden automatically.
+   *
+   *  The bar is "would a recruiter learn something from this repo?" — course
+   *  exercises, warm-ups, answer keys and duplicate portfolio versions fail it.
+   *  Add a keyword here rather than hiding one repo at a time: it keeps working
+   *  for the next repository with the same name.
+   */
   ignoreNamePatterns: [
+    // Practice, scratch and throwaway names.
     /^test/i,
     /^demo/i,
     /practice/i,
     /sandbox/i,
-    /learning/i,
+    /^learning/i,
     /^\blearn\b/i,
     /temp/i,
     /^old/i,
@@ -52,6 +59,24 @@ export const scoringConfig = {
     /^notes/i,
     /^todo/i,
     /^untitled/i,
+
+    // Course work: exercises, warm-ups, tutorials and answer keys.
+    /warm[-_]?up/i, // warm_up1, warm-up-exercise
+    /exercice|exercise/i, // exercice-en-c, warm_up_exercise
+    /^tp[-_]?\d/i, // tp1, tp-02
+    /^mini[-_]?projet/i, // mini-projet-1 … mini-projet-4
+    /debrief/i, // debriefing-php-
+    /correction/i, // yassir-sas-2025_correction
+    /hackathon/i, // wolf_day_hackathon
+    /live[-_]?coding/i, // live_coding_transfer_learning
+    /^gestion[-_]/i, // gestion-airoport, gestion-contact: console CRUD drills
+    /tutorial|^tuto\b/i,
+    /^atelier|workshop/i,
+    /^cours\b|^course\b|^formation\b/i,
+
+    // Superseded portfolio versions — the live one is auto-update-portfolio.
+    /^portfolio\d/i, // Portfolio1
+    /^portfolio[-_]/i, // Portfolio-yassir
   ],
   /** Repositories with zero commits are never shown automatically. */
   hideEmptyRepos: true,

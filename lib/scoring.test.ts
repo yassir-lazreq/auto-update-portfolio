@@ -196,4 +196,48 @@ describe("matchesIgnorePattern", () => {
       expect(matchesIgnorePattern(name), name).toBe(false);
     }
   });
+
+  it("flags course work: warm-ups, exercises, tutorials and answer keys", () => {
+    for (const name of [
+      "warm_up1",
+      "warm_up_exercise",
+      "warm-up-exercise",
+      "exercice-en-c",
+      "tp3",
+      "tp-02",
+      "mini-projet-2",
+      "debriefing-php-",
+      "yassir-sas-2025_correction",
+      "wolf_day_hackathon",
+      "live_coding_transfer_learning",
+      "gestion-airoport",
+      "gestion_contact",
+      "python-tutorial",
+    ]) {
+      expect(matchesIgnorePattern(name), name).toBe(true);
+    }
+  });
+
+  it("flags superseded portfolio versions but not the live one", () => {
+    for (const name of ["Portfolio1", "Portfolio-yassir"]) {
+      expect(matchesIgnorePattern(name), name).toBe(true);
+    }
+    expect(matchesIgnorePattern("auto-update-portfolio")).toBe(false);
+  });
+
+  it("keeps the projects that carry a demo or real depth", () => {
+    for (const name of [
+      "smart_movies",
+      "sante_mentale_Prediction-",
+      "MRI_class_DL",
+      "Classification_images_Deep_Learning",
+      "Prediction_Prix_Immobilier-",
+      "MediCare-V2",
+      "brigade-api",
+      "plate_recommendations",
+      "NOVA-HIGHT-SCHOOL",
+    ]) {
+      expect(matchesIgnorePattern(name), name).toBe(false);
+    }
+  });
 });
