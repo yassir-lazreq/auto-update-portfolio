@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-16T00:28:51.050Z",
+  "generated_at": "2026-12-16T15:28:17.530Z",
   "username": "yassir-lazreq",
   "repos": [
     {
@@ -10,12 +10,12 @@
       "type": "other",
       "classification": "no recognised entry point",
       "status": "cover_only",
-      "commit_sha": "1d5c056ac8943c97f7558f1bb1744dc4dceb1b89",
+      "commit_sha": "a4ebb5bc3ef2c99790da4a6b8c74c52f3bd37231",
       "readme_sha": "777c230086b0c96a27e253a110f558e7f5fbdc8c",
-      "pushed_at": "2026-12-15T19:00:02Z",
+      "pushed_at": "2026-12-16T11:25:06Z",
       "demo_url": "https://capsule-render.vercel.app/api?type=venom&height=220&color=0:0f172a,50:172554,100:2563eb&text=Yassir%20Lazreq&fontColor=ffffff&fontSize=55&fontAlignY=45&desc=AI%20Engineer%20%7C%20Full-Stack%20Developer&descAlignY=65&descSize=18&animation=fadeIn",
       "demo_source": "readme-text",
-      "generated_at": "2026-12-16T00:28:44.559Z",
+      "generated_at": "2026-12-16T15:28:12.622Z",
       "assets": [],
       "failure_reason": null
     },
@@ -26,24 +26,24 @@
       "type": "web_app",
       "classification": "package.json + next",
       "status": "screenshot",
-      "commit_sha": "8eaf7025296f716031b770a90facb2ab8040ad82",
+      "commit_sha": "4bdb0089e6838380e96c7199b2ea5f428e701f25",
       "readme_sha": "be727beac636d5528fc00cadb6a418707228c4ce",
-      "pushed_at": "2026-12-14T21:05:25Z",
+      "pushed_at": "2026-12-16T00:28:52Z",
       "demo_url": "https://portfolio-yassir-seven.vercel.app/",
       "demo_source": "homepage",
-      "generated_at": "2026-12-16T00:28:44.516Z",
+      "generated_at": "2026-12-16T15:28:12.844Z",
       "assets": [
         {
           "type": "primary",
           "method": "live_screenshot",
-          "url": "/showcase/auto-update-portfolio-8eaf7025-d9c795.png",
+          "url": "/showcase/auto-update-portfolio-4bdb0089-01dedb.png",
           "source_url": "https://portfolio-yassir-seven.vercel.app/",
-          "commit_sha": "8eaf7025296f716031b770a90facb2ab8040ad82",
+          "commit_sha": "4bdb0089e6838380e96c7199b2ea5f428e701f25",
           "content_type": "image/png",
           "width": 1280,
           "height": 720,
-          "bytes": 708717,
-          "fetched_at": "2026-12-16T00:28:51.043Z"
+          "bytes": 702026,
+          "fetched_at": "2026-12-16T15:28:17.523Z"
         }
       ],
       "failure_reason": null
