@@ -1,42 +1,42 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-14T17:01:25.581Z",
+  "generated_at": "2026-12-16T00:28:42.996Z",
   "apps": [
     {
       "repo": "Classification_images_Deep_Learning",
       "provider": "streamlit-cloud",
       "url": "https://classificationimagesdeeplearning-pi56vpuvmeszzsmwfer5app.streamlit.app",
-      "state": "live",
+      "state": "dead",
       "title": "Streamlit",
       "claimed_at": "2026-12-14T17:01:24.881Z",
-      "state_changed_at": "2026-12-14T17:01:24.885Z"
+      "state_changed_at": "2026-12-16T00:28:42.995Z"
     },
     {
       "repo": "MRI_class_DL",
       "provider": "streamlit-cloud",
       "url": "https://mriclassdl-u3f26gbapzycbuwd4ayxpe.streamlit.app",
-      "state": "live",
+      "state": "dead",
       "title": "Streamlit",
       "claimed_at": "2026-12-14T10:24:28.457Z",
-      "state_changed_at": "2026-12-14T10:24:28.460Z"
+      "state_changed_at": "2026-12-16T00:28:42.996Z"
     },
     {
       "repo": "Prediction_Prix_Immobilier-",
       "provider": "streamlit-cloud",
       "url": "https://dcuugmsmmywko4i29biuy6.streamlit.app",
-      "state": "live",
+      "state": "dead",
       "title": "Streamlit",
       "claimed_at": "2026-12-14T17:01:25.575Z",
-      "state_changed_at": "2026-12-14T17:01:25.581Z"
+      "state_changed_at": "2026-12-16T00:28:42.996Z"
     },
     {
       "repo": "sante_mentale_Prediction-",
       "provider": "streamlit-cloud",
       "url": "https://my9myo8y9squxnlewnzkjo.streamlit.app",
-      "state": "live",
+      "state": "dead",
       "title": "Streamlit",
       "claimed_at": "2026-12-14T17:01:24.015Z",
-      "state_changed_at": "2026-12-14T17:01:24.029Z"
+      "state_changed_at": "2026-12-16T00:28:42.996Z"
     }
   ]
 }
