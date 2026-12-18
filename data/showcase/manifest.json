@@ -1,24 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-18T09:29:43.897Z",
+  "generated_at": "2026-12-18T10:38:27.453Z",
   "username": "yassir-lazreq",
   "repos": [
-    {
-      "repo": "yassir-lazreq",
-      "owner": "yassir-lazreq",
-      "url": "https://github.com/yassir-lazreq/yassir-lazreq",
-      "type": "other",
-      "classification": "no recognised entry point",
-      "status": "cover_only",
-      "commit_sha": "85bade207ade5ed96d1f6d9739c22eedbac56edc",
-      "readme_sha": "777c230086b0c96a27e253a110f558e7f5fbdc8c",
-      "pushed_at": "2026-12-17T05:12:20Z",
-      "demo_url": "https://capsule-render.vercel.app/api?type=venom&height=220&color=0:0f172a,50:172554,100:2563eb&text=Yassir%20Lazreq&fontColor=ffffff&fontSize=55&fontAlignY=45&desc=AI%20Engineer%20%7C%20Full-Stack%20Developer&descAlignY=65&descSize=18&animation=fadeIn",
-      "demo_source": "readme-text",
-      "generated_at": "2026-12-17T11:01:50.313Z",
-      "assets": [],
-      "failure_reason": null
-    },
     {
       "repo": "auto-update-portfolio",
       "owner": "yassir-lazreq",
@@ -26,24 +10,98 @@
       "type": "web_app",
       "classification": "package.json + next",
       "status": "screenshot",
-      "commit_sha": "6ad4be9dfd73a8d313a54a9d207714c7700ccfc2",
+      "commit_sha": "d5e0a31f2bcc08d528b7123219e7b5a3d49e8d54",
       "readme_sha": "be727beac636d5528fc00cadb6a418707228c4ce",
-      "pushed_at": "2026-12-16T15:28:19Z",
+      "pushed_at": "2026-12-18T09:36:08Z",
       "demo_url": "https://portfolio-yassir-seven.vercel.app/",
       "demo_source": "homepage",
-      "generated_at": "2026-12-17T11:01:50.767Z",
+      "generated_at": "2026-12-18T10:38:21.249Z",
       "assets": [
         {
           "type": "primary",
           "method": "live_screenshot",
-          "url": "/showcase/auto-update-portfolio-6ad4be9d-cccb33.png",
+          "url": "/showcase/auto-update-portfolio-d5e0a31f-cd82fd.png",
           "source_url": "https://portfolio-yassir-seven.vercel.app/",
-          "commit_sha": "6ad4be9dfd73a8d313a54a9d207714c7700ccfc2",
+          "commit_sha": "d5e0a31f2bcc08d528b7123219e7b5a3d49e8d54",
           "content_type": "image/png",
           "width": 1280,
           "height": 720,
-          "bytes": 704244,
-          "fetched_at": "2026-12-17T11:01:56.015Z"
+          "bytes": 704354,
+          "fetched_at": "2026-12-18T10:38:27.447Z"
+        }
+      ],
+      "failure_reason": null
+    },
+    {
+      "repo": "MRI_class_DL",
+      "owner": "yassir-lazreq",
+      "url": "https://github.com/yassir-lazreq/MRI_class_DL",
+      "type": "ml_app",
+      "classification": "python entry + streamlit",
+      "status": "screenshot",
+      "commit_sha": "540f8ec92f201df2188e5af5207f18474ba6e6c8",
+      "readme_sha": "c50140040925f919fe53e34620eeaebb18b31772",
+      "pushed_at": "2026-12-18T09:28:19Z",
+      "demo_url": "https://mriclassdl-u3f26gbapzycbuwd4ayxpe.streamlit.app/",
+      "demo_source": "streamlit_cloud",
+      "generated_at": "2026-12-18T09:29:27.440Z",
+      "assets": [
+        {
+          "type": "primary",
+          "method": "live_screenshot",
+          "url": "/showcase/mri_class_dl-540f8ec9-d623b5.png",
+          "source_url": "https://mriclassdl-u3f26gbapzycbuwd4ayxpe.streamlit.app/",
+          "commit_sha": "540f8ec92f201df2188e5af5207f18474ba6e6c8",
+          "content_type": "image/png",
+          "width": 1280,
+          "height": 720,
+          "bytes": 71575,
+          "fetched_at": "2026-12-18T09:29:43.864Z"
+        }
+      ],
+      "failure_reason": null
+    },
+    {
+      "repo": "yassir-lazreq",
+      "owner": "yassir-lazreq",
+      "url": "https://github.com/yassir-lazreq/yassir-lazreq",
+      "type": "other",
+      "classification": "no recognised entry point",
+      "status": "cover_only",
+      "commit_sha": "3b79e505991c4aaf4bac765f3d61ef7d382359f4",
+      "readme_sha": "777c230086b0c96a27e253a110f558e7f5fbdc8c",
+      "pushed_at": "2026-12-18T04:39:16Z",
+      "demo_url": "https://capsule-render.vercel.app/api?type=venom&height=220&color=0:0f172a,50:172554,100:2563eb&text=Yassir%20Lazreq&fontColor=ffffff&fontSize=55&fontAlignY=45&desc=AI%20Engineer%20%7C%20Full-Stack%20Developer&descAlignY=65&descSize=18&animation=fadeIn",
+      "demo_source": "readme-text",
+      "generated_at": "2026-12-18T10:38:21.307Z",
+      "assets": [],
+      "failure_reason": null
+    },
+    {
+      "repo": "Classification_newspaper_NLP",
+      "owner": "yassir-lazreq",
+      "url": "https://github.com/yassir-lazreq/Classification_newspaper_NLP",
+      "type": "ml_app",
+      "classification": "python entry + streamlit",
+      "status": "screenshot",
+      "commit_sha": "9578f65ab5a35c67bf7fbe6816e137ebad5a26ac",
+      "readme_sha": "bf3745b1859175c012afd884eda67a3471004d40",
+      "pushed_at": "2026-12-17T22:53:51Z",
+      "demo_url": "https://classification-newspaper-nlp.streamlit.app/",
+      "demo_source": "streamlit_cloud",
+      "generated_at": "2026-12-18T09:02:45.859Z",
+      "assets": [
+        {
+          "type": "primary",
+          "method": "live_screenshot",
+          "url": "/showcase/classification_newspaper_nlp-9578f65a-7c739a.png",
+          "source_url": "https://classification-newspaper-nlp.streamlit.app/",
+          "commit_sha": "9578f65ab5a35c67bf7fbe6816e137ebad5a26ac",
+          "content_type": "image/png",
+          "width": 1280,
+          "height": 720,
+          "bytes": 40824,
+          "fetched_at": "2026-12-18T09:02:56.962Z"
         }
       ],
       "failure_reason": null
@@ -136,35 +194,6 @@
       "failure_reason": null
     },
     {
-      "repo": "MRI_class_DL",
-      "owner": "yassir-lazreq",
-      "url": "https://github.com/yassir-lazreq/MRI_class_DL",
-      "type": "ml_app",
-      "classification": "python entry + streamlit",
-      "status": "screenshot",
-      "commit_sha": "540f8ec92f201df2188e5af5207f18474ba6e6c8",
-      "readme_sha": "c50140040925f919fe53e34620eeaebb18b31772",
-      "pushed_at": "2026-12-18T09:28:19Z",
-      "demo_url": "https://mriclassdl-u3f26gbapzycbuwd4ayxpe.streamlit.app/",
-      "demo_source": "streamlit_cloud",
-      "generated_at": "2026-12-18T09:29:27.440Z",
-      "assets": [
-        {
-          "type": "primary",
-          "method": "live_screenshot",
-          "url": "/showcase/mri_class_dl-540f8ec9-d623b5.png",
-          "source_url": "https://mriclassdl-u3f26gbapzycbuwd4ayxpe.streamlit.app/",
-          "commit_sha": "540f8ec92f201df2188e5af5207f18474ba6e6c8",
-          "content_type": "image/png",
-          "width": 1280,
-          "height": 720,
-          "bytes": 71575,
-          "fetched_at": "2026-12-18T09:29:43.864Z"
-        }
-      ],
-      "failure_reason": null
-    },
-    {
       "repo": "chatbot-service-client-LMM",
       "owner": "yassir-lazreq",
       "url": "https://github.com/yassir-lazreq/chatbot-service-client-LMM",
@@ -194,35 +223,6 @@
       "demo_source": null,
       "generated_at": "2026-12-11T15:28:39.236Z",
       "assets": [],
-      "failure_reason": null
-    },
-    {
-      "repo": "Classification_newspaper_NLP",
-      "owner": "yassir-lazreq",
-      "url": "https://github.com/yassir-lazreq/Classification_newspaper_NLP",
-      "type": "ml_app",
-      "classification": "python entry + streamlit",
-      "status": "screenshot",
-      "commit_sha": "9578f65ab5a35c67bf7fbe6816e137ebad5a26ac",
-      "readme_sha": "bf3745b1859175c012afd884eda67a3471004d40",
-      "pushed_at": "2026-12-17T22:53:51Z",
-      "demo_url": "https://classification-newspaper-nlp.streamlit.app/",
-      "demo_source": "streamlit_cloud",
-      "generated_at": "2026-12-18T09:02:45.859Z",
-      "assets": [
-        {
-          "type": "primary",
-          "method": "live_screenshot",
-          "url": "/showcase/classification_newspaper_nlp-9578f65a-7c739a.png",
-          "source_url": "https://classification-newspaper-nlp.streamlit.app/",
-          "commit_sha": "9578f65ab5a35c67bf7fbe6816e137ebad5a26ac",
-          "content_type": "image/png",
-          "width": 1280,
-          "height": 720,
-          "bytes": 40824,
-          "fetched_at": "2026-12-18T09:02:56.962Z"
-        }
-      ],
       "failure_reason": null
     },
     {
