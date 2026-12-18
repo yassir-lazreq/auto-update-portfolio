@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-17T11:01:56.023Z",
+  "generated_at": "2026-12-18T09:29:43.897Z",
   "username": "yassir-lazreq",
   "repos": [
     {
@@ -142,24 +142,24 @@
       "type": "ml_app",
       "classification": "python entry + streamlit",
       "status": "screenshot",
-      "commit_sha": "691f9e22f88ca1ed47d896bb7b4c67a4a13d2e8a",
+      "commit_sha": "540f8ec92f201df2188e5af5207f18474ba6e6c8",
       "readme_sha": "c50140040925f919fe53e34620eeaebb18b31772",
-      "pushed_at": "2026-12-14T10:24:22Z",
+      "pushed_at": "2026-12-18T09:28:19Z",
       "demo_url": "https://mriclassdl-u3f26gbapzycbuwd4ayxpe.streamlit.app/",
       "demo_source": "streamlit_cloud",
-      "generated_at": "2026-12-14T10:32:02.104Z",
+      "generated_at": "2026-12-18T09:29:27.440Z",
       "assets": [
         {
           "type": "primary",
           "method": "live_screenshot",
-          "url": "/showcase/mri_class_dl-691f9e22-6f7d43.png",
+          "url": "/showcase/mri_class_dl-540f8ec9-d623b5.png",
           "source_url": "https://mriclassdl-u3f26gbapzycbuwd4ayxpe.streamlit.app/",
-          "commit_sha": "691f9e22f88ca1ed47d896bb7b4c67a4a13d2e8a",
+          "commit_sha": "540f8ec92f201df2188e5af5207f18474ba6e6c8",
           "content_type": "image/png",
           "width": 1280,
           "height": 720,
-          "bytes": 67393,
-          "fetched_at": "2026-12-14T10:32:12.488Z"
+          "bytes": 71575,
+          "fetched_at": "2026-12-18T09:29:43.864Z"
         }
       ],
       "failure_reason": null
@@ -200,16 +200,29 @@
       "repo": "Classification_newspaper_NLP",
       "owner": "yassir-lazreq",
       "url": "https://github.com/yassir-lazreq/Classification_newspaper_NLP",
-      "type": "notebook",
-      "classification": "notebook files",
-      "status": "cover_only",
-      "commit_sha": "b37c18d8b606adbb800f76d99646e13e5d7f40cd",
-      "readme_sha": "c165c915b1a610979ec37d4994f7a5894f6e0335",
-      "pushed_at": "2026-12-04T16:51:13Z",
-      "demo_url": null,
-      "demo_source": null,
-      "generated_at": "2026-12-11T15:28:16.124Z",
-      "assets": [],
+      "type": "ml_app",
+      "classification": "python entry + streamlit",
+      "status": "screenshot",
+      "commit_sha": "9578f65ab5a35c67bf7fbe6816e137ebad5a26ac",
+      "readme_sha": "bf3745b1859175c012afd884eda67a3471004d40",
+      "pushed_at": "2026-12-17T22:53:51Z",
+      "demo_url": "https://classification-newspaper-nlp.streamlit.app/",
+      "demo_source": "streamlit_cloud",
+      "generated_at": "2026-12-18T09:02:45.859Z",
+      "assets": [
+        {
+          "type": "primary",
+          "method": "live_screenshot",
+          "url": "/showcase/classification_newspaper_nlp-9578f65a-7c739a.png",
+          "source_url": "https://classification-newspaper-nlp.streamlit.app/",
+          "commit_sha": "9578f65ab5a35c67bf7fbe6816e137ebad5a26ac",
+          "content_type": "image/png",
+          "width": 1280,
+          "height": 720,
+          "bytes": 40824,
+          "fetched_at": "2026-12-18T09:02:56.962Z"
+        }
+      ],
       "failure_reason": null
     },
     {
