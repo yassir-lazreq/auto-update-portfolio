@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-17T22:43:28.096Z",
+  "generated_at": "2026-12-18T09:35:18.432Z",
   "apps": [
     {
       "repo": "Classification_images_Deep_Learning",
       "provider": "streamlit-cloud",
       "url": "https://classificationimagesdeeplearning-pi56vpuvmeszzsmwfer5app.streamlit.app",
-      "state": "live",
+      "state": "asleep",
       "title": "Streamlit",
       "claimed_at": "2026-12-14T17:01:24.881Z",
-      "state_changed_at": "2026-12-14T17:01:24.885Z"
+      "state_changed_at": "2026-12-18T09:35:18.426Z"
     },
     {
       "repo": "Classification_newspaper_NLP",
@@ -42,10 +42,10 @@
       "repo": "sante_mentale_Prediction-",
       "provider": "streamlit-cloud",
       "url": "https://my9myo8y9squxnlewnzkjo.streamlit.app",
-      "state": "live",
+      "state": "asleep",
       "title": "Streamlit",
       "claimed_at": "2026-12-14T17:01:24.015Z",
-      "state_changed_at": "2026-12-14T17:01:24.029Z"
+      "state_changed_at": "2026-12-18T09:35:18.432Z"
     }
   ]
 }
