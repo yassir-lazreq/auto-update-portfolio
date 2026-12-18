@@ -22,6 +22,15 @@ primary asset, in priority order:
 Nothing is fabricated: every asset records `method`, `commit_sha`,
 `source_sha` (README blob), `source_url`, dimensions and `fetched_at`.
 
+Screenshots are taken through a sanity gate, because a `200` is not proof of a
+working page. Streamlit Community Cloud gets extra care: the app is served in an
+iframe, it paints grey skeleton blocks before its script runs, and it shows a
+footer long before the app itself. A sleeping app (`This app has gone to sleep`)
+is woken the way a visitor would, by pressing its wake button. If it still does
+not paint, the capture is rejected — and an existing real cover is kept and
+marked `stale` so the next run retries, rather than being replaced by a cover
+image.
+
 ## What it does *not* do
 
 - No code execution: repository code is never run locally.

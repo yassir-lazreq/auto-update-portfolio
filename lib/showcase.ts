@@ -49,6 +49,8 @@ export type ShowcaseEntry = {
   generated_at: string;
   assets: ShowcaseAsset[];
   failure_reason: string | null;
+  /** Set when a capture could not be refreshed (e.g. a sleeping demo); forces a retry. */
+  stale?: boolean;
 };
 
 export type ShowcaseManifest = {

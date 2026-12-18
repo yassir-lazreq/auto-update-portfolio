@@ -122,7 +122,7 @@ async function classify(owner, repo, ref, tree) {
   });
 }
 
-async function tryLiveScreenshot({ repo, readmeText, options, storage, log, extraDemos = [] }) {
+async function tryLiveScreenshot({ repo, readmeText, options, storage, log, extraDemos = [], outcomes = {} }) {
   if (!options.screenshot) return null;
 
   const candidates = findDemoCandidates({
@@ -149,6 +149,11 @@ async function tryLiveScreenshot({ repo, readmeText, options, storage, log, extr
 
     const capture = await captureUrl(target);
     if (!capture.ok) {
+      // A sleeping demo or a platform error page (e.g. a rebuild in progress)
+      // says nothing about the project; keep the last good cover and retry.
+      if (capture.reason === "asleep" || capture.reason?.startsWith("error_page")) {
+        outcomes.transient = true;
+      }
       log(`  screenshot rejected (${capture.reason}): ${candidate.url}`);
       continue;
     }
@@ -242,6 +247,7 @@ async function processRepo(repo, context) {
   if (
     !options.force &&
     previous &&
+    !previous.stale &&
     previous.pushed_at === repo.pushedAt &&
     demoCheck(previous) &&
     isFresh(previous, { commitSha: previous.commit_sha, readmeSha: previous.readme_sha, pushedAt: repo.pushedAt }) &&
@@ -258,6 +264,7 @@ async function processRepo(repo, context) {
   if (
     !options.force &&
     previous &&
+    !previous.stale &&
     headSha &&
     previous.commit_sha === headSha &&
     demoCheck(previous) &&
@@ -296,6 +303,7 @@ async function processRepo(repo, context) {
     failure_reason: null,
   };
 
+  const outcomes = { transient: false };
   const live = await tryLiveScreenshot({
     repo: { ...repo, headSha },
     readmeText: readme?.text,
@@ -303,6 +311,7 @@ async function processRepo(repo, context) {
     storage,
     log,
     extraDemos: verifiedDemos,
+    outcomes,
   });
 
   if (live) {
@@ -311,6 +320,18 @@ async function processRepo(repo, context) {
     entry.demo_source = live.demoSource;
     entry.assets = [live.asset];
     return { entry };
+  }
+
+  // A sleeping demo or a platform error is not a broken project. Keep the last
+  // real capture instead of replacing it with a cover, and mark the entry stale
+  // so the next run tries again once the demo is healthy.
+  if (
+    outcomes.transient &&
+    previous?.status === "screenshot" &&
+    assetFileExists(primaryAsset(previous)?.url)
+  ) {
+    log("demo unavailable -> keeping previous cover");
+    return { entry: { ...previous, pushed_at: repo.pushedAt, stale: true }, reused: true };
   }
 
   const mirrored = await tryReadmeImage({
