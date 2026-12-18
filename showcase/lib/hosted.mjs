@@ -190,6 +190,10 @@ export function classifyHostedProbe({ status, body = "" }) {
   if (status === 200) {
     return ASLEEP_MARKERS.test(String(body)) ? "asleep" : "live";
   }
+  // Streamlit Cloud answers a sleeping app's asset root (`/~/+/`) with an
+  // empty 400; its public URL then shows the wake notice. A deleted app gets a
+  // 404 instead, so an empty 400 means "asleep", not "gone".
+  if (status === 400 && !String(body).trim()) return "asleep";
   if (status === 502 || status === 503 || status === 504) return "asleep";
   return "dead";
 }

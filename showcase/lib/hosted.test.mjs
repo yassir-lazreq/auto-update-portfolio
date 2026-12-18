@@ -66,6 +66,12 @@ describe("classifyHostedProbe", () => {
     expect(classifyHostedProbe({ status: 503, body: "" })).toBe("asleep");
   });
 
+  it("treats Streamlit's empty 400 asset root as asleep", () => {
+    // Sleeping apps answer /~/+/ with an empty 400; deleted apps get a 404.
+    expect(classifyHostedProbe({ status: 400, body: "" })).toBe("asleep");
+    expect(classifyHostedProbe({ status: 400, body: "bad request" })).toBe("dead");
+  });
+
   it("treats a missing app as dead", () => {
     expect(classifyHostedProbe({ status: 404, body: "not found" })).toBe("dead");
     expect(classifyHostedProbe({ status: 401, body: "" })).toBe("dead");
