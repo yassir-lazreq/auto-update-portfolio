@@ -1,8 +1,69 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-18T10:38:27.453Z",
+  "generated_at": "2026-12-19T10:09:16.303Z",
   "username": "yassir-lazreq",
   "repos": [
+    {
+      "repo": "yassir-lazreq",
+      "owner": "yassir-lazreq",
+      "url": "https://github.com/yassir-lazreq/yassir-lazreq",
+      "type": "other",
+      "classification": "no recognised entry point",
+      "status": "cover_only",
+      "commit_sha": "915c832e3677f76f435492a6684b5417d25e2952",
+      "readme_sha": "777c230086b0c96a27e253a110f558e7f5fbdc8c",
+      "pushed_at": "2026-12-19T04:30:56Z",
+      "demo_url": "https://capsule-render.vercel.app/api?type=venom&height=220&color=0:0f172a,50:172554,100:2563eb&text=Yassir%20Lazreq&fontColor=ffffff&fontSize=55&fontAlignY=45&desc=AI%20Engineer%20%7C%20Full-Stack%20Developer&descAlignY=65&descSize=18&animation=fadeIn",
+      "demo_source": "readme-text",
+      "generated_at": "2026-12-19T10:08:04.286Z",
+      "assets": [],
+      "failure_reason": null
+    },
+    {
+      "repo": "SmartLogi_SDMS_FastAPI",
+      "owner": "yassir-lazreq",
+      "url": "https://github.com/yassir-lazreq/SmartLogi_SDMS_FastAPI",
+      "type": "container",
+      "classification": "container definition",
+      "status": "cover_only",
+      "commit_sha": "8ce6042995b9e47a8da28a364b4b3e73cfc5da3e",
+      "readme_sha": "658e74eb154119bee86eb75e96feb32d8ca6194e",
+      "pushed_at": "2026-12-18T14:39:58Z",
+      "demo_url": null,
+      "demo_source": null,
+      "generated_at": "2026-12-19T10:08:03.166Z",
+      "assets": [],
+      "failure_reason": null
+    },
+    {
+      "repo": "Classification_newspaper_NLP",
+      "owner": "yassir-lazreq",
+      "url": "https://github.com/yassir-lazreq/Classification_newspaper_NLP",
+      "type": "ml_app",
+      "classification": "python entry + streamlit",
+      "status": "screenshot",
+      "commit_sha": "2d6eff33ba51cfb88df70cd8ce82557e8d8c13d4",
+      "readme_sha": "bf3745b1859175c012afd884eda67a3471004d40",
+      "pushed_at": "2026-12-18T14:07:03Z",
+      "demo_url": "https://classification-newspaper-nlp.streamlit.app/",
+      "demo_source": "streamlit_cloud",
+      "generated_at": "2026-12-19T10:08:03.370Z",
+      "assets": [
+        {
+          "type": "primary",
+          "method": "live_screenshot",
+          "url": "/showcase/classification_newspaper_nlp-2d6eff33-fbc3a9.png",
+          "source_url": "https://classification-newspaper-nlp.streamlit.app/",
+          "commit_sha": "2d6eff33ba51cfb88df70cd8ce82557e8d8c13d4",
+          "content_type": "image/png",
+          "width": 1280,
+          "height": 720,
+          "bytes": 32116,
+          "fetched_at": "2026-12-19T10:09:16.295Z"
+        }
+      ],
+      "failure_reason": null
+    },
     {
       "repo": "auto-update-portfolio",
       "owner": "yassir-lazreq",
@@ -10,24 +71,24 @@
       "type": "web_app",
       "classification": "package.json + next",
       "status": "screenshot",
-      "commit_sha": "d5e0a31f2bcc08d528b7123219e7b5a3d49e8d54",
+      "commit_sha": "d38f76a09c1fa831c5d6b5fce9895370860883b9",
       "readme_sha": "be727beac636d5528fc00cadb6a418707228c4ce",
-      "pushed_at": "2026-12-18T09:36:08Z",
+      "pushed_at": "2026-12-18T10:38:28Z",
       "demo_url": "https://portfolio-yassir-seven.vercel.app/",
       "demo_source": "homepage",
-      "generated_at": "2026-12-18T10:38:21.249Z",
+      "generated_at": "2026-12-19T10:08:03.657Z",
       "assets": [
         {
           "type": "primary",
           "method": "live_screenshot",
-          "url": "/showcase/auto-update-portfolio-d5e0a31f-cd82fd.png",
+          "url": "/showcase/auto-update-portfolio-d38f76a0-54c370.png",
           "source_url": "https://portfolio-yassir-seven.vercel.app/",
-          "commit_sha": "d5e0a31f2bcc08d528b7123219e7b5a3d49e8d54",
+          "commit_sha": "d38f76a09c1fa831c5d6b5fce9895370860883b9",
           "content_type": "image/png",
           "width": 1280,
           "height": 720,
-          "bytes": 704354,
-          "fetched_at": "2026-12-18T10:38:27.447Z"
+          "bytes": 704667,
+          "fetched_at": "2026-12-19T10:08:09.251Z"
         }
       ],
       "failure_reason": null
@@ -57,51 +118,6 @@
           "height": 720,
           "bytes": 71575,
           "fetched_at": "2026-12-18T09:29:43.864Z"
-        }
-      ],
-      "failure_reason": null
-    },
-    {
-      "repo": "yassir-lazreq",
-      "owner": "yassir-lazreq",
-      "url": "https://github.com/yassir-lazreq/yassir-lazreq",
-      "type": "other",
-      "classification": "no recognised entry point",
-      "status": "cover_only",
-      "commit_sha": "3b79e505991c4aaf4bac765f3d61ef7d382359f4",
-      "readme_sha": "777c230086b0c96a27e253a110f558e7f5fbdc8c",
-      "pushed_at": "2026-12-18T04:39:16Z",
-      "demo_url": "https://capsule-render.vercel.app/api?type=venom&height=220&color=0:0f172a,50:172554,100:2563eb&text=Yassir%20Lazreq&fontColor=ffffff&fontSize=55&fontAlignY=45&desc=AI%20Engineer%20%7C%20Full-Stack%20Developer&descAlignY=65&descSize=18&animation=fadeIn",
-      "demo_source": "readme-text",
-      "generated_at": "2026-12-18T10:38:21.307Z",
-      "assets": [],
-      "failure_reason": null
-    },
-    {
-      "repo": "Classification_newspaper_NLP",
-      "owner": "yassir-lazreq",
-      "url": "https://github.com/yassir-lazreq/Classification_newspaper_NLP",
-      "type": "ml_app",
-      "classification": "python entry + streamlit",
-      "status": "screenshot",
-      "commit_sha": "9578f65ab5a35c67bf7fbe6816e137ebad5a26ac",
-      "readme_sha": "bf3745b1859175c012afd884eda67a3471004d40",
-      "pushed_at": "2026-12-17T22:53:51Z",
-      "demo_url": "https://classification-newspaper-nlp.streamlit.app/",
-      "demo_source": "streamlit_cloud",
-      "generated_at": "2026-12-18T09:02:45.859Z",
-      "assets": [
-        {
-          "type": "primary",
-          "method": "live_screenshot",
-          "url": "/showcase/classification_newspaper_nlp-9578f65a-7c739a.png",
-          "source_url": "https://classification-newspaper-nlp.streamlit.app/",
-          "commit_sha": "9578f65ab5a35c67bf7fbe6816e137ebad5a26ac",
-          "content_type": "image/png",
-          "width": 1280,
-          "height": 720,
-          "bytes": 40824,
-          "fetched_at": "2026-12-18T09:02:56.962Z"
         }
       ],
       "failure_reason": null
