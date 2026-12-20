@@ -90,10 +90,10 @@ export function ProjectsExplorer({ projects }: { projects: Project[] }) {
               aria-label={t("projects.searchAria")}
             />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <ArrowDownWideNarrow className="size-4 shrink-0 text-muted-foreground" aria-hidden />
             <div
-              className="flex rounded-md border border-border p-0.5"
+              className="flex min-w-0 items-center overflow-x-auto rounded-md border border-border p-0.5"
               role="group"
               aria-label={t("projects.sortAria")}
             >
@@ -104,7 +104,7 @@ export function ProjectsExplorer({ projects }: { projects: Project[] }) {
                   onClick={() => setSort(option.key)}
                   aria-pressed={sort === option.key}
                   className={cn(
-                    "rounded px-3 py-1.5 text-xs font-medium transition-colors",
+                    "shrink-0 whitespace-nowrap rounded px-2 py-1.5 text-xs font-medium transition-colors sm:px-3",
                     sort === option.key
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground"
@@ -180,6 +180,7 @@ export function ProjectsExplorer({ projects }: { projects: Project[] }) {
                 <motion.div
                   key={project.name}
                   layout
+                  className="min-w-0"
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.96 }}

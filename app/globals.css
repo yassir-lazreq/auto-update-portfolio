@@ -329,6 +329,10 @@
   font-size: 0.84em;
   line-height: 1.6;
 }
+/* Long paths / identifiers in inline code must wrap on phones. */
+.markdown :not(pre) > code {
+  overflow-wrap: anywhere;
+}
 .markdown blockquote {
   border-left: 3px solid var(--primary);
   padding-left: 1rem;

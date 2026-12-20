@@ -23,12 +23,12 @@ export function Footer() {
   return (
     <footer className="relative border-t border-border py-12">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-8 px-4 sm:px-6">
-        <nav aria-label={t("nav.footer")} className="flex items-center gap-6">
+        <nav aria-label={t("nav.footer")} className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
           {nav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+              className="py-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               {navLabelKey(item.href) ? t(navLabelKey(item.href)!) : item.label}
             </Link>

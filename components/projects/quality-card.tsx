@@ -35,7 +35,7 @@ const GRADE_STYLES: Record<QualityGrade, string> = {
 };
 
 export function QualityCard({ report }: { report: QualityReport }) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   return (
     <Card className="p-6">
       <div className="mb-5 flex items-center justify-between">
@@ -91,7 +91,7 @@ export function QualityCard({ report }: { report: QualityReport }) {
             <Badge variant="soft">{t("quality.tests")}</Badge>
           )}
           <Badge variant="muted">
-            {t("quality.chars", { count: report.readmeSignals.length.toLocaleString() })}
+            {t("quality.chars", { count: report.readmeSignals.length.toLocaleString(locale) })}
           </Badge>
         </div>
       )}

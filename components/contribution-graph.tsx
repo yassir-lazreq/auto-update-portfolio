@@ -19,7 +19,7 @@ export function ContributionGraph({
   weeks: ContributionWeek[];
   className?: string;
 }) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   if (weeks.length === 0) {
     return (
       <p className="rounded-lg border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
@@ -36,7 +36,7 @@ export function ContributionGraph({
     <div className={className}>
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <p className="text-sm font-medium">
-          {t("contribution.total", { total: total.toLocaleString() })}
+          {t("contribution.total", { total: total.toLocaleString(locale) })}
         </p>
         <p className="text-xs text-muted-foreground">
           {t("contribution.range", { year })}
@@ -64,7 +64,7 @@ export function ContributionGraph({
           )}
         </div>
       </div>
-      <div className="mt-2 flex items-center justify-end gap-1.5 text-[10px] text-muted-foreground">
+      <div className="mt-2 flex flex-wrap items-center justify-end gap-1.5 text-[10px] text-muted-foreground">
         <span>{t("contribution.less")}</span>
         {LEVEL_CLASSES.map((cls, i) => (
           <span key={i} className={cn("size-[11px] rounded-[2px]", cls)} aria-hidden />

@@ -55,7 +55,7 @@ export function Contact() {
   }
 
   return (
-    <section id="contact" className="relative scroll-mt-24 py-24">
+    <section id="contact" className="relative scroll-mt-24 overflow-hidden py-24">
       <div
         className="pointer-events-none absolute bottom-0 right-0 size-[28rem] rounded-full bg-primary/10 blur-[150px]"
         aria-hidden
@@ -68,7 +68,7 @@ export function Contact() {
         />
 
         <div className="mx-auto grid max-w-4xl gap-6 lg:grid-cols-[1fr_1.2fr]">
-          <Reveal>
+          <Reveal className="min-w-0">
             <Card className="h-full p-6">
               <div className="flex items-center gap-3">
                 <span className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-lg shadow-primary/15">
@@ -114,7 +114,7 @@ export function Contact() {
             </Card>
           </Reveal>
 
-          <Reveal delay={0.1}>
+          <Reveal delay={0.1} className="min-w-0">
             <Card className="h-full p-6">
               <form onSubmit={onSubmit} className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">

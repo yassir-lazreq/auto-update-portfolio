@@ -27,7 +27,7 @@ export async function Hero({ user }: { user: GitHubUser }) {
       </div>
 
       <div className="relative mx-auto grid w-full max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-10">
-        <div>
+        <div className="min-w-0">
           <Reveal>
             <Badge variant="soft" className="mb-6 gap-2 px-3 py-1">
               <span className="relative flex size-2">
@@ -114,7 +114,7 @@ export async function Hero({ user }: { user: GitHubUser }) {
           </Reveal>
         </div>
 
-        <Reveal delay={0.3} className="relative">
+        <Reveal delay={0.3} className="relative min-w-0">
           <div className="absolute -inset-4 -z-10 rounded-3xl bg-primary/5 blur-2xl" />
           <div className="relative mx-auto mb-8 w-fit lg:mx-0">
             <div className="absolute -inset-8 -z-10 rounded-full bg-primary/10 blur-3xl" />

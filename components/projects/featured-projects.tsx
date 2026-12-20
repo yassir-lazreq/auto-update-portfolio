@@ -9,7 +9,7 @@ export async function FeaturedProjects({ projects }: { projects: Project[] }) {
   if (projects.length === 0) return null;
   const { t } = await getTranslator();
   return (
-    <section id="projects" className="relative scroll-mt-24 py-24">
+    <section id="projects" className="relative scroll-mt-24 overflow-hidden py-24">
       <div
         className="pointer-events-none absolute right-0 top-1/4 size-[26rem] rounded-full bg-highlight/10 blur-[150px]"
         aria-hidden
@@ -39,7 +39,7 @@ export async function FeaturedProjects({ projects }: { projects: Project[] }) {
 
         <Stagger className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {projects.map((project) => (
-            <StaggerItem key={project.name}>
+            <StaggerItem key={project.name} className="min-w-0">
               <ProjectCard project={project} className="h-full" />
             </StaggerItem>
           ))}

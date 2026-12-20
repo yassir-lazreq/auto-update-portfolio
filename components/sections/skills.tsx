@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 export async function Skills() {
   const { locale, t } = await getTranslator();
   return (
-    <section id="skills" className="relative scroll-mt-24 py-24">
+    <section id="skills" className="relative scroll-mt-24 overflow-hidden py-24">
       <div
         className="pointer-events-none absolute left-1/2 top-0 size-[30rem] -translate-x-1/2 rounded-full bg-primary/10 blur-[150px]"
         aria-hidden
@@ -21,7 +21,7 @@ export async function Skills() {
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {skillCategories.map((category, categoryIndex) => (
-            <Reveal key={category.title} delay={categoryIndex * 0.06}>
+            <Reveal key={category.title} delay={categoryIndex * 0.06} className="min-w-0">
               <Card className="group h-full p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10">
                 <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-primary">
                   {locale === "en" ? (category.titleEn ?? category.title) : category.title}

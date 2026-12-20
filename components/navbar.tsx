@@ -59,7 +59,7 @@ export function Navbar() {
           scrolled ? "glass mt-2 max-w-5xl rounded-full border border-border/60 shadow-lg shadow-black/5" : "max-w-6xl"
         )}
       >
-        <Link href="/" className="group flex items-center gap-2.5" aria-label={t("nav.homeAria")}>
+        <Link href="/" className="group flex shrink-0 items-center gap-2.5" aria-label={t("nav.homeAria")}>
           {avatar ? (
             <Image
               src={avatar}
@@ -73,7 +73,7 @@ export function Navbar() {
               {monogram}
             </span>
           )}
-          <span className="hidden font-semibold tracking-tight sm:block">{name}</span>
+          <span className="hidden whitespace-nowrap font-semibold tracking-tight sm:block">{name}</span>
         </Link>
 
         <div className="hidden items-center gap-1 md:flex">
@@ -93,11 +93,11 @@ export function Navbar() {
           ))}
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           <Button
             variant="outline"
             size="sm"
-            className="hidden gap-2 rounded-full text-muted-foreground sm:flex"
+            className="hidden gap-2 rounded-full text-muted-foreground lg:flex"
             onClick={() => document.dispatchEvent(new CustomEvent("open-palette"))}
           >
             <Search className="size-3.5" />

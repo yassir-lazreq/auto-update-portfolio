@@ -236,7 +236,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         </Reveal>
 
         <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr]">
-          <Reveal className="space-y-6">
+          <Reveal className="min-w-0 space-y-6">
             <ProjectCover
               name={project.name}
               description={project.description}
@@ -273,9 +273,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             </div>
           </Reveal>
 
-          <div className="space-y-6">
+          <div className="min-w-0 space-y-6">
             <Reveal delay={0.05}>
-              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{project.name}</h1>
+              <h1 className="wrap-anywhere text-3xl font-bold tracking-tight sm:text-4xl">{project.name}</h1>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
                 {project.description ?? t("card.noDescription")}
               </p>
@@ -370,7 +370,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             </Card>
           </Reveal>
 
-          <div className="space-y-6">
+          <div className="min-w-0 space-y-6">
             <Reveal delay={0.05}>
               <Card className="p-6">
                 <h2 className="mb-4 text-sm font-semibold tracking-tight">{t("detail.commitActivity")}</h2>
@@ -469,7 +469,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             </Reveal>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((p, i) => (
-                <Reveal key={p.name} delay={i * 0.06}>
+                <Reveal key={p.name} delay={i * 0.06} className="min-w-0">
                   <ProjectCard project={p} className="h-full" />
                 </Reveal>
               ))}

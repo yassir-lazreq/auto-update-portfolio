@@ -37,7 +37,7 @@ export async function About({ user }: { user: GitHubUser }) {
         />
 
         <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
-          <Reveal>
+          <Reveal className="min-w-0">
             <Card className="h-full p-6 sm:p-8">
               <div className="space-y-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
                 {profile.bio.map((paragraph, i) => (
@@ -50,7 +50,7 @@ export async function About({ user }: { user: GitHubUser }) {
                 {facts.map((fact) => (
                   <div
                     key={fact.label}
-                    className="flex items-center gap-3 rounded-lg border border-border bg-background/50 p-3.5"
+                    className="flex min-w-0 items-center gap-3 rounded-lg border border-border bg-background/50 p-3.5"
                   >
                     <fact.icon className="size-4 shrink-0 text-primary" />
                     <div className="min-w-0">
@@ -74,7 +74,7 @@ export async function About({ user }: { user: GitHubUser }) {
             </Card>
           </Reveal>
 
-          <div className="flex flex-col gap-4">
+          <div className="flex min-w-0 flex-col gap-4">
             <Reveal delay={0.1}>
               <Card className="flex items-center gap-4 p-6">
                 <div className="relative shrink-0">
@@ -104,7 +104,7 @@ export async function About({ user }: { user: GitHubUser }) {
 
             <Stagger className="grid flex-1 grid-cols-2 gap-4" delay={0.15}>
               {stats.map((stat) => (
-                <StaggerItem key={stat.label}>
+                <StaggerItem key={stat.label} className="min-w-0">
                   <Card className="group h-full p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/10">
                     <stat.icon className="size-4 text-primary transition-transform duration-300 group-hover:scale-110" />
                     <p className="mt-3 font-mono text-2xl font-semibold tabular-nums">

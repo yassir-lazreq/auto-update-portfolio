@@ -69,7 +69,7 @@ export function AskPage({
         </header>
 
         <div className="grid gap-6 lg:grid-cols-[1fr_24rem]">
-          <section className="flex h-[max(26rem,60vh)] flex-col overflow-hidden rounded-xl border border-border bg-popover shadow-lg shadow-black/5">
+          <section className="flex h-[max(26rem,60vh)] min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-popover shadow-lg shadow-black/5">
             <AssistantChat
               site={site}
               projects={projects}
@@ -79,7 +79,7 @@ export function AskPage({
             />
           </section>
 
-          <aside className="space-y-4">
+          <aside className="min-w-0 space-y-4">
             {mode === "recruiter" && <JobAnalyzer site={site} />}
 
             <a

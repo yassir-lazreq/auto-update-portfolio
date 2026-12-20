@@ -149,7 +149,7 @@ export default async function StatsPage() {
 
         <div className="mb-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {totals.map((stat, i) => (
-            <Reveal key={stat.label} delay={i * 0.05}>
+            <Reveal key={stat.label} delay={i * 0.05} className="min-w-0">
               <Card className="group h-full p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/10">
                 <stat.icon className="size-4 text-primary transition-transform duration-300 group-hover:scale-110" />
                 <p className="mt-3 font-mono text-2xl font-semibold tabular-nums">{stat.value}</p>
@@ -160,14 +160,14 @@ export default async function StatsPage() {
         </div>
 
         <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
-          <Reveal>
+          <Reveal className="min-w-0">
             <Card className="p-6 sm:p-8">
               <h2 className="mb-6 text-lg font-semibold tracking-tight">{t("stats.contributions")}</h2>
               <ContributionGraph weeks={contributions} />
             </Card>
           </Reveal>
 
-          <Reveal delay={0.1}>
+          <Reveal delay={0.1} className="min-w-0">
             <Card className="h-full p-6 sm:p-8">
               <h2 className="mb-6 text-lg font-semibold tracking-tight">{t("stats.languages")}</h2>
               <LanguageBars languages={languages} />

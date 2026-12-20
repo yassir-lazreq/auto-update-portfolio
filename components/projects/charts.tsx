@@ -12,7 +12,7 @@ export function CommitChart({
   repo: string;
   className?: string;
 }) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   if (weeks.length === 0) {
     return (
       <p className="rounded-lg border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
@@ -28,7 +28,7 @@ export function CommitChart({
     <div className={className}>
       <div className="mb-3 flex items-baseline justify-between">
         <p className="text-sm font-medium">
-          {t("charts.commits", { count: total.toLocaleString() })}
+          {t("charts.commits", { count: total.toLocaleString(locale) })}
         </p>
         <p className="text-xs text-muted-foreground">{t("charts.last52")}</p>
       </div>
