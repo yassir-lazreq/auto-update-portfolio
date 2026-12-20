@@ -4,8 +4,9 @@ import Link from "next/link";
 import { ArrowUpRight, Bookmark, ExternalLink, Forklift, Star } from "lucide-react";
 import type { Project } from "@/lib/types";
 import { useI18n } from "@/lib/i18n";
-import { formatNumber, timeAgo } from "@/lib/utils";
+import { formatNumber } from "@/lib/utils";
 import { ProjectCover } from "@/components/projects/project-cover";
+import { TimeAgo } from "@/components/time-ago";
 import { Badge } from "@/components/ui/badge";
 
 export function ProjectCard({
@@ -112,7 +113,7 @@ export function ProjectCard({
             </span>
           </div>
           <span className="hidden sm:inline" title={t("card.lastUpdate")}>
-            {timeAgo(project.pushedAt)}
+            <TimeAgo iso={project.pushedAt} />
           </span>
         </div>
 

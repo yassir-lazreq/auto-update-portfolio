@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -31,8 +32,9 @@ import {
 import { analyzeRepository } from "@/lib/scoring";
 import { getCachedVisibleProjects, getProjectBySlug, resolveCover } from "@/lib/projects";
 import { getAiSummary } from "@/lib/ai";
-import { formatDate, formatNumber, stripMarkdown, timeAgo } from "@/lib/utils";
+import { formatDate, formatNumber, stripMarkdown } from "@/lib/utils";
 import { MarkdownViewer } from "@/components/projects/markdown-viewer";
+import { TimeAgo } from "@/components/time-ago";
 import { CommitChart, LanguageBars } from "@/components/projects/charts";
 import { ViewCounter } from "@/components/projects/view-counter";
 import { ProjectCover } from "@/components/projects/project-cover";
@@ -90,7 +92,7 @@ export async function generateMetadata({
   };
 }
 
-function Stat({ icon: Icon, label, value }: { icon: typeof Star; label: string; value: string }) {
+function Stat({ icon: Icon, label, value }: { icon: typeof Star; label: string; value: ReactNode }) {
   return (
     <div className="flex items-center gap-2.5">
       <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -316,7 +318,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 <Stat
                   icon={Calendar}
                   label={t("detail.updated")}
-                  value={timeAgo(project.pushedAt ?? project.updatedAt)}
+                  value={<TimeAgo iso={project.pushedAt ?? project.updatedAt} />}
                 />
               </Card>
             </Reveal>

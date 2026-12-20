@@ -19,7 +19,8 @@ import {
   Star,
 } from "lucide-react";
 import type { Overrides, ScoreBreakdown } from "@/lib/types";
-import { formatNumber, timeAgo } from "@/lib/utils";
+import { formatNumber } from "@/lib/utils";
+import { TimeAgo } from "@/components/time-ago";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -308,7 +309,9 @@ export default function AdminPage() {
                         </span>
                         {project.language && <span>{project.language}</span>}
                         <span>score {project.score}</span>
-                        <span>updated {timeAgo(project.updatedAt)}</span>
+                        <span>
+                          updated <TimeAgo iso={project.updatedAt} />
+                        </span>
                       </p>
                     </div>
 

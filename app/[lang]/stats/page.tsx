@@ -22,10 +22,11 @@ import {
   getUser,
 } from "@/lib/sync";
 import { getCachedVisibleProjects } from "@/lib/projects";
-import { formatDate, formatNumber, timeAgo } from "@/lib/utils";
+import { formatDate, formatNumber } from "@/lib/utils";
 import { ContributionGraph } from "@/components/contribution-graph";
 import { LanguageBars } from "@/components/projects/charts";
 import { Reveal } from "@/components/motion";
+import { TimeAgo } from "@/components/time-ago";
 import { Card } from "@/components/ui/card";
 
 export const revalidate = 3600;
@@ -198,7 +199,7 @@ export default async function StatsPage() {
                           <span className="font-mono text-xs text-primary">{event.repo}</span>
                         </span>
                         <span className="shrink-0 text-xs text-muted-foreground">
-                          {timeAgo(event.createdAt)}
+                          <TimeAgo iso={event.createdAt} />
                         </span>
                       </a>
                     </li>
