@@ -1,8 +1,24 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-24T11:37:33.939Z",
+  "generated_at": "2026-12-25T11:37:25.360Z",
   "username": "yassir-lazreq",
   "repos": [
+    {
+      "repo": "chatbot-service-client-LMM",
+      "owner": "yassir-lazreq",
+      "url": "https://github.com/yassir-lazreq/chatbot-service-client-LMM",
+      "type": "ml_app",
+      "classification": "python entry + streamlit",
+      "status": "cover_only",
+      "commit_sha": "e947045286e75c7d6df317d6eb2ccf7bb91990a3",
+      "readme_sha": "c0462810b3be3ddd73862ccd09204decab2b60b6",
+      "pushed_at": "2026-12-25T11:30:50Z",
+      "demo_url": null,
+      "demo_source": null,
+      "generated_at": "2026-12-25T11:37:20.425Z",
+      "assets": [],
+      "failure_reason": null
+    },
     {
       "repo": "yassir-lazreq",
       "owner": "yassir-lazreq",
@@ -10,12 +26,12 @@
       "type": "other",
       "classification": "no recognised entry point",
       "status": "cover_only",
-      "commit_sha": "1db3c25a0afbc051c7df29b255341bad4fef68c3",
+      "commit_sha": "95c9f957c42a3a70fd6e131232ddd6600ce34ac6",
       "readme_sha": "777c230086b0c96a27e253a110f558e7f5fbdc8c",
-      "pushed_at": "2026-12-24T05:28:49Z",
+      "pushed_at": "2026-12-25T05:13:34Z",
       "demo_url": "https://capsule-render.vercel.app/api?type=venom&height=220&color=0:0f172a,50:172554,100:2563eb&text=Yassir%20Lazreq&fontColor=ffffff&fontSize=55&fontAlignY=45&desc=AI%20Engineer%20%7C%20Full-Stack%20Developer&descAlignY=65&descSize=18&animation=fadeIn",
       "demo_source": "readme-text",
-      "generated_at": "2026-12-24T11:37:28.356Z",
+      "generated_at": "2026-12-25T11:37:20.537Z",
       "assets": [],
       "failure_reason": null
     },
@@ -26,24 +42,24 @@
       "type": "web_app",
       "classification": "package.json + next",
       "status": "screenshot",
-      "commit_sha": "019b00bd02341ededb7606accb502152dd995c72",
+      "commit_sha": "7cd208a5ab2006cdf54d6375662909fb4d9842a7",
       "readme_sha": "be727beac636d5528fc00cadb6a418707228c4ce",
-      "pushed_at": "2026-12-23T11:34:53Z",
+      "pushed_at": "2026-12-24T11:37:35Z",
       "demo_url": "https://portfolio-yassir-seven.vercel.app/",
       "demo_source": "homepage",
-      "generated_at": "2026-12-24T11:37:28.658Z",
+      "generated_at": "2026-12-25T11:37:20.758Z",
       "assets": [
         {
           "type": "primary",
           "method": "live_screenshot",
-          "url": "/showcase/auto-update-portfolio-019b00bd-d13a89.png",
+          "url": "/showcase/auto-update-portfolio-7cd208a5-29c213.png",
           "source_url": "https://portfolio-yassir-seven.vercel.app/",
-          "commit_sha": "019b00bd02341ededb7606accb502152dd995c72",
+          "commit_sha": "7cd208a5ab2006cdf54d6375662909fb4d9842a7",
           "content_type": "image/png",
           "width": 1280,
           "height": 720,
-          "bytes": 703878,
-          "fetched_at": "2026-12-24T11:37:33.931Z"
+          "bytes": 704288,
+          "fetched_at": "2026-12-25T11:37:25.352Z"
         }
       ],
       "failure_reason": null
@@ -207,22 +223,6 @@
           "fetched_at": "2026-12-14T17:01:50.065Z"
         }
       ],
-      "failure_reason": null
-    },
-    {
-      "repo": "chatbot-service-client-LMM",
-      "owner": "yassir-lazreq",
-      "url": "https://github.com/yassir-lazreq/chatbot-service-client-LMM",
-      "type": "ml_app",
-      "classification": "python entry + streamlit",
-      "status": "cover_only",
-      "commit_sha": "fcdc18943970768537bea4b6883e681613c670f1",
-      "readme_sha": "dfabf96a2607ffafdda3ce49d765649d1cc1d41d",
-      "pushed_at": "2026-12-11T16:44:25Z",
-      "demo_url": null,
-      "demo_source": null,
-      "generated_at": "2026-12-12T17:18:31.803Z",
-      "assets": [],
       "failure_reason": null
     },
     {
