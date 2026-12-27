@@ -230,6 +230,30 @@ The project is created automatically on the first run (`portfolio-yassir`).
 After that, pushes and releases invalidate only the affected repository, so the
 site updates in seconds without touching the GitHub API on rebuilds.
 
+### Automatic repository topics
+
+GitHub topics are repository metadata (not files), so they are written through
+the GitHub API — no commit or push needed. The deterministic inference rules live
+in `showcase/lib/topics.mjs`: language/framework detection, dependency manifests
+(`package.json`, `requirements.txt`, `pyproject.toml`, `composer.json`), README
+keywords, and a small source-code fallback for README-less course repos. Existing
+topics are never removed; inferred ones are only appended, up to GitHub's 20-topic
+limit.
+
+```bash
+npm run topics:plan   # dry-run: show topics that would be added to untagged repos
+npm run topics:sync   # apply them to GitHub (reuses git credential if needed)
+npm run topics:plan -- --repo SmartLogi_SDMS_FastAPI --all   # enrich one repo too
+```
+
+Locally the scripts use `TOPICS_TOKEN` when set, otherwise the token from
+`git credential fill`. For the scheduled automation, add a `TOPICS_TOKEN`
+repository secret with administration write access (fine-grained:
+**Administration: read & write** + **Contents: read**; classic: `repo` scope).
+`.github/workflows/sync-topics.yml` runs daily, fills only repos with zero
+topics, and revalidates the portfolio afterwards. Without the secret it runs in
+dry-run plan mode.
+
 ## Project structure
 
 ```

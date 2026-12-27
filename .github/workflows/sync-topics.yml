@@ -1,0 +1,80 @@
+name: Sync repository topics
+
+# Infers missing GitHub topics for public repositories and adds them through the
+# GitHub API. Existing topics are preserved — only new ones are appended.
+#
+# Requires a `TOPICS_TOKEN` repository secret: a PAT with administration write
+# access (fine-grained: Administration read & write; classic: repo scope).
+# Without the secret the job runs in dry-run plan mode.
+
+on:
+  schedule:
+    # Daily at 05:23 UTC — picks up repositories created or updated since yesterday.
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "Also enrich repositories that already have topics"
+        type: boolean
+        default: false
+      apply:
+        description: "Write changes to GitHub (uncheck for a dry run)"
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths:
+      - "scripts/sync-topics.mjs"
+      - "showcase/lib/topics.mjs"
+      - "showcase/lib/topics.test.mjs"
+      - ".github/workflows/sync-topics.yml"
+
+concurrency:
+  group: sync-topics
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Sync topics
+        env:
+          TOPICS_TOKEN: ${{ secrets.TOPICS_TOKEN }}
+          SHOWCASE_GITHUB_TOKEN: ${{ secrets.SHOWCASE_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          args=""
+          if [ "${{ inputs.all }}" = "true" ]; then args="$args --all"; fi
+          if [ "${{ inputs.apply }}" = "false" ]; then args="$args --dry-run"; fi
+          if [ -z "$TOPICS_TOKEN" ]; then
+            echo "::notice::TOPICS_TOKEN is not set — running in dry-run plan mode. Add a PAT with repository administration write access to enable automatic topic updates."
+            node scripts/sync-topics.mjs $args
+            exit 0
+          fi
+          node scripts/sync-topics.mjs --apply $args
+
+      - name: Revalidate portfolio
+        if: success()
+        env:
+          URL: ${{ secrets.PORTFOLIO_URL }}
+          SECRET: ${{ secrets.REVALIDATE_SECRET }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$SECRET" ]; then
+            echo "::notice::PORTFOLIO_URL / REVALIDATE_SECRET not set — skipping revalidation."
+            exit 0
+          fi
+          curl -fsS -X POST "$URL/api/revalidate" \
+            -H "x-revalidate-secret: $SECRET" \
+            -H "Content-Type: application/json" \
+            -d '{}'

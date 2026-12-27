@@ -18,6 +18,8 @@
     "showcase:deploy": "node showcase/deploy.mjs",
     "showcase:plan": "node showcase/deploy.mjs --dry-run --verbose",
     "showcase:hosted": "node showcase/hosted.mjs",
+    "topics:plan": "node scripts/sync-topics.mjs",
+    "topics:sync": "node scripts/sync-topics.mjs --apply",
     "deploy": "node scripts/deploy.mjs"
   },
   "engines": {
