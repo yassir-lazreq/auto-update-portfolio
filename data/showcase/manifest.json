@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-26T11:03:08.354Z",
+  "generated_at": "2026-12-27T11:14:30.568Z",
   "username": "yassir-lazreq",
   "repos": [
     {
@@ -10,13 +10,42 @@
       "type": "other",
       "classification": "no recognised entry point",
       "status": "cover_only",
-      "commit_sha": "7712b7b52c72c8d6b3491fca902c1623a4a40553",
+      "commit_sha": "5c7b741a1eba6cc280ffcb648edfeaed49671c66",
       "readme_sha": "777c230086b0c96a27e253a110f558e7f5fbdc8c",
-      "pushed_at": "2026-12-26T05:11:43Z",
+      "pushed_at": "2026-12-27T04:57:38Z",
       "demo_url": "https://capsule-render.vercel.app/api?type=venom&height=220&color=0:0f172a,50:172554,100:2563eb&text=Yassir%20Lazreq&fontColor=ffffff&fontSize=55&fontAlignY=45&desc=AI%20Engineer%20%7C%20Full-Stack%20Developer&descAlignY=65&descSize=18&animation=fadeIn",
       "demo_source": "readme-text",
-      "generated_at": "2026-12-26T11:03:03.866Z",
+      "generated_at": "2026-12-27T11:14:24.895Z",
       "assets": [],
+      "failure_reason": null
+    },
+    {
+      "repo": "auto-update-portfolio",
+      "owner": "yassir-lazreq",
+      "url": "https://github.com/yassir-lazreq/auto-update-portfolio",
+      "type": "web_app",
+      "classification": "package.json + next",
+      "status": "screenshot",
+      "commit_sha": "b85258ee9e47fdec506e8b66fe791c2c4d36b0f6",
+      "readme_sha": "be727beac636d5528fc00cadb6a418707228c4ce",
+      "pushed_at": "2026-12-26T11:03:09Z",
+      "demo_url": "https://portfolio-yassir-seven.vercel.app/",
+      "demo_source": "homepage",
+      "generated_at": "2026-12-27T11:14:25.239Z",
+      "assets": [
+        {
+          "type": "primary",
+          "method": "live_screenshot",
+          "url": "/showcase/auto-update-portfolio-b85258ee-656576.png",
+          "source_url": "https://portfolio-yassir-seven.vercel.app/",
+          "commit_sha": "b85258ee9e47fdec506e8b66fe791c2c4d36b0f6",
+          "content_type": "image/png",
+          "width": 1280,
+          "height": 720,
+          "bytes": 704588,
+          "fetched_at": "2026-12-27T11:14:30.556Z"
+        }
+      ],
       "failure_reason": null
     },
     {
@@ -63,35 +92,6 @@
       "demo_source": null,
       "generated_at": "2026-12-26T11:03:03.059Z",
       "assets": [],
-      "failure_reason": null
-    },
-    {
-      "repo": "auto-update-portfolio",
-      "owner": "yassir-lazreq",
-      "url": "https://github.com/yassir-lazreq/auto-update-portfolio",
-      "type": "web_app",
-      "classification": "package.json + next",
-      "status": "screenshot",
-      "commit_sha": "c0e64c5d4967b278376e4861b5bb39a1d2ea1fdf",
-      "readme_sha": "be727beac636d5528fc00cadb6a418707228c4ce",
-      "pushed_at": "2026-12-25T11:37:26Z",
-      "demo_url": "https://portfolio-yassir-seven.vercel.app/",
-      "demo_source": "homepage",
-      "generated_at": "2026-12-26T11:03:03.382Z",
-      "assets": [
-        {
-          "type": "primary",
-          "method": "live_screenshot",
-          "url": "/showcase/auto-update-portfolio-c0e64c5d-c84134.png",
-          "source_url": "https://portfolio-yassir-seven.vercel.app/",
-          "commit_sha": "c0e64c5d4967b278376e4861b5bb39a1d2ea1fdf",
-          "content_type": "image/png",
-          "width": 1280,
-          "height": 720,
-          "bytes": 704431,
-          "fetched_at": "2026-12-26T11:03:08.348Z"
-        }
-      ],
       "failure_reason": null
     },
     {

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-19T10:08:01.472Z",
+  "generated_at": "2026-12-27T11:14:23.628Z",
   "apps": [
     {
       "repo": "Classification_images_Deep_Learning",
@@ -15,10 +15,10 @@
       "repo": "Classification_newspaper_NLP",
       "provider": "streamlit-cloud",
       "url": "https://classification-newspaper-nlp.streamlit.app",
-      "state": "asleep",
+      "state": "live",
       "title": "Streamlit",
       "claimed_at": "2026-12-17T22:43:28.090Z",
-      "state_changed_at": "2026-12-19T10:08:01.471Z"
+      "state_changed_at": "2026-12-27T11:14:23.627Z"
     },
     {
       "repo": "MRI_class_DL",
