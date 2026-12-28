@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-27T11:14:30.568Z",
+  "generated_at": "2026-12-28T13:17:33.279Z",
   "username": "yassir-lazreq",
   "repos": [
     {
@@ -10,12 +10,12 @@
       "type": "other",
       "classification": "no recognised entry point",
       "status": "cover_only",
-      "commit_sha": "5c7b741a1eba6cc280ffcb648edfeaed49671c66",
+      "commit_sha": "ccb7780e9c9a9be0095f363ddb8183d5270938bf",
       "readme_sha": "777c230086b0c96a27e253a110f558e7f5fbdc8c",
-      "pushed_at": "2026-12-27T04:57:38Z",
+      "pushed_at": "2026-12-28T05:29:03Z",
       "demo_url": "https://capsule-render.vercel.app/api?type=venom&height=220&color=0:0f172a,50:172554,100:2563eb&text=Yassir%20Lazreq&fontColor=ffffff&fontSize=55&fontAlignY=45&desc=AI%20Engineer%20%7C%20Full-Stack%20Developer&descAlignY=65&descSize=18&animation=fadeIn",
       "demo_source": "readme-text",
-      "generated_at": "2026-12-27T11:14:24.895Z",
+      "generated_at": "2026-12-28T13:17:26.984Z",
       "assets": [],
       "failure_reason": null
     },
@@ -26,26 +26,42 @@
       "type": "web_app",
       "classification": "package.json + next",
       "status": "screenshot",
-      "commit_sha": "b85258ee9e47fdec506e8b66fe791c2c4d36b0f6",
-      "readme_sha": "be727beac636d5528fc00cadb6a418707228c4ce",
-      "pushed_at": "2026-12-26T11:03:09Z",
+      "commit_sha": "8706da9d0474d47b3491d9aecb07cb3af7c5c0a6",
+      "readme_sha": "f87d6d8220fbf7ba4196bc84fa1c9f507a0a2b57",
+      "pushed_at": "2026-12-27T14:23:24Z",
       "demo_url": "https://portfolio-yassir-seven.vercel.app/",
       "demo_source": "homepage",
-      "generated_at": "2026-12-27T11:14:25.239Z",
+      "generated_at": "2026-12-28T13:17:27.451Z",
       "assets": [
         {
           "type": "primary",
           "method": "live_screenshot",
-          "url": "/showcase/auto-update-portfolio-b85258ee-656576.png",
+          "url": "/showcase/auto-update-portfolio-8706da9d-289491.png",
           "source_url": "https://portfolio-yassir-seven.vercel.app/",
-          "commit_sha": "b85258ee9e47fdec506e8b66fe791c2c4d36b0f6",
+          "commit_sha": "8706da9d0474d47b3491d9aecb07cb3af7c5c0a6",
           "content_type": "image/png",
           "width": 1280,
           "height": 720,
-          "bytes": 704588,
-          "fetched_at": "2026-12-27T11:14:30.556Z"
+          "bytes": 703659,
+          "fetched_at": "2026-12-28T13:17:33.272Z"
         }
       ],
+      "failure_reason": null
+    },
+    {
+      "repo": "SmartLogi_SDMS_FastAPI",
+      "owner": "yassir-lazreq",
+      "url": "https://github.com/yassir-lazreq/SmartLogi_SDMS_FastAPI",
+      "type": "container",
+      "classification": "container definition",
+      "status": "cover_only",
+      "commit_sha": "9c055626298c777c2ca20985f5b99fee37be7575",
+      "readme_sha": "a167985d61f47fa06e60fab9a5c09a523454b3c0",
+      "pushed_at": "2026-12-27T13:22:37Z",
+      "demo_url": null,
+      "demo_source": null,
+      "generated_at": "2026-12-28T13:17:27.106Z",
+      "assets": [],
       "failure_reason": null
     },
     {
@@ -76,22 +92,6 @@
           "fetched_at": "2026-12-26T11:03:03.613Z"
         }
       ],
-      "failure_reason": null
-    },
-    {
-      "repo": "SmartLogi_SDMS_FastAPI",
-      "owner": "yassir-lazreq",
-      "url": "https://github.com/yassir-lazreq/SmartLogi_SDMS_FastAPI",
-      "type": "container",
-      "classification": "container definition",
-      "status": "cover_only",
-      "commit_sha": "25f7b41593d7c3848b7f09eccfc0de6629d3f818",
-      "readme_sha": "a167985d61f47fa06e60fab9a5c09a523454b3c0",
-      "pushed_at": "2026-12-25T15:33:21Z",
-      "demo_url": null,
-      "demo_source": null,
-      "generated_at": "2026-12-26T11:03:03.059Z",
-      "assets": [],
       "failure_reason": null
     },
     {
