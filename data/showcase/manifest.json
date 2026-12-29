@@ -1,8 +1,37 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-29T12:41:36.553Z",
+  "generated_at": "2026-12-29T20:10:53.744Z",
   "username": "yassir-lazreq",
   "repos": [
+    {
+      "repo": "MRI_class_DL",
+      "owner": "yassir-lazreq",
+      "url": "https://github.com/yassir-lazreq/MRI_class_DL",
+      "type": "ml_app",
+      "classification": "python entry + streamlit",
+      "status": "screenshot",
+      "commit_sha": "22eea9e226822752336f944206256a4640873976",
+      "readme_sha": "c50140040925f919fe53e34620eeaebb18b31772",
+      "pushed_at": "2026-12-29T20:07:19Z",
+      "demo_url": "https://mriclassdl-u3f26gbapzycbuwd4ayxpe.streamlit.app/",
+      "demo_source": "streamlit_cloud",
+      "generated_at": "2026-12-29T20:10:37.428Z",
+      "assets": [
+        {
+          "type": "primary",
+          "method": "live_screenshot",
+          "url": "/showcase/mri_class_dl-22eea9e2-6f7d43.png",
+          "source_url": "https://mriclassdl-u3f26gbapzycbuwd4ayxpe.streamlit.app/",
+          "commit_sha": "22eea9e226822752336f944206256a4640873976",
+          "content_type": "image/png",
+          "width": 1280,
+          "height": 720,
+          "bytes": 67393,
+          "fetched_at": "2026-12-29T20:10:53.710Z"
+        }
+      ],
+      "failure_reason": null
+    },
     {
       "repo": "yassir-lazreq",
       "owner": "yassir-lazreq",
@@ -135,35 +164,6 @@
           "height": 720,
           "bytes": 32116,
           "fetched_at": "2026-12-19T10:09:16.295Z"
-        }
-      ],
-      "failure_reason": null
-    },
-    {
-      "repo": "MRI_class_DL",
-      "owner": "yassir-lazreq",
-      "url": "https://github.com/yassir-lazreq/MRI_class_DL",
-      "type": "ml_app",
-      "classification": "python entry + streamlit",
-      "status": "screenshot",
-      "commit_sha": "540f8ec92f201df2188e5af5207f18474ba6e6c8",
-      "readme_sha": "c50140040925f919fe53e34620eeaebb18b31772",
-      "pushed_at": "2026-12-18T09:28:19Z",
-      "demo_url": "https://mriclassdl-u3f26gbapzycbuwd4ayxpe.streamlit.app/",
-      "demo_source": "streamlit_cloud",
-      "generated_at": "2026-12-18T09:29:27.440Z",
-      "assets": [
-        {
-          "type": "primary",
-          "method": "live_screenshot",
-          "url": "/showcase/mri_class_dl-540f8ec9-d623b5.png",
-          "source_url": "https://mriclassdl-u3f26gbapzycbuwd4ayxpe.streamlit.app/",
-          "commit_sha": "540f8ec92f201df2188e5af5207f18474ba6e6c8",
-          "content_type": "image/png",
-          "width": 1280,
-          "height": 720,
-          "bytes": 71575,
-          "fetched_at": "2026-12-18T09:29:43.864Z"
         }
       ],
       "failure_reason": null
