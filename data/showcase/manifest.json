@@ -1,8 +1,69 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-29T20:10:53.744Z",
+  "generated_at": "2026-12-30T11:57:38.707Z",
   "username": "yassir-lazreq",
   "repos": [
+    {
+      "repo": "spotter_assessment",
+      "owner": "yassir-lazreq",
+      "url": "https://github.com/yassir-lazreq/spotter_assessment",
+      "type": "notebook",
+      "classification": "notebook files",
+      "status": "cover_only",
+      "commit_sha": "474fde68a7f050fd7f1c747d128d05e61a09e0eb",
+      "readme_sha": "ca04e80780c91a4807da50b0bd99480365dfb268",
+      "pushed_at": "2026-12-30T10:33:30Z",
+      "demo_url": null,
+      "demo_source": null,
+      "generated_at": "2026-12-30T11:57:33.647Z",
+      "assets": [],
+      "failure_reason": null
+    },
+    {
+      "repo": "yassir-lazreq",
+      "owner": "yassir-lazreq",
+      "url": "https://github.com/yassir-lazreq/yassir-lazreq",
+      "type": "other",
+      "classification": "no recognised entry point",
+      "status": "cover_only",
+      "commit_sha": "d3b121d76b453de74de1318b4c887c8e3aced262",
+      "readme_sha": "777c230086b0c96a27e253a110f558e7f5fbdc8c",
+      "pushed_at": "2026-12-30T05:37:51Z",
+      "demo_url": "https://capsule-render.vercel.app/api?type=venom&height=220&color=0:0f172a,50:172554,100:2563eb&text=Yassir%20Lazreq&fontColor=ffffff&fontSize=55&fontAlignY=45&desc=AI%20Engineer%20%7C%20Full-Stack%20Developer&descAlignY=65&descSize=18&animation=fadeIn",
+      "demo_source": "readme-text",
+      "generated_at": "2026-12-30T11:57:33.546Z",
+      "assets": [],
+      "failure_reason": null
+    },
+    {
+      "repo": "auto-update-portfolio",
+      "owner": "yassir-lazreq",
+      "url": "https://github.com/yassir-lazreq/auto-update-portfolio",
+      "type": "web_app",
+      "classification": "package.json + next",
+      "status": "screenshot",
+      "commit_sha": "058d58f2e1f6cf832dcabc62c4b463643baedb17",
+      "readme_sha": "f87d6d8220fbf7ba4196bc84fa1c9f507a0a2b57",
+      "pushed_at": "2026-12-29T20:11:32Z",
+      "demo_url": "https://portfolio-yassir-seven.vercel.app/",
+      "demo_source": "homepage",
+      "generated_at": "2026-12-30T11:57:33.719Z",
+      "assets": [
+        {
+          "type": "primary",
+          "method": "live_screenshot",
+          "url": "/showcase/auto-update-portfolio-058d58f2-1a1e31.png",
+          "source_url": "https://portfolio-yassir-seven.vercel.app/",
+          "commit_sha": "058d58f2e1f6cf832dcabc62c4b463643baedb17",
+          "content_type": "image/png",
+          "width": 1280,
+          "height": 720,
+          "bytes": 703749,
+          "fetched_at": "2026-12-30T11:57:38.700Z"
+        }
+      ],
+      "failure_reason": null
+    },
     {
       "repo": "MRI_class_DL",
       "owner": "yassir-lazreq",
@@ -28,67 +89,6 @@
           "height": 720,
           "bytes": 67393,
           "fetched_at": "2026-12-29T20:10:53.710Z"
-        }
-      ],
-      "failure_reason": null
-    },
-    {
-      "repo": "yassir-lazreq",
-      "owner": "yassir-lazreq",
-      "url": "https://github.com/yassir-lazreq/yassir-lazreq",
-      "type": "other",
-      "classification": "no recognised entry point",
-      "status": "cover_only",
-      "commit_sha": "63404e70cdf4c37f1f79a302bae38901e04dc126",
-      "readme_sha": "777c230086b0c96a27e253a110f558e7f5fbdc8c",
-      "pushed_at": "2026-12-29T06:31:51Z",
-      "demo_url": "https://capsule-render.vercel.app/api?type=venom&height=220&color=0:0f172a,50:172554,100:2563eb&text=Yassir%20Lazreq&fontColor=ffffff&fontSize=55&fontAlignY=45&desc=AI%20Engineer%20%7C%20Full-Stack%20Developer&descAlignY=65&descSize=18&animation=fadeIn",
-      "demo_source": "readme-text",
-      "generated_at": "2026-12-29T12:41:30.678Z",
-      "assets": [],
-      "failure_reason": null
-    },
-    {
-      "repo": "spotter_assessment",
-      "owner": "yassir-lazreq",
-      "url": "https://github.com/yassir-lazreq/spotter_assessment",
-      "type": "notebook",
-      "classification": "notebook files",
-      "status": "cover_only",
-      "commit_sha": "09184a6341e3166243866f2f9be10c76a4b82e06",
-      "readme_sha": "fb0dba6139bb35c21dd92b1300215b31fc4357b8",
-      "pushed_at": "2026-12-28T16:36:37Z",
-      "demo_url": null,
-      "demo_source": null,
-      "generated_at": "2026-12-29T12:41:30.830Z",
-      "assets": [],
-      "failure_reason": null
-    },
-    {
-      "repo": "auto-update-portfolio",
-      "owner": "yassir-lazreq",
-      "url": "https://github.com/yassir-lazreq/auto-update-portfolio",
-      "type": "web_app",
-      "classification": "package.json + next",
-      "status": "screenshot",
-      "commit_sha": "1643103604405d6811d951870ba5f99a0efa42f6",
-      "readme_sha": "f87d6d8220fbf7ba4196bc84fa1c9f507a0a2b57",
-      "pushed_at": "2026-12-28T13:17:34Z",
-      "demo_url": "https://portfolio-yassir-seven.vercel.app/",
-      "demo_source": "homepage",
-      "generated_at": "2026-12-29T12:41:31.256Z",
-      "assets": [
-        {
-          "type": "primary",
-          "method": "live_screenshot",
-          "url": "/showcase/auto-update-portfolio-16431036-3f6724.png",
-          "source_url": "https://portfolio-yassir-seven.vercel.app/",
-          "commit_sha": "1643103604405d6811d951870ba5f99a0efa42f6",
-          "content_type": "image/png",
-          "width": 1280,
-          "height": 720,
-          "bytes": 703399,
-          "fetched_at": "2026-12-29T12:41:36.545Z"
         }
       ],
       "failure_reason": null
